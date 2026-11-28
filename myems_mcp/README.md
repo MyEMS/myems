@@ -153,7 +153,7 @@ pip install -r myems_mcp/requirements.txt
 ### 3. 配置 .env
 
 ```bash
-cp .env.example .env
+cp myems_mcp/.env.example myems_mcp/.env
 ```
 
 ```ini
