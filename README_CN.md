@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">行业领先的开源能源管理系统</h3>
 <h6 align="center">上千个项目案例，荣获CMA检测认证</h6>
 <h6 align="center">承诺永久开源</h6>
@@ -130,43 +130,47 @@ MyEMS开源能源管理系统参考ISO 50001能源管理体系标准(GB/T 23331-
 
 ### MyEMS API 应用程序接口
 
-详见 [myems-api](./myems-api/README.md)介绍
+详见 [myems-api](./myems-api/README_CN.md)介绍
 
 ### MyEMS 管理 UI
 
-详见 [myems-admin](myems-admin/README.md)介绍
+详见 [myems-admin](myems-admin/README_CN.md)介绍
 
 ### MyEMS Modbus TCP 数据采集服务
 
-详见 [myems-modbus-tcp](./myems-modbus-tcp/README.md)介绍
+详见 [myems-modbus-tcp](./myems-modbus-tcp/README_CN.md)介绍
+
+### MyEMS Modbus RTU 数据采集服务
+
+详见 [myems-modbus-rtu](./myems-modbus-rtu/README_CN.md)介绍
 
 ### MyEMS BACnet 数据采集服务
 
-详见 [myems-bacnet](./myems-bacnet/README.md)介绍
+详见 [myems-bacnet](./myems-bacnet/README_CN.md)介绍
 
 ### MyEMS OPC UA 数据采集服务
 
-详见 [myems-opc-ua](./myems-opc-ua/README.md)介绍
+详见 [myems-opc-ua](./myems-opc-ua/README_CN.md)介绍
 
 ### MyEMS S7 数据采集服务
 
-详见 [myems-s7](./myems-s7/README.md)介绍
+详见 [myems-s7](./myems-s7/README_CN.md)介绍
 
 ### MyEMS 数据清洗服务
 
-详见 [myems-cleaning](./myems-cleaning/README.md)介绍
+详见 [myems-cleaning](./myems-cleaning/README_CN.md)介绍
 
 ### MyEMS 数据规范化服务
 
-详见 [myems-normalization](./myems-normalization/README.md)介绍
+详见 [myems-normalization](./myems-normalization/README_CN.md)介绍
 
 ### MyEMS 数据汇总服务
 
-详见 [myems-aggregation](./myems-aggregation/README.md)介绍
+详见 [myems-aggregation](./myems-aggregation/README_CN.md)介绍
 
 ### MyEMS Web UI
 
-详见 [myems-web](myems-web/README.md)介绍
+详见 [myems-web](myems-web/README_CN.md)介绍
 
 ### 默认端口号
 
@@ -214,7 +218,8 @@ Web UI:
 
 
 ## 🔖 推荐
-
+- 👉 MyBACnet: 一个用 TypeScript 编写的 BACnet/IP 网络浏览工具。协议栈完全依据 ASHRAE 135 标准实现，面向楼宇自动化设备，支持发现、读取、写入、监视、事件、 日程表与备份恢复等日常运维工作。 [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: 万能BACnet网关，把任何数据发布为BACnet [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 驰骋BPM低代码工作流表单： [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway:基于.NET6的跨平台物联网网关 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 乐联iot平台 [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

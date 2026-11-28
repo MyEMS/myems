@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Sistem manajemen energi open source terdepan di industri</h3>
 <h6 align="center">Lebih dari seribu kasus proyek, meraih sertifikasi pengujian CMA</h6>
 <h6 align="center">Berkomitmen untuk tetap open source selamanya</h6>
@@ -140,6 +140,10 @@ Lihat pengantar [myems-admin](myems-admin/README.md)
 
 Lihat pengantar [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Layanan pengumpulan data Modbus RTU MyEMS
+
+Lihat pengantar [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Layanan akuisisi data MyEMS BACnet
 
 Lihat pengantar [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Kata sandi: !MyEMS1
 
 ## 🔖 Rekomendasi
 
+- 👉 MyBACnet: Peramban jaringan BACnet/IP yang ditulis dalam TypeScript. Tumpukan protokol diimplementasikan sepenuhnya sesuai standar ASHRAE 135 untuk perangkat otomasi gedung, dan mendukung operasi harian seperti penemuan, pembacaan, penulisan, pemantauan, peristiwa, jadwal, serta pencadangan dan pemulihan. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Gateway BACnet universal yang memublikasikan data apa pun sebagai BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 Formulir alur kerja BPM Chichang kode rendah : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: Gateway IoT lintas platform berbasis .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Platform iot Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

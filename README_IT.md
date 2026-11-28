@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Sistema di Gestione dell'Energia Open Source Leader del Settore</h3>
 <h6 align="center">Oltre mille casi di progetto, certificazione di prova CMA</h6>
 <h6 align="center">Impegno di essere Open Source per sempre</h6>
@@ -140,6 +140,10 @@ Vedere l'introduzione in [myems-admin](myems-admin/README.md)
 
 Vedere l'introduzione in [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Servizio di acquisizione dati MyEMS Modbus RTU
+
+Vedere l'introduzione in [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Servizio di acquisizione dati MyEMS BACnet
 
 Vedere l'introduzione in [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Password：!MyEMS1
 
 ## 🔖 Raccomandazioni
 
+- 👉 MyBACnet: Un browser di rete BACnet/IP scritto in TypeScript. Lo stack di protocollo è implementato interamente secondo lo standard ASHRAE 135 per i dispositivi di automazione degli edifici e supporta le operazioni quotidiane come scoperta, lettura, scrittura, monitoraggio, eventi, pianificazioni, nonché backup e ripristino. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Un gateway BACnet universale che pubblica qualsiasi dato come BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 BPM a basso codice Chizheng flusso di lavoro form: [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: Gateway IoT multipiattaforma basato su .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Piattaforma iot EnjoyLink [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

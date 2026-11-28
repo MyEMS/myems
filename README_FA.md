@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">سامانه مدیریت انرژی متن‌باز پیشرو در صنعت</h3>
 <h6 align="center">بیش از هزار نمونه پروژه، دریافت گواهینامه آزمایش CMA</h6>
 <h6 align="center">تعهد به متن‌باز ماندن دائمی</h6>
@@ -140,6 +140,10 @@
 
 جهت مشاهده توضیحات به [myems-modbus-tcp](./myems-modbus-tcp/README.md) مراجعه نمایید
 
+### سرویس جمع‌آوری داده Modbus RTU MyEMS
+
+جهت مشاهده توضیحات به [myems-modbus-rtu](./myems-modbus-rtu/README.md) مراجعه نمایید
+
 ### سرویس جمع آوری داده MyEMS BACnet
 
 جهت مشاهده توضیحات به [myems-bacnet](./myems-bacnet/README.md) مراجعه نمایید
@@ -214,6 +218,8 @@
 
 ## 🔖 پیشنهادها
 
+- 👉 MyBACnet: یک مرورگر شبکه BACnet/IP نوشته‌شده با TypeScript. پشته پروتکل کاملاً بر اساس استاندارد ASHRAE 135 برای تجهیزات اتوماسیون ساختمان پیاده‌سازی شده و از کارهای روزمره مانند کشف، خواندن، نوشتن، پایش، رویدادها، زمان‌بندی و پشتیبان‌گیری و بازیابی پشتیبانی می‌کند. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: درگاه همه‌کاره BACnet که هر داده‌ای را به‌صورت BACnet منتشر می‌کند. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 فرم‌های گردش‌کار کم‌کد Ccbpm: [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: درگاه اینترنت اشیا بین‌سکویی مبتنی بر .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 پلتفرم اینترنت اشیای LeLian [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

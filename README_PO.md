@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Wiodący w branży, otwarty system zarządzania energią</h3>
 <h6 align="center">Ponad tysiąc projektów referencyjnych, certyfikat badań CMA</h6>
 <h6 align="center">Obietnica stałego otwartego kodu źródłowego</h6>
@@ -139,6 +139,10 @@ Zobacz wprowadzenie [myems-admin](myems-admin/README.md)
 
 Zobacz wprowadzenie [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Usługa pozyskiwania danych MyEMS Modbus RTU
+
+Zobacz wprowadzenie [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Usługa akwizycji danych MyEMS BACnet
 
 Zobacz wprowadzenie [myems-bacnet](./myems-bacnet/README.md)
@@ -213,6 +217,8 @@ Hasło: !MyEMS1
 
 ## 🔖 Rekomendacje
 
+- 👉 MyBACnet: Przeglądarka sieci BACnet/IP napisana w TypeScript. Stos protokołów jest w pełni zaimplementowany zgodnie ze standardem ASHRAE 135 dla urządzeń automatyki budynkowej i obsługuje codzienne operacje, takie jak wykrywanie, odczyt, zapis, monitorowanie, zdarzenia, harmonogramy oraz kopię zapasową i przywracanie. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Uniwersalna brama BACnet, która publikuje dowolne dane jako BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 Chęciny BPM Low-Code Workflow Forms: [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: wieloplatformowa brama IoT oparta na .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Platforma Lelian IoT [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

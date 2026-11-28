@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">業界領先的開源能源管理系統</h3>
 <h6 align="center">上千個專案案例，榮獲CMA檢測認證</h6>
 <h6 align="center">承諾永久開源</h6>
@@ -140,6 +140,10 @@ MyEMS開源能源管理系統參考ISO 50001能源管理體系標準(GB/T 23331-
 
 詳見 [myems-modbus-tcp](./myems-modbus-tcp/README.md)介紹
 
+### MyEMS Modbus RTU 資料採集服務
+
+詳見 [myems-modbus-rtu](./myems-modbus-rtu/README.md)介紹
+
 ### MyEMS BACnet 數據採集服務
 
 詳見 [myems-bacnet](./myems-bacnet/README.md)介紹
@@ -214,6 +218,8 @@ Web UI:
 
 ## 🔖 推薦
 
+- 👉 MyBACnet: 一個用 TypeScript 編寫的 BACnet/IP 網路瀏覽工具。協定堆疊完全依據 ASHRAE 135 標準實現，面向建築自動化設備，支援發現、讀取、寫入、監視、事件、日程表與備份還原等日常維運工作。 [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: 萬能BACnet閘道器，把任何資料發布為BACnet [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 馳騁BPM低程式碼工作流程表單： [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway:基於.NET6的跨平台物聯網閘道 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 樂聯iot平台 [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

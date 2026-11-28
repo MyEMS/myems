@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Endüstrinin önde gelen açık kaynak enerji yönetim sistemi</h3>
 <h6 align="center">Bindan fazla proje vakası, CMA test sertifikası aldı</h6>
 <h6 align="center">Sonsuza kadar açık kaynak kalma taahhüdü</h6>
@@ -140,6 +140,10 @@ Giriş için [myems-admin](myems-admin/README.md) bakın
 
 Giriş için [myems-modbus-tcp](./myems-modbus-tcp/README.md) bakın
 
+### MyEMS Modbus RTU Veri Toplama Servisi
+
+Giriş için [myems-modbus-rtu](./myems-modbus-rtu/README.md) bakın
+
 ### MyEMS BACnet Veri Toplama Hizmeti
 
 Giriş için [myems-bacnet](./myems-bacnet/README.md) bakın
@@ -214,6 +218,8 @@ Kullanıcı adı: administrator
 
 ## 🔖 Öneriler
 
+- 👉 MyBACnet: TypeScript ile yazılmış bir BACnet/IP ağ tarayıcısı. Protokol yığını, bina otomasyon cihazları için ASHRAE 135 standardına tamamen uygun olarak uygulanmıştır ve keşif, okuma, yazma, izleme, olaylar, zaman çizelgeleri ile yedekleme ve geri yükleme gibi günlük işlemleri destekler. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Herhangi bir veriyi BACnet olarak yayınlayan evrensel bir BACnet ağ geçidi. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 Chichang BPM düşük kod iş akışı formu : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: .NET6 tabanlı çapraz platform IoT ağ geçidi [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Enjoy iot platformu [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

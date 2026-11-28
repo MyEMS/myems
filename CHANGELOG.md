@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+-- added myems-modbus-rtu service to acquire data from Modbus RTU devices over serial ports
+### Changed
+### Fixed
+### Removed
+
+
+## [6.11.0] - 2026-11-23
+### Added
 - added work order management for repair, inspection and installation to myems-api and myems-web
 - added json validtor to myems-admin
 - added dockerignore files
@@ -13,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - added docx and pdf exporters to energyflow diagram in myems-api and myems-web
 - added pdf exporter to offlinemeter prediction in myems-api and myems-web
 - added config to indicate if auto submit when a report page opens and the submit button is enabled in myems-web
+- added energy unit converter tool to myems-web
+- added AI assistant to all pages in myems-web
 ### Changed
 - changed apipost and postman files in myems-api
 - changed SQL string concatenation to executemany in myems-api
@@ -22,7 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - fixed installation issue in myems-opc-ua
 - fixed installation issue in myems-bacnet
 - fixed svg preview issue in myems-admin
+- fixed enter production issue in myems-api and myems-web
+- fixed offline meter input issue in myems-api and myems-web
+- fixed user_logger issue in myems-api
+- fixed response resource location issues in myems-api
+- fixed carbon database connector issue in myems-api
+- fixed issues in myems-opc-ua
 ### Removed
+- removed is_trend from point in database, myems-api, myems-admin, myems-modbus-tcp, myems-bacnet, myems-opc-ua and myems-s7
 
 ## [6.10.0] - 2026-10-27
 ### Added

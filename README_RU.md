@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Ведущая в отрасли система управления энергопотреблением с открытым исходным кодом</h3>
 <h6 align="center">Более тысячи проектных случаев, сертификация испытаний CMA</h6>
 <h6 align="center">Обещание оставаться открытым исходным кодом навсегда</h6>
@@ -140,6 +140,10 @@
 
 См. введение [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Служба сбора данных Modbus RTU MyEMS
+
+См. введение [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Служба сбора данных MyEMS BACnet
 
 См. введение [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Web UI:
 
 ## 🔖 Рекомендации
 
+- 👉 MyBACnet: Браузер сети BACnet/IP, написанный на TypeScript. Стек протоколов полностью реализован по стандарту ASHRAE 135 для устройств автоматизации зданий и поддерживает повседневные операции: обнаружение, чтение, запись, мониторинг, события, расписания, а также резервное копирование и восстановление. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Универсальный шлюз BACnet, который публикует любые данные как BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 Форма рабочего процесса BPM Chichang с низким кодом : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway : Кроссплатформенный шлюз IoT на основе .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Платформа iot Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

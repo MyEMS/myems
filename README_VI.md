@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Hệ thống quản lý năng lượng mã nguồn mở hàng đầu ngành</h3>
 <h6 align="center">Hơn một nghìn trường hợp dự án, đạt chứng nhận kiểm định CMA</h6>
 <h6 align="center">Cam kết mã nguồn mở vĩnh viễn</h6>
@@ -140,6 +140,10 @@ Xem giới thiệu [myems-admin](myems-admin/README.md)
 
 Xem giới thiệu [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Dịch vụ thu thập dữ liệu Modbus RTU MyEMS
+
+Xem giới thiệu [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Dịch vụ thu thập dữ liệu MyEMS BACnet
 
 Xem giới thiệu [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Mật khẩu: !MyEMS1
 
 ## 🔖 Đề xuất
 
+- 👉 MyBACnet: Trình duyệt mạng BACnet/IP viết bằng TypeScript. Ngăn xếp giao thức được triển khai hoàn toàn theo tiêu chuẩn ASHRAE 135 cho thiết bị tự động hóa tòa nhà, hỗ trợ các công việc vận hành hàng ngày như khám phá, đọc, ghi, giám sát, sự kiện, lịch biểu cùng sao lưu và khôi phục. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: Cổng BACnet vạn năng, phát hành mọi dữ liệu dưới dạng BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 Biểu mẫu quy trình làm việc BPM Chichang mã thấp : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: Cổng IoT đa nền tảng dựa trên .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Nền tảng iot Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

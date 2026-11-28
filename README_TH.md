@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">ระบบจัดการพลังงานโอเพ่นซอร์สชั้นนำของอุตสาหกรรม</h3>
 <h6 align="center">กว่าพันกรณีโครงการ, ได้รับใบรับรองการทดสอบ CMA</h6>
 <h6 align="center">มุ่งมั่นที่จะเป็นโอเพ่นซอร์สตลอดไป</h6>
@@ -140,6 +140,10 @@
 
 ดูการแนะนำ [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### บริการรวบรวมข้อมูล Modbus RTU MyEMS
+
+ดูการแนะนำ [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### บริการรวบรวมข้อมูล MyEMS BACnet
 
 ดูการแนะนำ [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Web UI:
 
 ## 🔖 แนะนำ
 
+- 👉 MyBACnet: เครื่องมือเรียกดูเครือข่าย BACnet/IP ที่เขียนด้วย TypeScript สแตกโปรโตคอลถูกพัฒนาตามมาตรฐาน ASHRAE 135 อย่างครบถ้วน สำหรับอุปกรณ์ระบบอัตโนมัติในอาคาร รองรับงานปฏิบัติการประจำวัน เช่น การค้นหา การอ่าน การเขียน การเฝ้าติดตาม เหตุการณ์ ตารางเวลา และการสำรองข้อมูลกับกู้คืน [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: เกตเวย์ BACnet อเนกประสงค์ที่เผยแพร่ข้อมูลใดๆ เป็น BACnet [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 แบบฟอร์มเวิร์กโฟลว์ BPM Chichang โค้ดต่ำ : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: เกตเวย์ IoT ข้ามแพลตฟอร์มที่ใช้ .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 แพลตฟอร์ม iot Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

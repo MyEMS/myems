@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">نظام إدارة الطاقة مفتوح المصدر الرائد في الصناعة</h3>
 <h6 align="center">آلاف حالات المشاريع، حاصل على شهادة اختبار CMA</h6>
 <h6 align="center">ملتزم بالبقاء مفتوح المصدر إلى الأبد</h6>
@@ -140,6 +140,10 @@
 
 انظر مقدمة [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### خدمة جمع بيانات Modbus RTU MyEMS
+
+انظر مقدمة [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### خدمة الحصول على البيانات MyEMS BACnet
 
 انظر مقدمة [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Web UI:
 
 ## 🔖 توصيات
 
+- 👉 MyBACnet: متصفح شبكة BACnet/IP مكتوب بلغة TypeScript. مكدس البروتوكول مُنفَّذ بالكامل وفق معيار ASHRAE 135 لأجهزة أتمتة المباني، ويدعم الأعمال اليومية مثل الاكتشاف والقراءة والكتابة والمراقبة والأحداث والجداول الزمنية والنسخ الاحتياطي والاستعادة. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: بوابة BACnet شاملة تنشر أي بيانات بصيغة BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 نموذج سير عمل BPM Chichang منخفض الكود : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway : بوابة إنترنت الأشياء متعددة المنصات المبنية على .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 منصة إنترنت الأشياء Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

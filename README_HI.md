@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">उद्योग में अग्रणी ओपन सोर्स ऊर्जा प्रबंधन प्रणाली</h3>
 <h6 align="center">हज़ारों परियोजना मामले, CMA परीक्षण प्रमाणन प्राप्त</h6>
 <h6 align="center">हमेशा के लिए ओपन सोर्स रहने की प्रतिबद्धता</h6>
@@ -141,6 +141,10 @@
 
 परिचय देखें [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### MyEMS Modbus RTU डेटा संग्रह सेवा
+
+परिचय देखें [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### MyEMS BACnet डेटा अधिग्रहण सेवा
 
 परिचय देखें [myems-bacnet](./myems-bacnet/README.md)
@@ -215,6 +219,8 @@ Web UI:
 
 ## 🔖 अनुशंसाएँ
 
+- 👉 MyBACnet: TypeScript में लिखा एक BACnet/IP नेटवर्क ब्राउज़र। प्रोटोकॉल स्टैक ASHRAE 135 मानक के अनुसार पूरी तरह लागू किया गया है, भवन स्वचालन उपकरणों के लिए है, और खोज, पढ़ना, लिखना, निगरानी, घटनाएँ, अनुसूची तथा बैकअप और पुनर्स्थापना जैसे दैनिक संचालन का समर्थन करता है। [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet: सार्वभौमिक BACnet गेटवे, जो किसी भी डेटा को BACnet के रूप में प्रकाशित करता है। [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 चिचांग BPM लो-कोड वर्कफ़्लो फॉर्म : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway: .NET6 आधारित क्रॉस-प्लेटफ़ॉर्म IoT गेटवे [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 एन्जॉय iot प्लेटफ़ॉर्म [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)

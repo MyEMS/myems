@@ -1,7 +1,7 @@
 <p align="center">
    <img alt="logo" src="https://myems.cn/img/myems.png" width="150" height="150">
 </p>
-<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.10.0</h1>
+<h1 align="center" style="margin: 30px 0 30px; font-weight: bold;">MyEMS v6.11.0</h1>
 <h3 align="center">Système de gestion de l'énergie open source leader de l'industrie</h3>
 <h6 align="center">Plus de mille cas de projets, certification d'essai CMA</h6>
 <h6 align="center">Engagement à rester open source pour toujours</h6>
@@ -140,6 +140,10 @@ Voir l'introduction [myems-admin](myems-admin/README.md)
 
 Voir l'introduction [myems-modbus-tcp](./myems-modbus-tcp/README.md)
 
+### Service de collecte de données Modbus RTU MyEMS
+
+Voir l'introduction [myems-modbus-rtu](./myems-modbus-rtu/README.md)
+
 ### Service d'acquisition de données MyEMS BACnet
 
 Voir l'introduction [myems-bacnet](./myems-bacnet/README.md)
@@ -214,6 +218,8 @@ Mot de passe : !MyEMS1
 
 ## 🔖 Recommandations
 
+- 👉 MyBACnet : Un navigateur de réseau BACnet/IP écrit en TypeScript. La pile de protocoles est entièrement implémentée selon la norme ASHRAE 135 pour les équipements d'automatisation du bâtiment, et prend en charge les opérations quotidiennes telles que la découverte, la lecture, l'écriture, la surveillance, les événements, les plannings, ainsi que la sauvegarde et la restauration. [https://gitee.com/mybacnet/mybacnet](https://gitee.com/mybacnet/mybacnet)
+- 👉 XBACnet : Une passerelle BACnet universelle qui publie n'importe quelle donnée en BACnet. [https://gitee.com/xbacnet/xbacnet](https://gitee.com/xbacnet/xbacnet)
 - 👉 BPM Chichang low-code workflow form : [https://gitee.com/opencc/ccflow](https://gitee.com/opencc/ccflow)
 - 👉 IoTGateway : Passerelle IoT multiplateforme basée sur .NET6 [https://gitee.com/iioter/iotgateway](https://gitee.com/iioter/iotgateway)
 - 👉 Plateforme iot Enjoy [https://gitee.com/open-enjoy/enjoy-iot](https://gitee.com/open-enjoy/enjoy-iot)
