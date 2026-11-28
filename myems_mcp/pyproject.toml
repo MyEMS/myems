@@ -22,5 +22,8 @@ dev = [
     "pytest-cov>=4.0",
 ]
 
+[tool.setuptools]
+py-modules = ["api_client", "config", "db", "exceptions", "main"]
+
 [tool.setuptools.packages.find]
-include = ["myems_mcp*"]
+include = ["tools*", "utils*"]

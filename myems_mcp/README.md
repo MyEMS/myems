@@ -66,53 +66,54 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
 ## 项目结构
 
 ```
-myems-mcp-server/
+myems_mcp/
 ├── .env                       # API + DB 连接配置（自行配置）
 ├── .env.example               # 配置模板
 ├── pyproject.toml             # 项目元数据
 ├── requirements.txt           # Python 依赖
-├── ssh_tunnel.py              # SSH 隧道（远程开发用）
+├── README.md                  # 说明文档
 │
-└── myems_mcp/                 # 源码目录
-    ├── main.py                # 入口（注册 26 个模块共 186 个工具）
-    ├── config.py              # 配置读取
-    ├── db.py                  # MySQL 直连（仅 system_db + historical_db）
-    ├── api_client.py          # HTTP 客户端（API-KEY + session + 401 重试 + useruuid 注入）
-    ├── exceptions.py          # MyEMS 异常类型
-    │
-    ├── tools/                 # MCP 工具实现
-    │   ├── _analysis_helpers.py     # 通用辅助：6 种响应形状
-    │   ├── master_data.py           # 主数据查询（33）
-    │   ├── management.py            # 管理操作（11，创建/更新/删除）
-    │   ├── historical.py            # 历史点位（3，直连 DB）
-    │   ├── energy_category.py       # 能耗分类（15）
-    │   ├── energy_item.py           # 能耗分项（12）
-    │   ├── carbon.py                # 碳排放（15）
-    │   ├── cost.py                  # 费用（15）
-    │   ├── dashboard.py            # 总览（7）
-    │   ├── output.py                # 产出（3）
-    │   ├── income.py                # 收入（3）
-    │   ├── efficiency.py           # 能效（3）
-    │   ├── load.py                  # 负荷（6）
-    │   ├── statistics.py            # 统计（6）
-    │   ├── saving.py                # 节约（9）
-    │   ├── plan.py                  # 计划（9）
-    │   ├── prediction.py            # 预测（9）
-    │   ├── batch.py                 # 批量分析（8）
-    │   ├── comparison.py            # 对比分析（8）
-    │   ├── tracking.py              # 跟踪（2）
-    │   ├── realtime_monitor.py      # 实时监控（2）
-    │   ├── trend.py                  # 趋势（1）
-    │   ├── power_quality.py         # 电能质量（1）
-    │   ├── submeters_balance.py     # 子表平衡（1）
-    │   ├── bill.py                   # 租户账单（1）
-    │   ├── production.py            # 生产（2）
-    │   └── environment_monitor.py   # 环境监控（1）
-    │
-    └── utils/
-        ├── time_utils.py      # 时区转换、period_type 校验
-        └── serialization.py   # JSON 序列化
+├── main.py                    # 入口（注册 26 个模块共 186 个工具）
+├── config.py                  # 配置读取
+├── db.py                      # MySQL 直连（仅 system_db + historical_db）
+├── api_client.py              # HTTP 客户端（API-KEY + session + 401 重试 + useruuid 注入）
+├── exceptions.py              # MyEMS 异常类型
+│
+├── tools/                     # MCP 工具实现
+│   ├── _analysis_helpers.py   # 通用辅助：6 种响应形状
+│   ├── master_data.py         # 主数据查询（33）
+│   ├── management.py          # 管理操作（11，创建/更新/删除）
+│   ├── historical.py          # 历史点位（3，直连 DB）
+│   ├── energy_category.py     # 能耗分类（15）
+│   ├── energy_item.py         # 能耗分项（12）
+│   ├── carbon.py              # 碳排放（15）
+│   ├── cost.py                # 费用（15）
+│   ├── dashboard.py           # 总览（7）
+│   ├── output.py              # 产出（3）
+│   ├── income.py              # 收入（3）
+│   ├── efficiency.py          # 能效（3）
+│   ├── load.py                # 负荷（6）
+│   ├── statistics.py          # 统计（6）
+│   ├── saving.py              # 节约（9）
+│   ├── plan.py                # 计划（9）
+│   ├── prediction.py          # 预测（9）
+│   ├── batch.py               # 批量分析（8）
+│   ├── comparison.py          # 对比分析（8）
+│   ├── tracking.py            # 跟踪（2）
+│   ├── realtime_monitor.py    # 实时监控（2）
+│   ├── trend.py               # 趋势（1）
+│   ├── power_quality.py       # 电能质量（1）
+│   ├── submeters_balance.py   # 子表平衡（1）
+│   ├── bill.py                # 租户账单（1）
+│   ├── production.py          # 生产（2）
+│   └── environment_monitor.py # 环境监控（1）
+│
+└── utils/
+    ├── time_utils.py          # 时区转换、period_type 校验
+    └── serialization.py       # JSON 序列化
 ```
+
+> `myems_mcp` 位于 MyEMS 仓库根目录。运行时需从仓库根目录（`myems_mcp` 的上一级）执行，使 `myems_mcp` 包可被导入。
 
 > 源码模块按 22 个分析类型组织（每个分析类型一个文件），方便维护。下文 "可用工具" 章节则按实体分组展示，方便查阅。
 
@@ -125,8 +126,8 @@ myems-mcp-server/
 ### 1. 安装依赖
 
 ```bash
-cd myems-mcp-server
-pip install -r requirements.txt
+cd /path/to/myems      # MyEMS 仓库根目录（myems_mcp 的上一级）
+pip install -r myems_mcp/requirements.txt
 ```
 
 > **MCP SDK 版本**：项目固定 `mcp>=1.6.0,<2.0.0`。SDK 2.0 是破坏性重构，移除了本项目使用的 `FastMCP` 编程接口。推荐用 venv 隔离：
@@ -211,7 +212,7 @@ curl -X PUT http://127.0.0.1:8000/users/login \
 ### 5. 启动 MCP 服务器
 
 ```bash
-cd myems-mcp-server
+cd /path/to/myems      # myems_mcp 的上一级目录
 python -m myems_mcp.main
 ```
 
@@ -242,11 +243,11 @@ Server ready. Use stdio transport to communicate.
 {
   "mcpServers": {
     "myems": {
-      "command": "/path/to/myems-mcp-server/.venv/Scripts/python.exe",
+      "command": "/path/to/myems/.venv/Scripts/python.exe",
       "args": ["-m", "myems_mcp.main"],
-      "cwd": "/path/to/myems-mcp-server",
+      "cwd": "/path/to/myems",
       "env": {
-        "PYTHONPATH": "/path/to/myems-mcp-server"
+        "PYTHONPATH": "/path/to/myems"
       }
     }
   }
@@ -266,7 +267,7 @@ Server ready. Use stdio transport to communicate.
       "command": "python",
       "args": ["-m", "myems_mcp.main"],
       "env": {
-        "PYTHONPATH": "/path/to/myems-mcp-server"
+        "PYTHONPATH": "/path/to/myems"
       }
     }
   }
