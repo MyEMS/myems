@@ -1,1 +1,0 @@
-# myems_mcp - MCP Server for MyEMS Energy Management System
