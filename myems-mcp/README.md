@@ -4,7 +4,7 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
 
 ## 概述
 
-- **173 个工具** 覆盖 myems-web 全部 22 个分析类型
+- **173 个工具** 覆盖 myems-web 经典分析菜单的全部 22 个分析类型
 - **按实体组织**：9 个实体（space / equipment / meter / virtual_meter / offline_meter / tenant / store / shopfloor / combined_equipment），每个实体有自己的工具集，与 myems-web 导航一一对应
 - **HTTP 转发**：所有业务逻辑（聚合、费率、货币换算）集中在 myems-api，MCP 不复刻
 - **直连 DB 例外**：3 个历史点位工具直连 `myems_historical_db`（myems-api 没有公开的点位时序查询端点）
@@ -363,7 +363,7 @@ AI 读 JSON 后用自然语言回复用户：
 }
 ```
 
-多分类实体返回 `{energy_categories: {<cat_id>: {...}}}` 字典；扁平列表类（tracking/batch）返回 `{meters: [...]}` 或 `{equipments: [...]}`；实时类返回 `{meter_name, data, parameters}`。
+多分类实体返回 `{energy_categories: {<cat_id>: {...}}}` 字典；能耗分项返回 `{energy_items: {<item_id>: {...}}}` 字典；扁平列表类（tracking/batch）返回 `{meters: [...]}` 或 `{equipments: [...]}`；实时类返回 `{meter_name, data, parameters}`。
 
 调用时传 `return_raw=true` 可拿到 myems-api 原始响应（包含 `base_period`、`reporting_period`、`parameters` 等字段，不含 `excel_bytes_base64` 因为请求带 `quickmode=true`）。主数据工具的输出本身就是 API 原始 JSON，无 `return_raw` 参数。
 
@@ -379,7 +379,7 @@ AI 读 JSON 后用自然语言回复用户：
 | `MYEMS_SYSTEM_DB_HOST/PORT/...`     | 系统库直连（点位元数据）                      | 本地默认                    |
 | `MYEMS_HISTORICAL_DB_HOST/PORT/...` | 历史库直连（点位时序数据）                     | 本地默认                    |
 | `UTC_OFFSET`                        | 站点时区偏移                            | `+08:00`                |
-| `CURRENCY_UNIT`                     | 费用工具货币单位                          | `CNY`                   |
+| `CURRENCY_UNIT`                     | 费用结果的字段命名/描述（金额与币种来自 myems-api 配置，需保持一致） | `CNY`                   |
 
 
 
@@ -709,7 +709,7 @@ AI 读 JSON 后用自然语言回复用户：
 | `list_tenant_types` / `list_store_types`                                                          | 租户类型 / 门店类型枚举                   |
 
 
-> `get_space_tree` 由 `/spaces` 列表数据在 MCP 侧按 `parent_space_id` 组装成树，不再依赖需要登录的 `/spaces/tree` 端点。点位（point）ID 请从 myems-admin 的 **数据源 → 点位** 页面获取，用于 `query_point_values` 等历史点位工具。
+> `get_space_tree` 由 `/spaces` 列表数据在 MCP 侧按嵌套的 `parent_space.id` 组装成树，不再依赖需要登录的 `/spaces/tree` 端点。点位（point）ID 请从 myems-admin 的 **数据源 → 点位** 页面获取，用于 `query_point_values` 等历史点位工具。
 
 
 
@@ -782,3 +782,4 @@ A: 表示 myems-api 数据库中没有该实体 ID。先用对应的 `list_*` �
 - **space_comparison 500**：当两个 space ID 任一不存在时，myems-api 返回 500（不是 404）。这是上游 API bug，MCP 透传错误信息
 - **MCP SDK 版本固定**：必须用 mcp 1.x（`<2.0.0`），SDK 2.0 移除了 `FastMCP` 编程接口
 - **useruuid 类 dashboard**：需配置 `MYEMS_USER_UUID`，否则这 5 个工具会提示缺少配置
+- **历史点位工具不受 API 权限约束**：这 3 个工具直连 `myems_system_db` / `myems_historical_db`，API-KEY 的用户权限不会生效。建议给 MCP 配只读数据库账号，并通过网络策略限制访问来源

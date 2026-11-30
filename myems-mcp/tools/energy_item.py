@@ -69,58 +69,58 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(name="space_energy_item_by_id",
               description="Query energy item consumption for a space filtered to a single energy item.")
-    async def space_energy_item_by_id(space_id: int, energy_category_id: int,
+    async def space_energy_item_by_id(space_id: int, energy_item_id: int,
                                         start_datetime: str, end_datetime: str,
                                         period_type: str = "hourly",
                                         return_raw: bool = False) -> str:
-        return query_category_by_id("space", "energyitem", space_id, energy_category_id,
+        return query_category_by_id("space", "energyitem", space_id, energy_item_id,
                                       start_datetime, end_datetime, period_type, return_raw)
 
     @mcp.tool(name="equipment_energy_item_by_id",
               description="Query energy item consumption for equipment filtered to a single energy item.")
-    async def equipment_energy_item_by_id(equipment_id: int, energy_category_id: int,
+    async def equipment_energy_item_by_id(equipment_id: int, energy_item_id: int,
                                               start_datetime: str, end_datetime: str,
                                               period_type: str = "hourly",
                                               return_raw: bool = False) -> str:
         return query_category_by_id("equipment", "energyitem", equipment_id,
-                                      energy_category_id, start_datetime, end_datetime,
+                                      energy_item_id, start_datetime, end_datetime,
                                       period_type, return_raw)
 
     @mcp.tool(name="tenant_energy_item_by_id",
               description="Query energy item consumption for a tenant filtered to a single energy item.")
-    async def tenant_energy_item_by_id(tenant_id: int, energy_category_id: int,
+    async def tenant_energy_item_by_id(tenant_id: int, energy_item_id: int,
                                           start_datetime: str, end_datetime: str,
                                           period_type: str = "hourly",
                                           return_raw: bool = False) -> str:
-        return query_category_by_id("tenant", "energyitem", tenant_id, energy_category_id,
+        return query_category_by_id("tenant", "energyitem", tenant_id, energy_item_id,
                                       start_datetime, end_datetime, period_type, return_raw)
 
     @mcp.tool(name="store_energy_item_by_id",
               description="Query energy item consumption for a store filtered to a single energy item.")
-    async def store_energy_item_by_id(store_id: int, energy_category_id: int,
+    async def store_energy_item_by_id(store_id: int, energy_item_id: int,
                                         start_datetime: str, end_datetime: str,
                                         period_type: str = "hourly",
                                         return_raw: bool = False) -> str:
-        return query_category_by_id("store", "energyitem", store_id, energy_category_id,
+        return query_category_by_id("store", "energyitem", store_id, energy_item_id,
                                       start_datetime, end_datetime, period_type, return_raw)
 
     @mcp.tool(name="shopfloor_energy_item_by_id",
               description="Query energy item consumption for a shopfloor filtered to a single energy item.")
-    async def shopfloor_energy_item_by_id(shopfloor_id: int, energy_category_id: int,
+    async def shopfloor_energy_item_by_id(shopfloor_id: int, energy_item_id: int,
                                               start_datetime: str, end_datetime: str,
                                               period_type: str = "hourly",
                                               return_raw: bool = False) -> str:
         return query_category_by_id("shopfloor", "energyitem", shopfloor_id,
-                                      energy_category_id, start_datetime, end_datetime,
+                                      energy_item_id, start_datetime, end_datetime,
                                       period_type, return_raw)
 
     @mcp.tool(name="combined_equipment_energy_item_by_id",
               description="Query energy item consumption for combined equipment filtered to a single item.")
     async def combined_equipment_energy_item_by_id(combined_equipment_id: int,
-                                                      energy_category_id: int,
+                                                      energy_item_id: int,
                                                       start_datetime: str, end_datetime: str,
                                                       period_type: str = "hourly",
                                                       return_raw: bool = False) -> str:
         return query_category_by_id("combinedequipment", "energyitem",
-                                      combined_equipment_id, energy_category_id,
+                                      combined_equipment_id, energy_item_id,
                                       start_datetime, end_datetime, period_type, return_raw)

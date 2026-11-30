@@ -20,18 +20,10 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_spaces",
-        description="List all spaces in the MyEMS system. Optionally filter by parent_space_id or search query."
+        description="List all spaces in the MyEMS system. The /spaces endpoint does not support filtering; filter client-side by name if needed."
     )
-    async def list_spaces(
-        parent_space_id: Optional[int] = None,
-        q: Optional[str] = None,
-    ) -> str:
-        params = {}
-        if parent_space_id is not None:
-            params["parentspaceid"] = parent_space_id
-        if q:
-            params["name"] = q
-        data = call("GET", "/spaces", params=params or None)
+    async def list_spaces() -> str:
+        data = call("GET", "/spaces")
         return format_results(data)
 
     @mcp.tool(
@@ -48,20 +40,22 @@ def register_tools(mcp) -> None:
     )
     async def get_space_tree() -> str:
         rows = call("GET", "/spaces") or []
-        nodes = {
-            row["id"]: {
+        # /spaces returns the parent as a nested object ("parent_space": {id, name, uuid}),
+        # not a flat parent_space_id.
+        nodes = {}
+        for row in rows:
+            parent = row.get("parent_space") or {}
+            nodes[row["id"]] = {
                 "id": row["id"],
                 "name": row["name"],
-                "parent_space_id": row.get("parent_space_id"),
+                "parent_space_id": parent.get("id"),
                 "children": [],
             }
-            for row in rows
-        }
         roots = []
         for node in nodes.values():
-            parent = nodes.get(node["parent_space_id"])
-            if parent is not None:
-                parent["children"].append(node)
+            parent_node = nodes.get(node["parent_space_id"])
+            if parent_node is not None:
+                parent_node["children"].append(node)
             else:
                 roots.append(node)
         return format_results({"spaces": roots})
@@ -88,18 +82,11 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_meters",
-        description="List all meters. Optionally filter by energy_category_id or search query."
+        description="List all meters. Optionally filter by search query (q)."
     )
-    async def list_meters(
-        energy_category_id: Optional[int] = None,
-        q: Optional[str] = None,
-    ) -> str:
-        params = {}
-        if energy_category_id is not None:
-            params["energycategoryid"] = energy_category_id
-        if q:
-            params["name"] = q
-        data = call("GET", "/meters", params=params or None)
+    async def list_meters(q: Optional[str] = None) -> str:
+        params = {"q": q} if q else None
+        data = call("GET", "/meters", params=params)
         return format_results(data)
 
     @mcp.tool(
@@ -116,18 +103,11 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_virtual_meters",
-        description="List all virtual meters. Optionally filter by energy_category_id or search query."
+        description="List all virtual meters. Optionally filter by search query (q)."
     )
-    async def list_virtual_meters(
-        energy_category_id: Optional[int] = None,
-        q: Optional[str] = None,
-    ) -> str:
-        params = {}
-        if energy_category_id is not None:
-            params["energycategoryid"] = energy_category_id
-        if q:
-            params["name"] = q
-        data = call("GET", "/virtualmeters", params=params or None)
+    async def list_virtual_meters(q: Optional[str] = None) -> str:
+        params = {"q": q} if q else None
+        data = call("GET", "/virtualmeters", params=params)
         return format_results(data)
 
     @mcp.tool(
@@ -144,18 +124,11 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_offline_meters",
-        description="List all offline meters. Optionally filter by energy_category_id or search query."
+        description="List all offline meters. Optionally filter by search query (q)."
     )
-    async def list_offline_meters(
-        energy_category_id: Optional[int] = None,
-        q: Optional[str] = None,
-    ) -> str:
-        params = {}
-        if energy_category_id is not None:
-            params["energycategoryid"] = energy_category_id
-        if q:
-            params["name"] = q
-        data = call("GET", "/offlinemeters", params=params or None)
+    async def list_offline_meters(q: Optional[str] = None) -> str:
+        params = {"q": q} if q else None
+        data = call("GET", "/offlinemeters", params=params)
         return format_results(data)
 
     # =========================================================================
@@ -167,7 +140,7 @@ def register_tools(mcp) -> None:
         description="List all equipment. Optionally filter by search query."
     )
     async def list_equipment(q: Optional[str] = None) -> str:
-        params = {"name": q} if q else None
+        params = {"q": q} if q else None
         data = call("GET", "/equipments", params=params)
         return format_results(data)
 
@@ -188,7 +161,7 @@ def register_tools(mcp) -> None:
         description="List all combined equipment. Optionally filter by search query."
     )
     async def list_combined_equipment(q: Optional[str] = None) -> str:
-        params = {"name": q} if q else None
+        params = {"q": q} if q else None
         data = call("GET", "/combinedequipments", params=params)
         return format_results(data)
 
@@ -201,7 +174,7 @@ def register_tools(mcp) -> None:
         description="List all tenants. Optionally filter by search query."
     )
     async def list_tenants(q: Optional[str] = None) -> str:
-        params = {"name": q} if q else None
+        params = {"q": q} if q else None
         data = call("GET", "/tenants", params=params)
         return format_results(data)
 
@@ -222,7 +195,7 @@ def register_tools(mcp) -> None:
         description="List all shopfloors. Optionally filter by search query."
     )
     async def list_shopfloors(q: Optional[str] = None) -> str:
-        params = {"name": q} if q else None
+        params = {"q": q} if q else None
         data = call("GET", "/shopfloors", params=params)
         return format_results(data)
 
@@ -235,7 +208,7 @@ def register_tools(mcp) -> None:
         description="List all stores. Optionally filter by search query."
     )
     async def list_stores(q: Optional[str] = None) -> str:
-        params = {"name": q} if q else None
+        params = {"q": q} if q else None
         data = call("GET", "/stores", params=params)
         return format_results(data)
 
@@ -265,11 +238,10 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_energy_items",
-        description="List all energy items. Optionally filter by energy_category_id."
+        description="List all energy items. The /energyitems endpoint does not support filtering."
     )
-    async def list_energy_items(energy_category_id: Optional[int] = None) -> str:
-        params = {"energycategoryid": energy_category_id} if energy_category_id is not None else None
-        data = call("GET", "/energyitems", params=params)
+    async def list_energy_items() -> str:
+        data = call("GET", "/energyitems")
         return format_results(data)
 
     # =========================================================================
@@ -298,10 +270,10 @@ def register_tools(mcp) -> None:
 
     @mcp.tool(
         name="list_tariffs",
-        description="List all tariffs. Optionally filter by energy_category_id."
+        description="List all tariffs. Optionally filter by search query (q)."
     )
-    async def list_tariffs(energy_category_id: Optional[int] = None) -> str:
-        params = {"energycategoryid": energy_category_id} if energy_category_id is not None else None
+    async def list_tariffs(q: Optional[str] = None) -> str:
+        params = {"q": q} if q else None
         data = call("GET", "/tariffs", params=params)
         return format_results(data)
 

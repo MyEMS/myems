@@ -126,12 +126,39 @@ def query_all_categories(entity_kind: str, analysis_type: str,
         return format_results(data)
     rp = data.get("reporting_period", {}) if isinstance(data, dict) else {}
     names = rp.get("names", []) or []
-    cat_ids = rp.get("energy_category_ids", []) or []
     units = rp.get("units", []) or []
     subtotals = rp.get("subtotals", []) or []
     timestamps_arr = rp.get("timestamps", []) or []
     values_arr = rp.get("values", []) or []
 
+    # Energy-item reports are keyed by energy_item_ids; energy_category_ids is
+    # only the item's parent category and repeats across items (keying by it
+    # would overwrite series). All other multi-category reports are keyed by
+    # energy_category_ids.
+    if analysis_type == "energyitem":
+        ids = rp.get("energy_item_ids", []) or []
+        parent_cat_ids = rp.get("energy_category_ids", []) or []
+        energy_items: Dict[Any, Dict[str, Any]] = {}
+        for i, item_id in enumerate(ids):
+            ts = timestamps_arr[i] if i < len(timestamps_arr) else []
+            vs = values_arr[i] if i < len(values_arr) else []
+            energy_items[item_id] = {
+                "energy_item_id": item_id,
+                "energy_item_name": names[i] if i < len(names) else f"Energy item {item_id}",
+                "energy_category_id": parent_cat_ids[i] if i < len(parent_cat_ids) else None,
+                "unit_of_measure": units[i] if i < len(units) else "",
+                subtotal_label: _num(subtotals[i]) if i < len(subtotals) and subtotals[i] is not None else None,
+                "data": _pairs(ts, vs),
+            }
+        return format_results({
+            f"{entity_kind}_id": entity_id,
+            "period_type": period_type,
+            "start_datetime": start_datetime,
+            "end_datetime": end_datetime,
+            "energy_items": energy_items,
+        })
+
+    cat_ids = rp.get("energy_category_ids", []) or []
     energy_categories: Dict[Any, Dict[str, Any]] = {}
     for i, cat_id in enumerate(cat_ids):
         ts = timestamps_arr[i] if i < len(timestamps_arr) else []
@@ -152,20 +179,23 @@ def query_all_categories(entity_kind: str, analysis_type: str,
 
 
 def query_category_by_id(entity_kind: str, analysis_type: str,
-                          entity_id: int, energy_category_id: int,
+                          entity_id: int, target_id: int,
                           start_datetime: str, end_datetime: str,
                           period_type: str = "hourly",
                           return_raw: bool = False,
                           subtotal_label: str = "total") -> str:
-    """Multi-category endpoint filtered to one category (client-side filter).
+    """Multi-category endpoint filtered to one category or energy item (client-side).
+
+    For analysis_type='energyitem' the filter key is the energy item ID and the
+    output carries energy_item_id / energy_item_name / energy_category_id; for
+    other analyses it filters by energy_category_id.
 
     Calls query_all_categories with return_raw=False so it returns the formatted
-    response with the energy_categories dict, then filters to the requested
-    energy_category_id. If the API returns no data for the time range, raises
-    MyEMSNotFoundError listing the available (empty) categories.
+    response, then filters to the requested ID. If the API returns no data for
+    the time range, raises MyEMSNotFoundError listing the available IDs.
 
     Note: JSON serialization converts dict int keys to strings, so we look up
-    by both int and str forms of energy_category_id.
+    by both int and str forms of the ID.
     """
     if return_raw:
         return query_all_categories(
@@ -175,24 +205,34 @@ def query_category_by_id(entity_kind: str, analysis_type: str,
         entity_kind, analysis_type, entity_id, start_datetime, end_datetime,
         period_type, return_raw=False, subtotal_label=subtotal_label)
     data = json.loads(formatted_str)
-    cats = data.get("energy_categories", {})
+    is_energy_item = analysis_type == "energyitem"
+    group_key = "energy_items" if is_energy_item else "energy_categories"
+    cats = data.get(group_key, {})
     # JSON serialization makes dict keys strings — try both int and str forms
-    cat = cats.get(energy_category_id) or cats.get(str(energy_category_id))
+    cat = cats.get(target_id) or cats.get(str(target_id))
     if cat is None:
         raise MyEMSNotFoundError(
-            f"energy_category_id {energy_category_id} not in {analysis_type} results for "
-            f"{entity_kind} {entity_id}; available: {list(cats.keys())}")
-    return format_results({
+            f"{'energy_item_id' if is_energy_item else 'energy_category_id'} {target_id} "
+            f"not in {analysis_type} results for {entity_kind} {entity_id}; "
+            f"available: {list(cats.keys())}")
+
+    result = {
         f"{entity_kind}_id": entity_id,
-        "energy_category_id": energy_category_id,
         "period_type": period_type,
         "start_datetime": start_datetime,
         "end_datetime": end_datetime,
-        "energy_category_name": cat.get("energy_category_name"),
         "unit_of_measure": cat.get("unit_of_measure"),
         subtotal_label: cat.get(subtotal_label),
         "data": cat.get("data", []),
-    })
+    }
+    if is_energy_item:
+        result["energy_item_id"] = target_id
+        result["energy_item_name"] = cat.get("energy_item_name")
+        result["energy_category_id"] = cat.get("energy_category_id")
+    else:
+        result["energy_category_id"] = target_id
+        result["energy_category_name"] = cat.get("energy_category_name")
+    return format_results(result)
 
 
 # ============================================================================
@@ -253,7 +293,7 @@ def query_meter_realtime(meter_id: int, return_raw: bool = False) -> str:
 def query_point_realtime(data_source_ids: Optional[List[int]] = None,
                          return_raw: bool = False) -> str:
     """Call /reports/pointrealtime — returns flat array of {point_id, value}."""
-    extra = {"datasourceids": ",".join(str(i) for i in data_source_ids)} if data_source_ids else None
+    extra = {"data_source_ids": ",".join(str(i) for i in data_source_ids)} if data_source_ids else None
     params = dict(extra) if extra else None
     data = call("GET", "/reports/pointrealtime", params=params)
     if return_raw:

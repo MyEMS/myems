@@ -68,13 +68,6 @@ def register_tools(mcp) -> None:
                 f"ORDER BY utc_date_time",
                 (point_id, start_utc, end_utc))
 
-            if not rows:
-                rows = execute_query(conn,
-                    f"SELECT utc_date_time, actual_value "
-                    f"FROM {table}_latest "
-                    f"WHERE point_id = %s",
-                    (point_id,))
-
         result = {
             "point_id": point_id,
             "point_name": point['name'],
