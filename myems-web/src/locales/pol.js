@@ -763,13 +763,29 @@ export default {
         'AI assistant placeholder': 'Wpisz swoje pytanie…',
         'AI assistant thinking': 'Myślę…',
         'AI assistant analyze report': 'Analizuj bieżący raport',
+        'AI assistant find anomalies': 'Znajdź anomalie',
+        'AI assistant energy saving': 'Porady: oszczędność i utrzymanie',
+        'AI assistant report howto': 'Tworzenie i eksport raportów',
+        'AI analysis initial prompt':
+            'Opierając się wyłącznie na poniższych danych JSON raportu, podsumuj najważniejsze wnioski i anomalie, porównaj okres bazowy i okres raportu (jeśli istnieje) oraz podaj zalecenia dotyczące oszczędności energii i utrzymania.',
+        'AI analysis anomaly prompt':
+            'Korzystając wyłącznie z poniższych danych JSON raportu, znajdź anomalie i wartości odstające (nagłe wzrosty lub spadki, wartości wyraźnie odbiegające od historii lub podobnych pozycji), wskaż ich lokalizację i możliwe przyczyny oraz zaproponuj sposób weryfikacji i postępowania.',
+        'AI analysis saving prompt':
+            'Korzystając wyłącznie z poniższych danych JSON raportu, podaj zalecenia dotyczące oszczędności energii i utrzymania: wskaż, co można zoptymalizować, konkretne działania z oczekiwanymi korzyściami oraz dane je potwierdzające.',
+        'AI assistant report howto prompt':
+            'Opisz ogólny sposób obsługi stron raportów w tym systemie: jak wybrać obiekt, zakres czasu i granulację, kategorię energii i tryb porównania oraz jak tworzyć i eksportować pliki raportów (formaty i zawartość).',
+        'AI analysis max messages hint':
+            'Osiągnięto maksymalną długość rozmowy (5 rund na sesję).',
         'AI assistant need data': 'Najpierw prześlij dane.',
         'AI assistant ask usage': 'Jak korzystać z systemu',
         'AI assistant usage prompt':
             'Przedstaw główne funkcje tego systemu i wyjaśnij, jak przeglądać dane oraz generować raporty.',
         'AI assistant new chat': 'Nowa rozmowa',
         'AI assistant copy': 'Kopiuj rozmowę',
+        'AI assistant history': 'Historia rozmów',
+        'AI assistant no history': 'Brak wcześniejszych rozmów',
         'AI assistant close': 'Zamknij',
+        'AI assistant stop': 'Zatrzymaj',
         Datetime: 'Data i czas',
         'Time-Of-Use Type': 'Typ czasu użytkowania',
         'Top-Peak': 'Szczyt',

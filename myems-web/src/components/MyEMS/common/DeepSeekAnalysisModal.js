@@ -5,13 +5,14 @@ import { toast } from 'react-toastify';
 import { useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { getCookieValue, handleAPIError } from '../../../helpers/utils';
-import { APIBaseURL } from '../../../config';
+import { APIBaseURL, settings } from '../../../config';
 import { useAIAssistant } from '../../../context/AIAssistantContext';
 import AppContext from '../../../context/Context';
 import withRedirect from '../../../hoc/withRedirect';
 import aiRobot from '../../../assets/img/ai-assistant/myems-ai-robot.svg';
+import routes from '../../../routes';
 
-const MAX_CLIENT_MESSAGES = 5;
+const MAX_CLIENT_ROUNDS = 5;
 const FAB_SIZE = 112;
 const FAB_MARGIN = 24;
 const VIEWPORT_MARGIN = 8;
@@ -22,6 +23,49 @@ const DIALOG_MIN_WIDTH = 300;
 const DIALOG_MIN_HEIGHT = 320;
 const FAB_POS_KEY = 'myems_ai_assistant_fab_pos';
 const DIALOG_SIZE_KEY = 'myems_ai_assistant_dialog_size';
+const SESSION_KEY_PREFIX = 'myems_ai_session_';
+const HISTORY_KEY = 'myems_ai_session_history';
+const MAX_HISTORY = 5;
+const HISTORY_DEFAULT_WIDTH = 180;
+const HISTORY_MIN_WIDTH = 180;
+const HISTORY_MAX_WIDTH = 260;
+const HISTORY_WIDTH_KEY = 'myems_ai_history_width';
+
+const countUserMessages = apiMessages =>
+  apiMessages.reduce((count, message) => (message.role === 'user' ? count + 1 : count), 0);
+
+const QUICK_ACTIONS = [
+  {
+    labelKey: 'AI assistant analyze report',
+    promptKey: 'AI analysis initial prompt',
+    icon: 'chart-pie',
+    analysis: true
+  },
+  {
+    labelKey: 'AI assistant find anomalies',
+    promptKey: 'AI analysis anomaly prompt',
+    icon: 'exclamation-triangle',
+    analysis: true
+  },
+  {
+    labelKey: 'AI assistant energy saving',
+    promptKey: 'AI analysis saving prompt',
+    icon: 'thumbs-up',
+    analysis: true
+  },
+  {
+    labelKey: 'AI assistant report howto',
+    promptKey: 'AI assistant report howto prompt',
+    icon: 'file-alt',
+    analysis: false
+  },
+  {
+    labelKey: 'AI assistant ask usage',
+    promptKey: 'AI assistant usage prompt',
+    icon: 'question-circle',
+    analysis: false
+  }
+];
 
 const readStoredJSON = key => {
   try {
@@ -40,6 +84,72 @@ const writeStoredJSON = (key, value) => {
   }
 };
 
+const genSessionId = () => {
+  try {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      return window.crypto.randomUUID();
+    }
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      return Array.from(bytes)
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+  } catch (e) {
+    // fall through to the timestamp based id
+  }
+  return `sess-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+};
+
+const getPageDisplayName = (pathname, t) => {
+  if (!pathname) {
+    return '';
+  }
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  for (const route of routes) {
+    if (route && route.children) {
+      for (const child of route.children) {
+        if (child && child.to === clean) {
+          return `${t(route.name)}-${t(child.name)}`;
+        }
+      }
+    }
+    if (route && route.to === clean) {
+      return t(route.name);
+    }
+  }
+  return clean;
+};
+
+const readHistory = () => {
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    if (!raw) {
+      return [];
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+const writeHistory = list => {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+  } catch (e) {
+    // ignore storage errors
+  }
+};
+
+const readErrorJson = async response => {
+  try {
+    return await response.json();
+  } catch (e) {
+    return null;
+  }
+};
+
 const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   const assistant = useAIAssistant();
   const isOpen = assistant ? assistant.isOpen : false;
@@ -48,6 +158,7 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   const hasReportContext = assistant ? assistant.hasReportContext : false;
   const reportQueried = assistant ? assistant.reportQueried : false;
   const reportQueryToken = assistant ? assistant.reportQueryToken : 0;
+  const clearReportContext = assistant ? assistant.clearReportContext : null;
 
   const location = useLocation();
   const { isDark } = useContext(AppContext);
@@ -58,6 +169,19 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   const [copyShowsCheck, setCopyShowsCheck] = useState(false);
   const [sessionTick, setSessionTick] = useState(0);
   const [refreshCount, setRefreshCount] = useState(0);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [history, setHistory] = useState([]);
+  const [historyWidth, setHistoryWidth] = useState(() => {
+    const stored = readStoredJSON(HISTORY_WIDTH_KEY);
+    if (
+      typeof stored === 'number' &&
+      stored >= HISTORY_MIN_WIDTH &&
+      stored <= HISTORY_MAX_WIDTH
+    ) {
+      return stored;
+    }
+    return HISTORY_DEFAULT_WIDTH;
+  });
   const [fabPos, setFabPos] = useState(() => readStoredJSON(FAB_POS_KEY));
   const [dialogPos, setDialogPos] = useState(null);
   const [dialogSize, setDialogSize] = useState(() => {
@@ -76,6 +200,11 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   const reportQueryTokenRef = useRef(reportQueryToken);
   const dialogSizeRef = useRef(dialogSize);
   const dialogPosRef = useRef(null);
+  const sessionIdRef = useRef('');
+  const contextSentRef = useRef(false);
+  const abortRef = useRef(null);
+  const pathnameRef = useRef(location.pathname);
+  const historyRef = useRef([]);
 
   useEffect(() => {
     dialogSizeRef.current = dialogSize;
@@ -92,6 +221,77 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     messagesRef.current = next;
     setMessages(next);
     return next;
+  }, []);
+
+  const persistSession = useCallback(() => {
+    try {
+      const messages = messagesRef.current.filter(m => !m.streaming);
+      const sessionData = {
+        sessionId: sessionIdRef.current,
+        contextSent: contextSentRef.current,
+        messages,
+        apiMessages: apiMessagesRef.current
+      };
+      window.sessionStorage.setItem(
+        SESSION_KEY_PREFIX + pathnameRef.current,
+        JSON.stringify(sessionData)
+      );
+      if (messages.length > 0 && sessionIdRef.current) {
+        const hasUserMessage = messages.some(m => m.role === 'user');
+        const hasAssistantReply = messages.some(
+          m => m.role === 'assistant' && !m.local && !m.streaming
+        );
+        if (!hasUserMessage || !hasAssistantReply) {
+          return;
+        }
+        const entry = {
+          ...sessionData,
+          pathname: pathnameRef.current,
+          pageTitle: getPageDisplayName(pathnameRef.current, t),
+          updatedAt: Date.now()
+        };
+        const existing = historyRef.current;
+        const filtered = existing.filter(e => e.sessionId !== entry.sessionId);
+        const next = [entry, ...filtered].slice(0, MAX_HISTORY);
+        historyRef.current = next;
+        writeHistory(next);
+        setHistory(next);
+      }
+    } catch (e) {
+      // ignore storage errors
+    }
+  }, [t]);
+
+  const refreshHistory = useCallback(() => {
+    const list = readHistory();
+    historyRef.current = list;
+    setHistory(list);
+  }, []);
+
+  const restoreSession = useCallback(pathname => {
+    try {
+      const raw = window.sessionStorage.getItem(SESSION_KEY_PREFIX + pathname);
+      if (!raw) {
+        return false;
+      }
+      const data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.messages)) {
+        return false;
+      }
+      const messages = data.messages.filter(m => m && !m.streaming);
+      if (messages.length === 0) {
+        return false;
+      }
+      messagesRef.current = messages;
+      apiMessagesRef.current = Array.isArray(data.apiMessages) ? data.apiMessages : [];
+      sessionIdRef.current = data.sessionId || genSessionId();
+      contextSentRef.current = !!data.contextSent;
+      setMessages(messages);
+      setSessionTick(tick => tick + 1);
+      return true;
+    } catch (e) {
+      return false;
+    }
   }, []);
 
   const computeDialogPos = useCallback(
@@ -113,41 +313,175 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     [fabPos]
   );
 
-  const sendToApi = useCallback(
-    async nextMessages => {
-      setLoading(true);
-      try {
+  const streamChat = useCallback(
+    async (nextMessages, onDelta) => {
+      const buildBody = forceContext => {
+        const body = { language, messages: nextMessages, stream: !!settings.enableAIStream };
         const reportContext = typeof getReportContext === 'function' ? getReportContext() : null;
-        const response = await fetch(APIBaseURL + '/ai/deepseek/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'User-UUID': getCookieValue('user_uuid'),
-            Token: getCookieValue('token')
-          },
-          body: JSON.stringify({
-            language,
-            report_context: reportContext,
-            messages: nextMessages
-          })
-        });
-        const json = await response.json();
+        const sendContext = reportContext != null && (forceContext || !contextSentRef.current);
+        if (sendContext) {
+          body.report_context = reportContext;
+        }
+        if (reportContext != null && sessionIdRef.current) {
+          body.session_id = sessionIdRef.current;
+        }
+        return { body, sendContext };
+      };
+
+      const readStream = async response => {
+        let content = '';
+        const handleLine = line => {
+          const trimmed = (line || '').trim();
+          if (!trimmed) {
+            return null;
+          }
+          let parsed;
+          try {
+            parsed = JSON.parse(trimmed);
+          } catch (e) {
+            return null;
+          }
+          if (parsed.delta) {
+            content += parsed.delta;
+            if (onDelta) {
+              onDelta(content);
+            }
+            return null;
+          }
+          if (parsed.error) {
+            return { error: parsed.error };
+          }
+          if (parsed.done) {
+            return { done: true };
+          }
+          return null;
+        };
+
+        if (response.body && typeof response.body.getReader === 'function') {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+          for (;;) {
+            let chunk;
+            try {
+              chunk = await reader.read();
+            } catch (e) {
+              if (e && e.name === 'AbortError') {
+                return { aborted: true, content };
+              }
+              throw e;
+            }
+            if (chunk.done) {
+              break;
+            }
+            buffer += decoder.decode(chunk.value, { stream: true });
+            let index = buffer.indexOf('\n');
+            while (index >= 0) {
+              const res = handleLine(buffer.slice(0, index));
+              buffer = buffer.slice(index + 1);
+              if (res && res.error) {
+                return { failed: true, error: res.error, content };
+              }
+              if (res && res.done) {
+                return { content };
+              }
+              index = buffer.indexOf('\n');
+            }
+          }
+          const tail = handleLine(buffer);
+          if (tail && tail.error) {
+            return { failed: true, error: tail.error, content };
+          }
+          return { content };
+        }
+
+        const text = await response.text();
+        const lines = text.split('\n');
+        for (let i = 0; i < lines.length; i += 1) {
+          const res = handleLine(lines[i]);
+          if (res && res.error) {
+            return { failed: true, error: res.error, content };
+          }
+          if (res && res.done) {
+            break;
+          }
+        }
+        return { content };
+      };
+
+      const attempt = async forceContext => {
+        const { body, sendContext } = buildBody(forceContext);
+        const controller = new AbortController();
+        abortRef.current = controller;
+        let response;
+        try {
+          response = await fetch(APIBaseURL + '/ai/deepseek/chat', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'User-UUID': getCookieValue('user_uuid'),
+              Token: getCookieValue('token')
+            },
+            signal: controller.signal,
+            body: JSON.stringify(body)
+          });
+        } catch (e) {
+          if (e && e.name === 'AbortError') {
+            return { aborted: true, content: '' };
+          }
+          console.error(e);
+          toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
+          return { failed: true, content: '' };
+        }
         if (!response.ok) {
+          const json = await readErrorJson(response);
+          if (json && json.description === 'API.DEEPSEEK_SESSION_EXPIRED') {
+            return { sessionExpired: true, content: '' };
+          }
           handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
-          return null;
+          return { failed: true, content: '' };
         }
-        if (!json.message || !json.message.content) {
-          toast.error(t('API.DEEPSEEK_INVALID_RESPONSE'));
-          return null;
+        if (sendContext) {
+          contextSentRef.current = true;
         }
-        return json.message.content;
-      } catch (e) {
-        console.error(e);
-        toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
-        return null;
-      } finally {
-        setLoading(false);
+        if (!settings.enableAIStream) {
+          try {
+            const json = await response.json();
+            const content =
+              json && json.message && typeof json.message.content === 'string'
+                ? json.message.content
+                : '';
+            return { content };
+          } catch (e) {
+            console.error(e);
+            toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
+            return { failed: true, content: '' };
+          }
+        }
+        try {
+          return await readStream(response);
+        } catch (e) {
+          if (e && e.name === 'AbortError') {
+            return { aborted: true, content: '' };
+          }
+          console.error(e);
+          toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
+          return { failed: true, content: '' };
+        }
+      };
+
+      let result = await attempt(false);
+      if (result.sessionExpired) {
+        result = await attempt(true);
+        if (result.sessionExpired) {
+          toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
+          return { failed: true, content: '' };
+        }
       }
+      if (result.failed && result.error) {
+        toast.error(t(result.error));
+      }
+      return result;
     },
     [getReportContext, language, setRedirect, setRedirectUrl, t]
   );
@@ -159,7 +493,7 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       if (!trimmed || loading) {
         return;
       }
-      if (apiMessagesRef.current.length >= MAX_CLIENT_MESSAGES) {
+      if (countUserMessages(apiMessagesRef.current) >= MAX_CLIENT_ROUNDS) {
         return;
       }
       const prior = messagesRef.current;
@@ -175,20 +509,58 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       }
       const nextApi = [...apiMessagesRef.current, { role: 'user', content: trimmed }];
       const sessionAtStart = sessionRef.current;
+      const baseMessages = [...prior, { role: 'user', content: trimmed }];
       setInput('');
-      updateMessages([...prior, { role: 'user', content: trimmed }]);
-      const content = await sendToApi(nextApi);
+      setLoading(true);
+      updateMessages([...baseMessages, { role: 'assistant', content: '', streaming: true }]);
+
+      const applyDelta = content => {
+        if (sessionRef.current !== sessionAtStart) {
+          return;
+        }
+        const current = messagesRef.current;
+        if (!current.length) {
+          return;
+        }
+        const next = current.slice();
+        const lastIndex = next.length - 1;
+        if (next[lastIndex].role === 'user') {
+          next.push({ role: 'assistant', content, streaming: true });
+        } else {
+          next[lastIndex] = { ...next[lastIndex], content, streaming: true };
+        }
+        updateMessages(next);
+      };
+
+      const result = await streamChat(nextApi, applyDelta);
+      setLoading(false);
+      abortRef.current = null;
       if (sessionRef.current !== sessionAtStart) {
         return;
       }
-      if (content == null) {
-        updateMessages(prior);
+      const content = result && typeof result.content === 'string' ? result.content : '';
+      if (content) {
+        apiMessagesRef.current = [...nextApi, { role: 'assistant', content }];
+        const current = messagesRef.current;
+        const next = current.length ? current.slice() : baseMessages.slice();
+        if (next.length && next[next.length - 1].role !== 'user') {
+          next[next.length - 1] = { role: 'assistant', content };
+        } else {
+          next.push({ role: 'assistant', content });
+        }
+        updateMessages(next);
+        persistSession();
         return;
       }
-      apiMessagesRef.current = [...nextApi, { role: 'assistant', content }];
-      updateMessages([...prior, { role: 'user', content: trimmed }, { role: 'assistant', content }]);
+      if (result && result.aborted) {
+        apiMessagesRef.current = nextApi;
+        updateMessages(baseMessages);
+        persistSession();
+        return;
+      }
+      updateMessages(prior);
     },
-    [getReportContext, loading, reportQueried, sendToApi, t, updateMessages]
+    [getReportContext, loading, persistSession, reportQueried, streamChat, t, updateMessages]
   );
 
   useEffect(() => {
@@ -198,8 +570,11 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     if (messagesRef.current.length > 0) {
       return;
     }
+    if (restoreSession(pathnameRef.current)) {
+      return;
+    }
     updateMessages([{ role: 'assistant', content: t('AI assistant welcome'), local: true }]);
-  }, [isOpen]);
+  }, [isOpen, restoreSession, t, updateMessages]);
 
   useEffect(() => {
     if (bodyRef.current) {
@@ -218,15 +593,120 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
 
   const startNewSession = useCallback(() => {
     sessionRef.current += 1;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    sessionIdRef.current = genSessionId();
+    contextSentRef.current = false;
     apiMessagesRef.current = [];
+    setLoading(false);
     setInput('');
     setCopyShowsCheck(false);
     setSessionTick(tick => tick + 1);
+    try {
+      window.sessionStorage.removeItem(SESSION_KEY_PREFIX + pathnameRef.current);
+    } catch (e) {
+      // ignore storage errors
+    }
     updateMessages([{ role: 'assistant', content: t('AI assistant welcome'), local: true }]);
   }, [t, updateMessages]);
 
+  const handleStop = useCallback(() => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+    }
+  }, []);
+
+  const handleHistoryResizePointerDown = useCallback(
+    e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startWidth = historyWidth;
+      let lastWidth = startWidth;
+      const onMove = ev => {
+        let width = startWidth + (ev.clientX - startX);
+        if (width < HISTORY_MIN_WIDTH) {
+          setHistoryOpen(false);
+          return;
+        }
+        if (width > HISTORY_MAX_WIDTH) {
+          width = HISTORY_MAX_WIDTH;
+        }
+        lastWidth = width;
+        setHistoryWidth(width);
+      };
+      const onUp = () => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        writeStoredJSON(HISTORY_WIDTH_KEY, lastWidth);
+      };
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
+    },
+    [historyWidth]
+  );
+
+  const handleHistorySelect = useCallback(entry => {
+    if (!entry || !entry.sessionId) {
+      return;
+    }
+    sessionRef.current += 1;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    const messages = (entry.messages || []).filter(m => m && !m.streaming);
+    messagesRef.current = messages;
+    apiMessagesRef.current = Array.isArray(entry.apiMessages) ? entry.apiMessages : [];
+    sessionIdRef.current = entry.sessionId;
+    contextSentRef.current = !!entry.contextSent;
+    if (entry.pathname) {
+      pathnameRef.current = entry.pathname;
+    }
+    setLoading(false);
+    setInput('');
+    setCopyShowsCheck(false);
+    setMessages(messages);
+    setSessionTick(tick => tick + 1);
+    try {
+      window.sessionStorage.setItem(
+        SESSION_KEY_PREFIX + pathnameRef.current,
+        JSON.stringify({
+          sessionId: entry.sessionId,
+          contextSent: !!entry.contextSent,
+          messages,
+          apiMessages: Array.isArray(entry.apiMessages) ? entry.apiMessages : []
+        })
+      );
+    } catch (e) {
+      // ignore storage errors
+    }
+  }, []);
+
   useEffect(() => {
-    startNewSession();
+    refreshHistory();
+  }, [refreshHistory]);
+
+  useEffect(() => {
+    if (typeof clearReportContext === 'function') {
+      clearReportContext();
+    }
+    sessionRef.current += 1;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setLoading(false);
+    const path = location.pathname;
+    pathnameRef.current = path;
+    if (!restoreSession(path)) {
+      startNewSession();
+    }
+    // eslint-disable-next-line
   }, [location.pathname]);
 
   useEffect(() => {
@@ -431,7 +911,27 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     return null;
   }
 
-  const atLimit = apiMessagesRef.current.length >= MAX_CLIENT_MESSAGES;
+  const atLimit = countUserMessages(apiMessagesRef.current) >= MAX_CLIENT_ROUNDS;
+  const lastMessage = messages.length ? messages[messages.length - 1] : null;
+  const showTyping =
+    loading && (!lastMessage || lastMessage.role === 'user' || (lastMessage.streaming && !lastMessage.content));
+
+  const historyNameCounts = {};
+  history.forEach(item => {
+    const key = item.pageTitle || item.pathname || '';
+    historyNameCounts[key] = (historyNameCounts[key] || 0) + 1;
+  });
+  const historyNameSeen = {};
+  const historyItems = history.map(item => {
+    const base = item.pageTitle || item.pathname || '';
+    const total = historyNameCounts[base];
+    if (total > 1) {
+      const seen = historyNameSeen[base] || 0;
+      historyNameSeen[base] = seen + 1;
+      return { ...item, displayTitle: `${base}-${total - seen}` };
+    }
+    return { ...item, displayTitle: base };
+  });
 
   const darkOverrides = isDark
     ? `
@@ -442,6 +942,13 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     }
     .ai-msg-flash::after { background-color: #4cc6f0; }
     .ai-send-btn:disabled { background-color: #3b4759; }
+    .ai-history-panel { background-color: #1a2738; border-right-color: #31465f; }
+    .ai-history-header { color: #7cc5ee; border-bottom-color: #31465f; background-color: #22314a; }
+    .ai-history-empty { color: #7a8da0; }
+    .ai-history-item:hover { background-color: #2a3a52; }
+    .ai-history-item.active { background-color: #31465f; }
+    .ai-history-icon { color: #4cc6f0; background-color: #2a3a52; }
+    .ai-history-title { color: #d8e4ef; }
   `
     : '';
 
@@ -478,19 +985,17 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       to { opacity: 0; }
     }
     .ai-fab {
-      background-image: none;
-      background-color: transparent;
+      background: none;
       animation: ai-fab-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
       transition: transform 0.18s ease, filter 0.18s ease;
     }
     .ai-fab-img {
-      width: 100%;
-      height: 100%;
+      width: 76px;
+      height: 76px;
       object-fit: contain;
-      display: block;
       pointer-events: none;
     }
-    .ai-fab:hover { transform: scale(1.08) rotate(-4deg); filter: brightness(1.06); }
+    .ai-fab:hover { transform: scale(1.06) rotate(-4deg); filter: brightness(1.07); }
     .ai-fab:active { transform: scale(0.95) rotate(0deg); }
     .ai-fab:focus { outline: none; }
     .ai-fab:focus-visible { outline: 3px solid rgba(0, 154, 227, 0.75); outline-offset: 3px; }
@@ -581,6 +1086,19 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     .ai-chip:active:not(:disabled) { transform: translateY(0) scale(0.95); }
     .ai-input:focus { border-color: #009ae3; box-shadow: 0 0 0 3px rgba(0, 154, 227, 0.16); }
     .ai-typing { display: inline-flex; align-items: center; }
+    @keyframes ai-cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .ai-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1em;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      background-color: #009ae3;
+      animation: ai-cursor-blink 1s steps(1, end) infinite;
+    }
     .ai-dot {
       width: 6px;
       height: 6px;
@@ -637,11 +1155,104 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       cursor: not-allowed;
       opacity: 0.85;
     }
+    .ai-stop-btn {
+      background-image: linear-gradient(135deg, #ff9b90 0%, #f2554b 55%, #d63a30 100%);
+      box-shadow: 0 4px 12px rgba(214, 58, 48, 0.35);
+    }
+    .ai-stop-btn:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(214, 58, 48, 0.45); }
+    .ai-stop-btn:hover:not(:disabled) svg { transform: none; }
     @media (prefers-reduced-motion: reduce) {
       .ai-fab, .ai-dialog, .ai-dot, .ai-send-btn, .ai-chip, .ai-msg-user, .ai-msg-assistant {
         animation: none !important;
         transition: none !important;
       }
+    }
+    .ai-history-btn-active {
+      background-color: rgba(255, 255, 255, 0.42) !important;
+    }
+    .ai-history-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: #f5f9fc;
+      border-right: 1px solid #dceef8;
+      overflow: hidden;
+    }
+    .ai-history-header {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0078ca;
+      border-bottom: 1px solid #dceef8;
+      background-color: #eaf4fb;
+      white-space: nowrap;
+    }
+    .ai-history-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 4px;
+    }
+    .ai-history-empty {
+      padding: 12px 8px;
+      font-size: 0.78rem;
+      color: #8a99a8;
+      text-align: center;
+    }
+    .ai-history-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 8px;
+      margin-bottom: 2px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+    .ai-history-item:hover {
+      background-color: #e3f0f9;
+    }
+    .ai-history-item.active {
+      background-color: #d6ebf8;
+    }
+    .ai-history-icon {
+      flex: 0 0 26px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #009ae3;
+      background-color: #e0f1fb;
+      font-size: 0.72rem;
+    }
+    .ai-history-title {
+      flex: 1 1 auto;
+      font-size: 0.8rem;
+      color: #1f3a52;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ai-history-resize-handle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 6px;
+      height: 100%;
+      cursor: ew-resize;
+      z-index: 2;
+      user-select: none;
+      touch-action: none;
+      transition: background-color 0.15s ease;
+    }
+    .ai-history-resize-handle:hover,
+    .ai-history-resize-handle:active {
+      background-color: rgba(0, 154, 227, 0.35);
     }
     ${darkOverrides}
   `;
@@ -651,14 +1262,13 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       position: 'fixed',
       width: `${FAB_SIZE}px`,
       height: `${FAB_SIZE}px`,
-      borderRadius: '50%',
+      borderRadius: '28px',
       border: 'none',
       padding: 0,
       color: '#fff',
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
-      boxShadow: 'none',
       cursor: 'grab',
       touchAction: 'none',
       userSelect: 'none',
@@ -762,6 +1372,19 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         <span className="d-flex align-items-center">
           <button
             type="button"
+            className={`btn btn-sm btn-falcon-default mr-1${historyOpen ? ' ai-history-btn-active' : ''}`}
+            title={t('AI assistant history')}
+            onClick={() => {
+              if (!historyOpen) {
+                refreshHistory();
+              }
+              setHistoryOpen(open => !open);
+            }}
+          >
+            <FontAwesomeIcon icon="columns" />
+          </button>
+          <button
+            type="button"
             className="btn btn-sm btn-falcon-default mr-1"
             title={t('AI assistant copy')}
             onClick={handleCopyConversation}
@@ -791,27 +1414,70 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         </span>
       </div>
 
-      <div ref={bodyRef} className="card-body p-3" style={{ flex: '1 1 auto', overflowY: 'auto' }}>
-        <div className="d-flex flex-column" style={{ gap: '0.75rem' }}>
-          {messages.map((m, idx) => (
-            <div
-              key={`${sessionTick}-${idx}`}
-              className={`${m.role === 'user' ? 'ai-msg-user' : 'ai-msg-assistant'}${
-                m.role !== 'user' && !m.local && idx === messages.length - 1 ? ' ai-msg-flash' : ''
-              } p-2 px-3`}
-              style={{ maxWidth: '92%', whiteSpace: 'pre-wrap' }}
-            >
-              {m.content}
+      <div className="d-flex" style={{ flex: '1 1 auto', overflow: 'hidden' }}>
+        {historyOpen ? (
+          <div
+            className="ai-history-panel"
+            style={{ flex: `0 0 ${historyWidth}px`, width: `${historyWidth}px` }}
+          >
+            <div className="ai-history-header">{t('AI assistant history')}</div>
+            <div className="ai-history-list">
+              {historyItems.length === 0 ? (
+                <div className="ai-history-empty">{t('AI assistant no history')}</div>
+              ) : (
+                historyItems.map(item => (
+                  <button
+                    key={item.sessionId}
+                    type="button"
+                    className={`ai-history-item${
+                      item.sessionId === sessionIdRef.current ? ' active' : ''
+                    }`}
+                    onClick={() => handleHistorySelect(item)}
+                    title={item.displayTitle}
+                  >
+                    <span className="ai-history-icon">
+                      <FontAwesomeIcon icon={['far', 'comment']} />
+                    </span>
+                    <span className="ai-history-title">{item.displayTitle}</span>
+                  </button>
+                ))
+              )}
             </div>
-          ))}
-        </div>
-        {loading ? (
-          <div className="ai-msg-assistant ai-typing p-2 px-3 mt-2" style={{ width: 'fit-content' }}>
-            <span className="ai-dot" />
-            <span className="ai-dot" />
-            <span className="ai-dot" />
+            <div
+              className="ai-history-resize-handle"
+              onPointerDown={handleHistoryResizePointerDown}
+            />
           </div>
         ) : null}
+        <div
+          ref={bodyRef}
+          className="card-body p-3"
+          style={{ flex: '1 1 auto', overflowY: 'auto', minWidth: 0 }}
+        >
+          <div className="d-flex flex-column" style={{ gap: '0.75rem' }}>
+            {messages.map((m, idx) => (
+              <div
+                key={`${sessionTick}-${idx}`}
+                className={`${m.role === 'user' ? 'ai-msg-user' : 'ai-msg-assistant'}${
+                  m.role !== 'user' && !m.local && !m.streaming && idx === messages.length - 1
+                    ? ' ai-msg-flash'
+                    : ''
+                } p-2 px-3`}
+                style={{ maxWidth: '92%', whiteSpace: 'pre-wrap' }}
+              >
+                {m.content}
+                {m.streaming ? <span className="ai-cursor" /> : null}
+              </div>
+            ))}
+          </div>
+          {showTyping ? (
+            <div className="ai-msg-assistant ai-typing p-2 px-3 mt-2" style={{ width: 'fit-content' }}>
+              <span className="ai-dot" />
+              <span className="ai-dot" />
+              <span className="ai-dot" />
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div className="card-footer p-2">
@@ -819,26 +1485,24 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
           <small className="text-muted d-block mb-1">{t('AI analysis max messages hint')}</small>
         ) : null}
         <div className="d-flex flex-wrap mb-2" style={{ gap: '0.5rem' }}>
-          {hasReportContext ? (
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-primary ai-chip"
-              disabled={loading || atLimit}
-              onClick={() => send(t('AI analysis initial prompt'), { requireReportData: true })}
-            >
-              <FontAwesomeIcon icon="chart-pie" className="mr-1" />
-              {t('AI assistant analyze report')}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-primary ai-chip"
-            disabled={loading || atLimit}
-            onClick={() => send(t('AI assistant usage prompt'))}
-          >
-            <FontAwesomeIcon icon="question-circle" className="mr-1" />
-            {t('AI assistant ask usage')}
-          </button>
+          {QUICK_ACTIONS.map(action => {
+            if (action.analysis && !hasReportContext) {
+              return null;
+            }
+            const options = action.analysis ? { requireReportData: true } : undefined;
+            return (
+              <button
+                key={action.labelKey}
+                type="button"
+                className="btn btn-sm btn-outline-primary ai-chip"
+                disabled={loading || atLimit}
+                onClick={() => send(t(action.promptKey), options)}
+              >
+                <FontAwesomeIcon icon={action.icon} className="mr-1" />
+                {t(action.labelKey)}
+              </button>
+            );
+          })}
         </div>
         <form
           className="d-flex align-items-end"
@@ -861,15 +1525,27 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
               }
             }}
           />
-          <button
-            type="submit"
-            className="ai-send-btn"
-            title={t('AI Assistant')}
-            aria-label={t('AI Assistant')}
-            disabled={loading || atLimit}
-          >
-            <FontAwesomeIcon icon={loading ? 'circle-notch' : 'paper-plane'} spin={loading} />
-          </button>
+          {loading ? (
+            <button
+              type="button"
+              className="ai-send-btn ai-stop-btn"
+              title={t('AI assistant stop')}
+              aria-label={t('AI assistant stop')}
+              onClick={handleStop}
+            >
+              <FontAwesomeIcon icon="stop" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              className="ai-send-btn"
+              title={t('AI Assistant')}
+              aria-label={t('AI Assistant')}
+              disabled={atLimit}
+            >
+              <FontAwesomeIcon icon="paper-plane" />
+            </button>
+          )}
         </form>
       </div>
     </div>

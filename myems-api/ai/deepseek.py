@@ -8,6 +8,9 @@ Configuration (config.py / .env):
 """
 import logging
 import os
+import threading
+import time
+from collections import OrderedDict
 
 import falcon
 import requests
@@ -18,9 +21,17 @@ from core.useractivity import access_control, api_key_control
 logger = logging.getLogger(__name__)
 
 _MAX_REPORT_CHARS = 120000
-_MAX_MESSAGES = 5
+_MAX_ROUNDS = 5
 _MAX_CONTENT_CHARS = 32000
 _MIN_REPORT_CHARS = 40000
+_MAX_SESSION_ID_CHARS = 128
+
+# In-process cache of the report context per (client, session), so later rounds
+# of the same conversation do not re-upload the (potentially large) report JSON.
+_SESSION_CACHE_MAX = 256
+_SESSION_TTL_SECONDS = 3600
+_session_cache = OrderedDict()
+_session_cache_lock = threading.Lock()
 
 _GUIDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
 _GUIDE_FILES = {'zh': 'system_guide.zh_CN.md'}
@@ -116,6 +127,89 @@ def _truncate_json(obj, max_chars=None):
     return raw[:limit] + '\n...[truncated]'
 
 
+def _ndjson_line(obj):
+    """Encode one NDJSON record (UTF-8, trailing newline)."""
+    return (json.dumps(obj, ensure_ascii=False) + '\n').encode('utf-8')
+
+
+def _session_key(req, session_id):
+    """Build a cache key from the client identity and the client session id."""
+    if not session_id:
+        return ''
+    headers = req.headers or {}
+    user_uuid = headers.get('USER-UUID')
+    if isinstance(user_uuid, str) and user_uuid.strip():
+        client_key = user_uuid.strip()
+    else:
+        api_key = headers.get('API-KEY')
+        client_key = ('apikey:' + api_key.strip()) if isinstance(api_key, str) and api_key.strip() \
+            else 'anonymous'
+    return client_key + '|' + session_id
+
+
+def _cache_session_context(session_key, report_context):
+    with _session_cache_lock:
+        _session_cache[session_key] = (time.time(), report_context)
+        _session_cache.move_to_end(session_key)
+        while len(_session_cache) > _SESSION_CACHE_MAX:
+            _session_cache.popitem(last=False)
+
+
+def _load_session_context(session_key):
+    """Return (found, report_context); evicts and misses on TTL expiry."""
+    with _session_cache_lock:
+        entry = _session_cache.get(session_key)
+        if entry is None:
+            return False, None
+        cached_at, report_context = entry
+        if time.time() - cached_at > _SESSION_TTL_SECONDS:
+            _session_cache.pop(session_key, None)
+            return False, None
+        _session_cache.move_to_end(session_key)
+        return True, report_context
+
+
+def _stream_deepseek(url, api_key, payload):
+    """Proxy the upstream streaming completion as NDJSON records."""
+    try:
+        with requests.post(
+            url,
+            headers={
+                'Authorization': 'Bearer ' + api_key,
+                'Content-Type': 'application/json',
+            },
+            json=payload,
+            timeout=120,
+            stream=True,
+        ) as r:
+            if not r.ok:
+                logger.warning('DeepSeek stream HTTP %s: %s', r.status_code, r.text[:500])
+                yield _ndjson_line({'error': 'API.DEEPSEEK_UPSTREAM_ERROR'})
+                return
+            for raw in r.iter_lines(decode_unicode=True):
+                if raw is None:
+                    continue
+                line = raw.strip()
+                if not line or line.startswith(':'):
+                    continue
+                if line.startswith('data:'):
+                    line = line[5:].strip()
+                if line == '[DONE]':
+                    break
+                try:
+                    chunk = json.loads(line)
+                    delta = chunk['choices'][0]['delta'].get('content')
+                except (json.JSONDecodeError, KeyError, IndexError, TypeError, AttributeError):
+                    continue
+                if delta:
+                    yield _ndjson_line({'delta': delta})
+    except requests.RequestException as ex:
+        logger.exception('DeepSeek stream request failed: %s', ex)
+        yield _ndjson_line({'error': 'API.DEEPSEEK_REQUEST_FAILED'})
+        return
+    yield _ndjson_line({'done': True})
+
+
 def _report_intro_label(body, report_context):
     """Optional human-readable report name for the user prompt (any language)."""
     if isinstance(body, dict):
@@ -196,6 +290,11 @@ class DeepSeekChat:
         language = body.get('language') or 'zh_CN'
         report_context = body.get('report_context')
         client_messages = body.get('messages')
+        stream = bool(body.get('stream'))
+        session_id = body.get('session_id')
+        if not isinstance(session_id, str):
+            session_id = ''
+        session_id = session_id.strip()[:_MAX_SESSION_ID_CHARS]
 
         if not isinstance(client_messages, list):
             raise falcon.HTTPError(
@@ -211,7 +310,28 @@ class DeepSeekChat:
                 description='API.INVALID_REPORT_CONTEXT',
             )
 
-        if len(client_messages) > _MAX_MESSAGES:
+        # Cache the report context on the first round and reuse it afterwards,
+        # so follow-up rounds of the same session can omit the large payload.
+        session_key = _session_key(req, session_id)
+        if report_context is not None:
+            if session_key:
+                _cache_session_context(session_key, report_context)
+        elif session_key:
+            found, cached_report_context = _load_session_context(session_key)
+            if found:
+                report_context = cached_report_context
+            else:
+                raise falcon.HTTPError(
+                    status=falcon.HTTP_400,
+                    title='API.BAD_REQUEST',
+                    description='API.DEEPSEEK_SESSION_EXPIRED',
+                )
+
+        user_message_count = sum(
+            1 for m in client_messages
+            if isinstance(m, dict) and m.get('role') == 'user'
+        )
+        if user_message_count > _MAX_ROUNDS:
             raise falcon.HTTPError(
                 status=falcon.HTTP_400,
                 title='API.BAD_REQUEST',
@@ -275,6 +395,15 @@ class DeepSeekChat:
             'messages': messages_out,
             'temperature': 0.4,
         }
+        if stream:
+            payload['stream'] = True
+
+        if stream:
+            resp.stream = _stream_deepseek(url, api_key, payload)
+            resp.content_type = 'application/x-ndjson'
+            resp.set_header('Cache-Control', 'no-cache')
+            resp.set_header('X-Accel-Buffering', 'no')
+            return
 
         try:
             r = requests.post(

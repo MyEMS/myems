@@ -10,6 +10,7 @@ export const AIAssistantProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [reportQueried, setReportQueried] = useState(false);
   const [reportQueryToken, setReportQueryToken] = useState(0);
+  const [reportResponse, setReportResponse] = useState(null);
   const reportQueriedRef = useRef(false);
 
   const registerReportContext = useCallback(getter => {
@@ -30,17 +31,22 @@ export const AIAssistantProvider = ({ children }) => {
     }
   }, []);
 
+  const clearReportContext = useCallback(() => {
+    setReportResponse(null);
+    resetReportQueried();
+  }, [resetReportQueried]);
+
   const getReportContext = useCallback(() => {
-    if (typeof reportContextGetter !== 'function') {
-      return null;
+    if (typeof reportContextGetter === 'function') {
+      try {
+        return reportContextGetter();
+      } catch (e) {
+        console.error('Failed to build AI assistant report context', e);
+        return null;
+      }
     }
-    try {
-      return reportContextGetter();
-    } catch (e) {
-      console.error('Failed to build AI assistant report context', e);
-      return null;
-    }
-  }, [reportContextGetter]);
+    return reportResponse;
+  }, [reportContextGetter, reportResponse]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.fetch !== 'function') {
@@ -54,6 +60,17 @@ export const AIAssistantProvider = ({ children }) => {
       if (typeof url === 'string' && url.indexOf(REPORT_API_MARK) !== -1) {
         return result.then(response => {
           if (response && response.ok) {
+            if (typeof response.clone === 'function') {
+              response
+                .clone()
+                .json()
+                .then(data => {
+                  if (data != null) {
+                    setReportResponse(data);
+                  }
+                })
+                .catch(() => {});
+            }
             markReportQueried();
             setReportQueryToken(token => token + 1);
           }
@@ -71,21 +88,25 @@ export const AIAssistantProvider = ({ children }) => {
     () => ({
       isOpen,
       setIsOpen,
-      hasReportContext: typeof reportContextGetter === 'function',
+      hasReportContext:
+        typeof reportContextGetter === 'function' || reportResponse != null,
       reportQueried,
       reportQueryToken,
       registerReportContext,
       getReportContext,
-      resetReportQueried
+      resetReportQueried,
+      clearReportContext
     }),
     [
       isOpen,
       reportQueried,
       reportQueryToken,
+      reportResponse,
       registerReportContext,
       getReportContext,
       reportContextGetter,
-      resetReportQueried
+      resetReportQueried,
+      clearReportContext
     ]
   );
 

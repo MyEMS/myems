@@ -758,13 +758,29 @@ export default {
         'AI assistant placeholder': '질문을 입력하세요…',
         'AI assistant thinking': '생각 중…',
         'AI assistant analyze report': '현재 보고서 분석',
+        'AI assistant find anomalies': '이상 데이터 찾기',
+        'AI assistant energy saving': '에너지 절약 및 유지보수 제안',
+        'AI assistant report howto': '보고서 생성 및 내보내기',
+        'AI analysis initial prompt':
+            '다음 보고서 JSON 데이터만 근거로 삼아 주요 결론과 이상 항목을 요약하고, 기준 기간과 보고 기간을 비교하며(있는 경우), 에너지 절약 및 유지보수 최적화 제안을 제시하세요.',
+        'AI analysis anomaly prompt':
+            '다음 보고서 JSON 데이터만 근거로 이상값과 이상치(급증·급감, 이력이나 동종 항목에서 뚜렷이 벗어난 값 등)를 찾아 발생 위치와 가능한 원인, 확인 및 처리 방안을 제시하세요.',
+        'AI analysis saving prompt':
+            '다음 보고서 JSON 데이터만 근거로 에너지 절약 및 유지보수 최적화 제안을 제시하세요: 개선할 수 있는 부분, 구체적 조치와 기대 효과, 근거 데이터를 설명하세요.',
+        'AI assistant report howto prompt':
+            '이 시스템 보고서 화면의 일반적인 사용법을 설명하세요: 대상, 기간과 시간 단위, 에너지 분류와 비교 방식을 선택하는 방법, 보고서 파일을 생성하고 내보내는 방법(형식과 내용).',
+        'AI analysis max messages hint':
+            '이 세션의 대화 라운드 상한(최대 5라운드)에 도달했습니다.',
         'AI assistant need data': '먼저 데이터를 제출하세요.',
         'AI assistant ask usage': '시스템 사용 방법',
         'AI assistant usage prompt':
             '이 시스템의 주요 기능을 소개하고 데이터 조회 및 보고서 생성 방법을 설명해 주세요.',
         'AI assistant new chat': '새 대화',
         'AI assistant copy': '대화 복사',
+        'AI assistant history': '대화 기록',
+        'AI assistant no history': '이전 대화가 없습니다',
         'AI assistant close': '닫기',
+        'AI assistant stop': '중지',
         Datetime: '날짜 시간',
         'Time-Of-Use Type': '시간대별 유형',
         'Top-Peak': '최대',
