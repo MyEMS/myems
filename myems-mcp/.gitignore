@@ -1,0 +1,37 @@
+# Environment
+.env
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distribution
+*.egg-info/
+dist/
+build/
+
+# Test scripts and test data (not part of the production codebase)
+tools_test.py
+create_test_data.py
+test_data_ids.json
+
+# Remote development helpers
+ssh_tunnel.py
+
+# Ad-hoc working files (PPT drafts, resumes, scratch scripts)
+gen_ppt.py
+gen_ppt_full.py
+gen_ppt_v2.py
+resume.txt
+resume_raw.txt
+resume_text.txt
+write_script.py
