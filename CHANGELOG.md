@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 -- added myems-modbus-rtu service to acquire data from Modbus RTU devices over serial ports
+-- added a read-only MCP server for querying MyEMS, let MCP clients (Workbuddy, Doubao, DeepSeek Harness, Cursor, Cline, Cherry Studio, and similar tools) read master data and analysis reports through myems-api. Historical point values are the only direct database queries in natural language
 ### Changed
 ### Fixed
 ### Removed
