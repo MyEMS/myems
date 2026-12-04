@@ -3,38 +3,56 @@ import PropTypes from 'prop-types';
 
 const AIAssistantContext = createContext(null);
 
-const REPORT_API_MARK = '/reports/';
+const CONTEXT_META_KEYS = new Set([
+  'id',
+  'name',
+  'start',
+  'end',
+  'language',
+  'reportType',
+  'reportTitle',
+  'periodType',
+  'comparisonType'
+]);
+
+const isNonZeroNumber = value => {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value !== 0;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (trimmed === '') {
+      return false;
+    }
+    const num = Number(trimmed);
+    return Number.isFinite(num) && num !== 0;
+  }
+  return false;
+};
+
+const contextHasData = value => {
+  if (value == null) {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  if (typeof value === 'object') {
+    return Object.keys(value).some(key =>
+      CONTEXT_META_KEYS.has(key) ? false : contextHasData(value[key])
+    );
+  }
+  return isNonZeroNumber(value);
+};
 
 export const AIAssistantProvider = ({ children }) => {
   const [reportContextGetter, setReportContextGetter] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [reportQueried, setReportQueried] = useState(false);
-  const [reportQueryToken, setReportQueryToken] = useState(0);
-  const [reportResponse, setReportResponse] = useState(null);
-  const reportQueriedRef = useRef(false);
+  const [reportDataVersion, setReportDataVersion] = useState(0);
 
   const registerReportContext = useCallback(getter => {
     setReportContextGetter(() => (typeof getter === 'function' ? getter : null));
   }, []);
-
-  const markReportQueried = useCallback(() => {
-    if (!reportQueriedRef.current) {
-      reportQueriedRef.current = true;
-      setReportQueried(true);
-    }
-  }, []);
-
-  const resetReportQueried = useCallback(() => {
-    if (reportQueriedRef.current) {
-      reportQueriedRef.current = false;
-      setReportQueried(false);
-    }
-  }, []);
-
-  const clearReportContext = useCallback(() => {
-    setReportResponse(null);
-    resetReportQueried();
-  }, [resetReportQueried]);
 
   const getReportContext = useCallback(() => {
     if (typeof reportContextGetter === 'function') {
@@ -45,69 +63,26 @@ export const AIAssistantProvider = ({ children }) => {
         return null;
       }
     }
-    return reportResponse;
-  }, [reportContextGetter, reportResponse]);
+    return null;
+  }, [reportContextGetter]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.fetch !== 'function') {
-      return undefined;
-    }
-    const originalFetch = window.fetch;
-    window.fetch = function patchedFetch(...args) {
-      const input = args[0];
-      const url = typeof input === 'string' ? input : (input && input.url) || '';
-      const result = originalFetch.apply(window, args);
-      if (typeof url === 'string' && url.indexOf(REPORT_API_MARK) !== -1) {
-        return result.then(response => {
-          if (response && response.ok) {
-            if (typeof response.clone === 'function') {
-              response
-                .clone()
-                .json()
-                .then(data => {
-                  if (data != null) {
-                    setReportResponse(data);
-                  }
-                })
-                .catch(() => {});
-            }
-            markReportQueried();
-            setReportQueryToken(token => token + 1);
-          }
-          return response;
-        });
-      }
-      return result;
-    };
-    return () => {
-      window.fetch = originalFetch;
-    };
-  }, [markReportQueried]);
+  const notifyReportData = useCallback(() => {
+    setReportDataVersion(version => version + 1);
+  }, []);
 
   const value = useMemo(
     () => ({
       isOpen,
       setIsOpen,
-      hasReportContext:
-        typeof reportContextGetter === 'function' || reportResponse != null,
-      reportQueried,
-      reportQueryToken,
+      hasReportContext: typeof reportContextGetter === 'function',
+      hasReportData:
+        typeof reportContextGetter === 'function' && contextHasData(getReportContext()),
+      reportDataVersion,
       registerReportContext,
       getReportContext,
-      resetReportQueried,
-      clearReportContext
+      notifyReportData
     }),
-    [
-      isOpen,
-      reportQueried,
-      reportQueryToken,
-      reportResponse,
-      registerReportContext,
-      getReportContext,
-      reportContextGetter,
-      resetReportQueried,
-      clearReportContext
-    ]
+    [isOpen, reportContextGetter, reportDataVersion, registerReportContext, getReportContext, notifyReportData]
   );
 
   return <AIAssistantContext.Provider value={value}>{children}</AIAssistantContext.Provider>;
@@ -120,13 +95,8 @@ export const useAIAssistant = () => useContext(AIAssistantContext);
 export const useAIAssistantReportContext = getter => {
   const assistant = useContext(AIAssistantContext);
   const register = assistant ? assistant.registerReportContext : null;
-  const resetReportQueried = assistant ? assistant.resetReportQueried : null;
-
-  useEffect(() => {
-    if (resetReportQueried) {
-      resetReportQueried();
-    }
-  }, []);
+  const notifyReportData = assistant ? assistant.notifyReportData : null;
+  const hasDataRef = useRef(null);
 
   useEffect(() => {
     if (!register) {
@@ -135,6 +105,31 @@ export const useAIAssistantReportContext = getter => {
     register(getter);
     return () => register(null);
   }, [register, getter]);
+
+  // Report pages without a dedicated data ref re-register a fresh getter on every
+  // render, so watch for the moment their report data goes from empty to non-empty
+  // and treat that as "a new report was queried" (-> fresh AI conversation). The
+  // first evaluation only seeds the baseline, so simply mounting a page never resets
+  // a conversation that was just restored.
+  useEffect(() => {
+    if (!notifyReportData) {
+      return;
+    }
+    let hasData = false;
+    if (typeof getter === 'function') {
+      try {
+        hasData = contextHasData(getter());
+      } catch (e) {
+        hasData = false;
+      }
+    }
+    if (hasDataRef.current === false && hasData === true) {
+      notifyReportData();
+    }
+    hasDataRef.current = hasData;
+  }, [notifyReportData, getter]);
+
+  return notifyReportData;
 };
 
 export default AIAssistantContext;

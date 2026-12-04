@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "sessions": [
+    {
+      "sessionId": "3f2b6c1e-8a4d-4f5b-9c7e-1d2a3b4c5d6e",
+      "pagePath": "/reports/spacesenergycategory",
+      "pageTitle": "空间分类用能报表",
+      "messages": [
+        {
+          "role": "user",
+          "content": "请分析这份报表并给出节能建议。"
+        },
+        {
+          "role": "assistant",
+          "content": "一、分析结论 ...（此处为示例，实际内容由 AI 生成）"
+        }
+      ],
+      "apiMessages": [
+        {
+          "role": "user",
+          "content": "请分析这份报表并给出节能建议。"
+        },
+        {
+          "role": "assistant",
+          "content": "一、分析结论 ...（此处为示例，实际内容由 AI 生成）"
+        }
+      ],
+      "reportContext": {
+        "reportTitle": "空间分类用能报表",
+        "data": []
+      },
+      "createdAt": "2026-12-03T02:00:00+00:00",
+      "updatedAt": "2026-12-03T02:05:00+00:00"
+    }
+  ]
+}

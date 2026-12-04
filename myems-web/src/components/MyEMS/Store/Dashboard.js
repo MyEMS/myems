@@ -1,4 +1,4 @@
-import React, {Fragment, useEffect, useState, useCallback} from 'react';
+import React, {Fragment, useEffect, useState, useCallback, useRef} from 'react';
 import CountUp from 'react-countup';
 import {Col, Row, Card, CardBody, BreadcrumbItem, Breadcrumb} from 'reactstrap';
 import {toast} from 'react-toastify';
@@ -35,6 +35,7 @@ import {
     faSortUp,
     faSortDown
 } from '@fortawesome/free-solid-svg-icons';
+import { useAIAssistantReportContext } from '../../../context/AIAssistantContext';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, ArcElement, Title, Tooltip, Legend);
 
@@ -153,6 +154,8 @@ const Dashboard = ({setRedirect, setRedirectUrl, t}) => {
             }
 
             const json = await response.json();
+            storeReportRef.current = json;
+            notifyReportData && notifyReportData();
 
             setSummary(json.summary || {});
             
@@ -428,6 +431,12 @@ const Dashboard = ({setRedirect, setRedirectUrl, t}) => {
 
     // Set default selected option to cost
     const [selectedChartOption, setSelectedChartOption] = useState('cost');
+
+    const storeReportRef = useRef(null);
+
+    const buildSmartAnalysisContext = useCallback(() => storeReportRef.current, []);
+
+    const notifyReportData = useAIAssistantReportContext(buildSmartAnalysisContext);
 
     if (loading) {
         return (

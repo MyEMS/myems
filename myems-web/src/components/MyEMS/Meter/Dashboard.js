@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState, useContext, useCallback } from 'react';
+import React, { Fragment, useEffect, useState, useContext, useCallback, useRef } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,6 +30,7 @@ import { toast } from 'react-toastify';
 import { APIBaseURL, settings } from '../../../config';
 import Appcontext from '../../../context/Context';
 import blankPage from '../../../assets/img/generic/blank-page.png';
+import { useAIAssistantReportContext } from '../../../context/AIAssistantContext';
 
 const MeterDashboard = ({ setRedirect, setRedirectUrl, t }) => {
   let current_moment = moment();
@@ -90,6 +91,12 @@ const MeterDashboard = ({ setRedirect, setRedirectUrl, t }) => {
   const [virtualMeterTablePage, setVirtualMeterTablePage] = useState(1);
   const [offlineMeterTablePage, setOfflineMeterTablePage] = useState(1);
 
+  const meterReportRef = useRef(null);
+
+  const buildSmartAnalysisContext = useCallback(() => meterReportRef.current, []);
+
+  const notifyReportData = useAIAssistantReportContext(buildSmartAnalysisContext);
+
   const persistMeterTablePage = useCallback(page => {
     const next = Math.max(1, Number.parseInt(page, 10) || 1);
     if (typeof window !== 'undefined') {
@@ -134,6 +141,8 @@ const MeterDashboard = ({ setRedirect, setRedirectUrl, t }) => {
               return response.json();
             })
             .then(json => {
+              meterReportRef.current = json;
+              notifyReportData && notifyReportData();
               let meters = [];
               json['meters'].forEach((currentValue, index) => {
                 meters.push({

@@ -1235,7 +1235,6 @@ export default {
         'API.DEEPSEEK_REQUEST_FAILED': 'AI analysis request failed',
         'API.DEEPSEEK_UPSTREAM_ERROR': 'AI analysis service is temporarily unavailable',
         'API.DEEPSEEK_TOO_MANY_MESSAGES': 'Too many conversation rounds in this session (maximum is 5)',
-        'API.DEEPSEEK_SESSION_EXPIRED': 'The session context has expired. Please analyze the report again.',
         'API.INVALID_MESSAGE_CONTENT': 'Invalid message content',
         'API.INVALID_MESSAGE_ROLE': 'Invalid message role',
         'API.INVALID_MESSAGES': 'Invalid messages',

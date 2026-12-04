@@ -24,8 +24,6 @@ const DIALOG_MIN_HEIGHT = 320;
 const FAB_POS_KEY = 'myems_ai_assistant_fab_pos';
 const DIALOG_SIZE_KEY = 'myems_ai_assistant_dialog_size';
 const SESSION_KEY_PREFIX = 'myems_ai_session_';
-const HISTORY_KEY = 'myems_ai_session_history';
-const MAX_HISTORY = 5;
 const HISTORY_DEFAULT_WIDTH = 180;
 const HISTORY_MIN_WIDTH = 180;
 const HISTORY_MAX_WIDTH = 260;
@@ -106,37 +104,95 @@ const getPageDisplayName = (pathname, t) => {
     return '';
   }
   const clean = pathname.replace(/\/+$/, '') || '/';
+  const target = clean === '/' ? '/dashboard' : clean;
   for (const route of routes) {
     if (route && route.children) {
       for (const child of route.children) {
-        if (child && child.to === clean) {
+        if (child && child.to === target) {
           return `${t(route.name)}-${t(child.name)}`;
         }
       }
     }
-    if (route && route.to === clean) {
+    if (route && route.to === target) {
       return t(route.name);
     }
   }
   return clean;
 };
 
-const readHistory = () => {
+const aiRequestHeaders = () => ({
+  'Content-Type': 'application/json',
+  'User-UUID': getCookieValue('user_uuid'),
+  Token: getCookieValue('token')
+});
+
+const fetchHistoryList = async () => {
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
-    if (!raw) {
+    const response = await fetch(`${APIBaseURL}/ai/chat/sessions`, {
+      headers: aiRequestHeaders()
+    });
+    if (!response.ok) {
       return [];
     }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const json = await response.json();
+    return json && Array.isArray(json.sessions) ? json.sessions : [];
   } catch (e) {
     return [];
   }
 };
 
-const writeHistory = list => {
+const fetchHistorySession = async sessionId => {
   try {
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY)));
+    const response = await fetch(
+      `${APIBaseURL}/ai/chat/sessions/${encodeURIComponent(sessionId)}`,
+      { headers: aiRequestHeaders() }
+    );
+    if (!response.ok) {
+      return null;
+    }
+    return await response.json();
+  } catch (e) {
+    return null;
+  }
+};
+
+const saveHistorySession = async (sessionId, payload) => {
+  try {
+    const response = await fetch(
+      `${APIBaseURL}/ai/chat/sessions/${encodeURIComponent(sessionId)}`,
+      {
+        method: 'PUT',
+        headers: aiRequestHeaders(),
+        body: JSON.stringify(payload)
+      }
+    );
+    return response.ok;
+  } catch (e) {
+    return false;
+  }
+};
+
+const readSessionPointer = pathname => {
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY_PREFIX + pathname);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && typeof parsed.sessionId === 'string' ? parsed.sessionId : '';
+  } catch (e) {
+    return '';
+  }
+};
+
+const writeSessionPointer = (pathname, sessionId) => {
+  try {
+    window.sessionStorage.setItem(SESSION_KEY_PREFIX + pathname, JSON.stringify({ sessionId }));
+  } catch (e) {
+    // ignore storage errors
+  }
+};
+
+const clearSessionPointer = pathname => {
+  try {
+    window.sessionStorage.removeItem(SESSION_KEY_PREFIX + pathname);
   } catch (e) {
     // ignore storage errors
   }
@@ -156,9 +212,8 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   const setIsOpen = assistant ? assistant.setIsOpen : null;
   const getReportContext = assistant ? assistant.getReportContext : null;
   const hasReportContext = assistant ? assistant.hasReportContext : false;
-  const reportQueried = assistant ? assistant.reportQueried : false;
-  const reportQueryToken = assistant ? assistant.reportQueryToken : 0;
-  const clearReportContext = assistant ? assistant.clearReportContext : null;
+  const hasReportData = assistant ? assistant.hasReportData : false;
+  const reportDataVersion = assistant ? assistant.reportDataVersion : 0;
 
   const location = useLocation();
   const { isDark } = useContext(AppContext);
@@ -192,19 +247,24 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     return { width: DIALOG_DEFAULT_WIDTH, height: DIALOG_DEFAULT_HEIGHT };
   });
 
+  const [userMarkers, setUserMarkers] = useState([]);
+  const [activeMarker, setActiveMarker] = useState(-1);
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+
   const messagesRef = useRef([]);
   const apiMessagesRef = useRef([]);
   const copyTimerRef = useRef(null);
   const bodyRef = useRef(null);
+  const contentRef = useRef(null);
   const sessionRef = useRef(0);
-  const reportQueryTokenRef = useRef(reportQueryToken);
   const dialogSizeRef = useRef(dialogSize);
   const dialogPosRef = useRef(null);
   const sessionIdRef = useRef('');
   const contextSentRef = useRef(false);
   const abortRef = useRef(null);
   const pathnameRef = useRef(location.pathname);
-  const historyRef = useRef([]);
+  const reportDataVersionRef = useRef(reportDataVersion);
+  const pageEntryVersionRef = useRef(reportDataVersion);
 
   useEffect(() => {
     dialogSizeRef.current = dialogSize;
@@ -223,75 +283,134 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     return next;
   }, []);
 
-  const persistSession = useCallback(() => {
-    try {
-      const messages = messagesRef.current.filter(m => !m.streaming);
-      const sessionData = {
-        sessionId: sessionIdRef.current,
-        contextSent: contextSentRef.current,
-        messages,
-        apiMessages: apiMessagesRef.current
-      };
-      window.sessionStorage.setItem(
-        SESSION_KEY_PREFIX + pathnameRef.current,
-        JSON.stringify(sessionData)
-      );
-      if (messages.length > 0 && sessionIdRef.current) {
-        const hasUserMessage = messages.some(m => m.role === 'user');
-        const hasAssistantReply = messages.some(
-          m => m.role === 'assistant' && !m.local && !m.streaming
-        );
-        if (!hasUserMessage || !hasAssistantReply) {
-          return;
-        }
-        const entry = {
-          ...sessionData,
-          pathname: pathnameRef.current,
-          pageTitle: getPageDisplayName(pathnameRef.current, t),
-          updatedAt: Date.now()
-        };
-        const existing = historyRef.current;
-        const filtered = existing.filter(e => e.sessionId !== entry.sessionId);
-        const next = [entry, ...filtered].slice(0, MAX_HISTORY);
-        historyRef.current = next;
-        writeHistory(next);
-        setHistory(next);
-      }
-    } catch (e) {
-      // ignore storage errors
+  const syncMinimap = useCallback(() => {
+    const body = bodyRef.current;
+    const content = contentRef.current;
+    if (!body || !content || body.scrollHeight <= body.clientHeight + 1) {
+      setUserMarkers([]);
+      setActiveMarker(-1);
+      return;
     }
-  }, [t]);
-
-  const refreshHistory = useCallback(() => {
-    const list = readHistory();
-    historyRef.current = list;
-    setHistory(list);
+    const nodes = content.querySelectorAll('[data-user-msg]');
+    const bodyTop = body.getBoundingClientRect().top;
+    setScrollbarWidth(body.offsetWidth - body.clientWidth);
+    const markers = [];
+    let activeIdx = -1;
+    let bestDist = Infinity;
+    nodes.forEach(node => {
+      const offsetTop = node.getBoundingClientRect().top - bodyTop + body.scrollTop;
+      const idx = Number(node.getAttribute('data-msg-index'));
+      markers.push({ idx });
+      const dist = Math.abs(offsetTop - body.scrollTop);
+      if (dist < bestDist) {
+        bestDist = dist;
+        activeIdx = idx;
+      }
+    });
+    setUserMarkers(markers);
+    setActiveMarker(activeIdx);
   }, []);
 
-  const restoreSession = useCallback(pathname => {
-    try {
-      const raw = window.sessionStorage.getItem(SESSION_KEY_PREFIX + pathname);
-      if (!raw) {
-        return false;
-      }
-      const data = JSON.parse(raw);
-      if (!data || !Array.isArray(data.messages)) {
-        return false;
-      }
-      const messages = data.messages.filter(m => m && !m.streaming);
-      if (messages.length === 0) {
-        return false;
-      }
-      messagesRef.current = messages;
-      apiMessagesRef.current = Array.isArray(data.apiMessages) ? data.apiMessages : [];
-      sessionIdRef.current = data.sessionId || genSessionId();
-      contextSentRef.current = !!data.contextSent;
-      setMessages(messages);
-      setSessionTick(tick => tick + 1);
-      return true;
-    } catch (e) {
-      return false;
+  const handleBodyScroll = useCallback(() => {
+    const body = bodyRef.current;
+    const content = contentRef.current;
+    if (!body || !content) {
+      return;
     }
+    const nodes = content.querySelectorAll('[data-user-msg]');
+    if (nodes.length === 0) {
+      setActiveMarker(prev => (prev === -1 ? prev : -1));
+      return;
+    }
+    const bodyTop = body.getBoundingClientRect().top;
+    let activeIdx = -1;
+    let bestDist = Infinity;
+    nodes.forEach(node => {
+      const offsetTop = node.getBoundingClientRect().top - bodyTop + body.scrollTop;
+      const dist = Math.abs(offsetTop - body.scrollTop);
+      if (dist < bestDist) {
+        bestDist = dist;
+        activeIdx = Number(node.getAttribute('data-msg-index'));
+      }
+    });
+    setActiveMarker(prev => (prev === activeIdx ? prev : activeIdx));
+  }, []);
+
+  const jumpToUserMessage = useCallback(idx => {
+    const body = bodyRef.current;
+    const content = contentRef.current;
+    if (!body || !content) {
+      return;
+    }
+    const node = content.querySelector(`[data-msg-index="${idx}"]`);
+    if (!node) {
+      return;
+    }
+    const delta = node.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    const target = Math.max(0, body.scrollTop + delta - 8);
+    if (typeof body.scrollTo === 'function') {
+      body.scrollTo({ top: target, behavior: 'smooth' });
+    } else {
+      body.scrollTop = target;
+    }
+  }, []);
+
+  const refreshHistory = useCallback(() => {
+    return fetchHistoryList().then(list => {
+      setHistory(list);
+      return list;
+    });
+  }, []);
+
+  const persistSession = useCallback(() => {
+    const sessionId = sessionIdRef.current;
+    if (!sessionId) {
+      return;
+    }
+    const messages = messagesRef.current.filter(m => !m.streaming);
+    const hasUserMessage = messages.some(m => m.role === 'user');
+    const hasAssistantReply = messages.some(
+      m => m.role === 'assistant' && !m.local && !m.streaming
+    );
+    if (!hasUserMessage || !hasAssistantReply) {
+      return;
+    }
+    writeSessionPointer(pathnameRef.current, sessionId);
+    saveHistorySession(sessionId, {
+      messages,
+      apiMessages: apiMessagesRef.current,
+      pathname: pathnameRef.current,
+      pageTitle: getPageDisplayName(pathnameRef.current, t)
+    }).then(() => refreshHistory());
+  }, [t, refreshHistory]);
+
+  const restoreSession = useCallback(pathname => {
+    const sessionId = readSessionPointer(pathname);
+    if (!sessionId) {
+      return Promise.resolve(false);
+    }
+    const sessionAtStart = sessionRef.current;
+    return fetchHistorySession(sessionId)
+      .then(session => {
+        if (sessionRef.current !== sessionAtStart) {
+          return null;
+        }
+        if (!session) {
+          return false;
+        }
+        const messages = (session.messages || []).filter(m => m && !m.streaming);
+        if (messages.length === 0) {
+          return false;
+        }
+        messagesRef.current = messages;
+        apiMessagesRef.current = Array.isArray(session.apiMessages) ? session.apiMessages : [];
+        sessionIdRef.current = session.sessionId || sessionId;
+        contextSentRef.current = !!session.hasReportContext;
+        setMessages(messages);
+        setSessionTick(tick => tick + 1);
+        return true;
+      })
+      .catch(() => false);
   }, []);
 
   const computeDialogPos = useCallback(
@@ -315,15 +434,22 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
 
   const streamChat = useCallback(
     async (nextMessages, onDelta) => {
-      const buildBody = forceContext => {
-        const body = { language, messages: nextMessages, stream: !!settings.enableAIStream };
-        const reportContext = typeof getReportContext === 'function' ? getReportContext() : null;
-        const sendContext = reportContext != null && (forceContext || !contextSentRef.current);
-        if (sendContext) {
-          body.report_context = reportContext;
-        }
-        if (reportContext != null && sessionIdRef.current) {
-          body.session_id = sessionIdRef.current;
+      const buildBody = () => {
+        const body = {
+          language,
+          messages: nextMessages,
+          stream: !!settings.enableAIStream,
+          session_id: sessionIdRef.current
+        };
+        let sendContext = false;
+        const hasReportResponse =
+          hasReportData || reportDataVersionRef.current !== pageEntryVersionRef.current;
+        if (!contextSentRef.current && hasReportResponse && typeof getReportContext === 'function') {
+          const reportContext = getReportContext();
+          if (reportContext != null) {
+            body.report_context = reportContext;
+            sendContext = true;
+          }
         }
         return { body, sendContext };
       };
@@ -409,8 +535,8 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         return { content };
       };
 
-      const attempt = async forceContext => {
-        const { body, sendContext } = buildBody(forceContext);
+      const attempt = async () => {
+        const { body, sendContext } = buildBody();
         const controller = new AbortController();
         abortRef.current = controller;
         let response;
@@ -435,9 +561,6 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         }
         if (!response.ok) {
           const json = await readErrorJson(response);
-          if (json && json.description === 'API.DEEPSEEK_SESSION_EXPIRED') {
-            return { sessionExpired: true, content: '' };
-          }
           handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
           return { failed: true, content: '' };
         }
@@ -470,20 +593,18 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         }
       };
 
-      let result = await attempt(false);
-      if (result.sessionExpired) {
-        result = await attempt(true);
-        if (result.sessionExpired) {
-          toast.error(t('API.DEEPSEEK_REQUEST_FAILED'));
-          return { failed: true, content: '' };
-        }
-      }
+      const result = await attempt();
       if (result.failed && result.error) {
         toast.error(t(result.error));
       }
       return result;
     },
-    [getReportContext, language, setRedirect, setRedirectUrl, t]
+    [getReportContext, hasReportData, language, setRedirect, setRedirectUrl, t]
+  );
+
+  const hasSessionReportContext = useCallback(
+    () => hasReportData || reportDataVersionRef.current !== pageEntryVersionRef.current,
+    [hasReportData]
   );
 
   const send = useCallback(
@@ -497,15 +618,12 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         return;
       }
       const prior = messagesRef.current;
-      if (opts.requireReportData) {
-        const context = typeof getReportContext === 'function' ? getReportContext() : null;
-        if (!reportQueried || !context) {
-          updateMessages([
-            ...prior,
-            { role: 'assistant', content: t('AI assistant need data'), local: true }
-          ]);
-          return;
-        }
+      if (opts.requireReportData && !hasSessionReportContext()) {
+        updateMessages([
+          ...prior,
+          { role: 'assistant', content: t('AI assistant need data'), local: true }
+        ]);
+        return;
       }
       const nextApi = [...apiMessagesRef.current, { role: 'user', content: trimmed }];
       const sessionAtStart = sessionRef.current;
@@ -552,15 +670,9 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         persistSession();
         return;
       }
-      if (result && result.aborted) {
-        apiMessagesRef.current = nextApi;
-        updateMessages(baseMessages);
-        persistSession();
-        return;
-      }
       updateMessages(prior);
     },
-    [getReportContext, loading, persistSession, reportQueried, streamChat, t, updateMessages]
+    [hasSessionReportContext, loading, persistSession, streamChat, t, updateMessages]
   );
 
   useEffect(() => {
@@ -570,10 +682,16 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     if (messagesRef.current.length > 0) {
       return;
     }
-    if (restoreSession(pathnameRef.current)) {
-      return;
-    }
-    updateMessages([{ role: 'assistant', content: t('AI assistant welcome'), local: true }]);
+    let cancelled = false;
+    restoreSession(pathnameRef.current).then(restored => {
+      if (cancelled || restored !== false) {
+        return;
+      }
+      updateMessages([{ role: 'assistant', content: t('AI assistant welcome'), local: true }]);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, restoreSession, t, updateMessages]);
 
   useEffect(() => {
@@ -581,6 +699,23 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
     }
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    const raf = window.requestAnimationFrame(syncMinimap);
+    return () => window.cancelAnimationFrame(raf);
+  }, [isOpen, messages, dialogSize, historyOpen, syncMinimap]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    const onResize = () => syncMinimap();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [isOpen, syncMinimap]);
 
   useEffect(() => {
     return () => {
@@ -604,11 +739,7 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     setInput('');
     setCopyShowsCheck(false);
     setSessionTick(tick => tick + 1);
-    try {
-      window.sessionStorage.removeItem(SESSION_KEY_PREFIX + pathnameRef.current);
-    } catch (e) {
-      // ignore storage errors
-    }
+    clearSessionPointer(pathnameRef.current);
     updateMessages([{ role: 'assistant', content: t('AI assistant welcome'), local: true }]);
   }, [t, updateMessages]);
 
@@ -659,32 +790,25 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
       abortRef.current.abort();
       abortRef.current = null;
     }
-    const messages = (entry.messages || []).filter(m => m && !m.streaming);
-    messagesRef.current = messages;
-    apiMessagesRef.current = Array.isArray(entry.apiMessages) ? entry.apiMessages : [];
-    sessionIdRef.current = entry.sessionId;
-    contextSentRef.current = !!entry.contextSent;
-    if (entry.pathname) {
-      pathnameRef.current = entry.pathname;
-    }
     setLoading(false);
     setInput('');
     setCopyShowsCheck(false);
-    setMessages(messages);
-    setSessionTick(tick => tick + 1);
-    try {
-      window.sessionStorage.setItem(
-        SESSION_KEY_PREFIX + pathnameRef.current,
-        JSON.stringify({
-          sessionId: entry.sessionId,
-          contextSent: !!entry.contextSent,
-          messages,
-          apiMessages: Array.isArray(entry.apiMessages) ? entry.apiMessages : []
-        })
-      );
-    } catch (e) {
-      // ignore storage errors
-    }
+    fetchHistorySession(entry.sessionId).then(session => {
+      if (!session) {
+        return;
+      }
+      const messages = (session.messages || []).filter(m => m && !m.streaming);
+      messagesRef.current = messages;
+      apiMessagesRef.current = Array.isArray(session.apiMessages) ? session.apiMessages : [];
+      sessionIdRef.current = session.sessionId || entry.sessionId;
+      contextSentRef.current = !!session.hasReportContext;
+      if (session.pathname) {
+        pathnameRef.current = session.pathname;
+      }
+      writeSessionPointer(pathnameRef.current, sessionIdRef.current);
+      setMessages(messages);
+      setSessionTick(tick => tick + 1);
+    });
   }, []);
 
   useEffect(() => {
@@ -692,9 +816,6 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
   }, [refreshHistory]);
 
   useEffect(() => {
-    if (typeof clearReportContext === 'function') {
-      clearReportContext();
-    }
     sessionRef.current += 1;
     if (abortRef.current) {
       abortRef.current.abort();
@@ -703,18 +824,25 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     setLoading(false);
     const path = location.pathname;
     pathnameRef.current = path;
-    if (!restoreSession(path)) {
-      startNewSession();
-    }
+    pageEntryVersionRef.current = reportDataVersionRef.current;
+    let cancelled = false;
+    restoreSession(path).then(restored => {
+      if (!cancelled && restored === false) {
+        startNewSession();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line
   }, [location.pathname]);
 
   useEffect(() => {
-    if (reportQueryToken !== reportQueryTokenRef.current) {
-      reportQueryTokenRef.current = reportQueryToken;
+    if (reportDataVersion !== reportDataVersionRef.current) {
+      reportDataVersionRef.current = reportDataVersion;
       startNewSession();
     }
-  }, [reportQueryToken]);
+  }, [reportDataVersion, startNewSession]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -949,6 +1077,9 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     .ai-history-item.active { background-color: #31465f; }
     .ai-history-icon { color: #4cc6f0; background-color: #2a3a52; }
     .ai-history-title { color: #d8e4ef; }
+    .ai-minimap-bar { background-color: rgba(150, 160, 175, 0.55); }
+    .ai-minimap-bar:hover { background-color: #4cc6f0; }
+    .ai-minimap-bar.active { background-color: #4cc6f0; }
   `
     : '';
 
@@ -1254,6 +1385,40 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
     .ai-history-resize-handle:active {
       background-color: rgba(0, 154, 227, 0.35);
     }
+    .ai-minimap {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 16px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 8px 0;
+      pointer-events: none;
+    }
+    .ai-minimap-bar {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 3px;
+      padding: 0;
+      border: none;
+      border-radius: 999px;
+      background-color: rgba(128, 138, 150, 0.55);
+      cursor: pointer;
+      pointer-events: auto;
+      transition: width 0.15s ease, background-color 0.15s ease;
+    }
+    .ai-minimap-bar:hover {
+      width: 16px;
+      background-color: #009ae3;
+    }
+    .ai-minimap-bar.active {
+      background-color: #009ae3;
+    }
     ${darkOverrides}
   `;
 
@@ -1414,7 +1579,7 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
         </span>
       </div>
 
-      <div className="d-flex" style={{ flex: '1 1 auto', overflow: 'hidden' }}>
+      <div className="d-flex" style={{ flex: '1 1 auto', overflow: 'hidden', position: 'relative' }}>
         {historyOpen ? (
           <div
             className="ai-history-panel"
@@ -1453,11 +1618,14 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
           ref={bodyRef}
           className="card-body p-3"
           style={{ flex: '1 1 auto', overflowY: 'auto', minWidth: 0 }}
+          onScroll={handleBodyScroll}
         >
-          <div className="d-flex flex-column" style={{ gap: '0.75rem' }}>
+          <div ref={contentRef} className="d-flex flex-column" style={{ gap: '0.75rem' }}>
             {messages.map((m, idx) => (
               <div
                 key={`${sessionTick}-${idx}`}
+                data-msg-index={m.role === 'user' ? idx : undefined}
+                data-user-msg={m.role === 'user' ? '' : undefined}
                 className={`${m.role === 'user' ? 'ai-msg-user' : 'ai-msg-assistant'}${
                   m.role !== 'user' && !m.local && !m.streaming && idx === messages.length - 1
                     ? ' ai-msg-flash'
@@ -1478,6 +1646,20 @@ const DeepSeekAnalysisModal = ({ setRedirect, setRedirectUrl, t, i18n }) => {
             </div>
           ) : null}
         </div>
+        {userMarkers.length > 0 ? (
+          <div className="ai-minimap" style={{ right: `${scrollbarWidth + 4}px` }}>
+            {userMarkers.map(marker => (
+              <button
+                key={marker.idx}
+                type="button"
+                className={`ai-minimap-bar${marker.idx === activeMarker ? ' active' : ''}`}
+                title={(messages[marker.idx] && messages[marker.idx].content) || ''}
+                aria-label={(messages[marker.idx] && messages[marker.idx].content) || ''}
+                onClick={() => jumpToUserMessage(marker.idx)}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
 
       <div className="card-footer p-2">

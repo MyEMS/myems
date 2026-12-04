@@ -8,14 +8,12 @@ Configuration (config.py / .env):
 """
 import logging
 import os
-import threading
-import time
-from collections import OrderedDict
 
 import falcon
 import requests
 import simplejson as json
 import config
+from ai import chat_store
 from core.useractivity import access_control, api_key_control
 
 logger = logging.getLogger(__name__)
@@ -25,13 +23,6 @@ _MAX_ROUNDS = 5
 _MAX_CONTENT_CHARS = 32000
 _MIN_REPORT_CHARS = 40000
 _MAX_SESSION_ID_CHARS = 128
-
-# In-process cache of the report context per (client, session), so later rounds
-# of the same conversation do not re-upload the (potentially large) report JSON.
-_SESSION_CACHE_MAX = 256
-_SESSION_TTL_SECONDS = 3600
-_session_cache = OrderedDict()
-_session_cache_lock = threading.Lock()
 
 _GUIDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
 _GUIDE_FILES = {'zh': 'system_guide.zh_CN.md'}
@@ -130,43 +121,6 @@ def _truncate_json(obj, max_chars=None):
 def _ndjson_line(obj):
     """Encode one NDJSON record (UTF-8, trailing newline)."""
     return (json.dumps(obj, ensure_ascii=False) + '\n').encode('utf-8')
-
-
-def _session_key(req, session_id):
-    """Build a cache key from the client identity and the client session id."""
-    if not session_id:
-        return ''
-    headers = req.headers or {}
-    user_uuid = headers.get('USER-UUID')
-    if isinstance(user_uuid, str) and user_uuid.strip():
-        client_key = user_uuid.strip()
-    else:
-        api_key = headers.get('API-KEY')
-        client_key = ('apikey:' + api_key.strip()) if isinstance(api_key, str) and api_key.strip() \
-            else 'anonymous'
-    return client_key + '|' + session_id
-
-
-def _cache_session_context(session_key, report_context):
-    with _session_cache_lock:
-        _session_cache[session_key] = (time.time(), report_context)
-        _session_cache.move_to_end(session_key)
-        while len(_session_cache) > _SESSION_CACHE_MAX:
-            _session_cache.popitem(last=False)
-
-
-def _load_session_context(session_key):
-    """Return (found, report_context); evicts and misses on TTL expiry."""
-    with _session_cache_lock:
-        entry = _session_cache.get(session_key)
-        if entry is None:
-            return False, None
-        cached_at, report_context = entry
-        if time.time() - cached_at > _SESSION_TTL_SECONDS:
-            _session_cache.pop(session_key, None)
-            return False, None
-        _session_cache.move_to_end(session_key)
-        return True, report_context
 
 
 def _stream_deepseek(url, api_key, payload):
@@ -291,10 +245,6 @@ class DeepSeekChat:
         report_context = body.get('report_context')
         client_messages = body.get('messages')
         stream = bool(body.get('stream'))
-        session_id = body.get('session_id')
-        if not isinstance(session_id, str):
-            session_id = ''
-        session_id = session_id.strip()[:_MAX_SESSION_ID_CHARS]
 
         if not isinstance(client_messages, list):
             raise falcon.HTTPError(
@@ -310,22 +260,40 @@ class DeepSeekChat:
                 description='API.INVALID_REPORT_CONTEXT',
             )
 
-        # Cache the report context on the first round and reuse it afterwards,
-        # so follow-up rounds of the same session can omit the large payload.
-        session_key = _session_key(req, session_id)
-        if report_context is not None:
-            if session_key:
-                _cache_session_context(session_key, report_context)
-        elif session_key:
-            found, cached_report_context = _load_session_context(session_key)
-            if found:
-                report_context = cached_report_context
+        session_id = body.get('session_id')
+        if not isinstance(session_id, str):
+            session_id = ''
+        session_id = session_id.strip()[:_MAX_SESSION_ID_CHARS]
+
+        user_uuid = ''
+        raw_user_uuid = req.headers.get('USER-UUID')
+        if isinstance(raw_user_uuid, str) and raw_user_uuid.strip():
+            user_uuid = raw_user_uuid.strip()
+
+        stored_label = ''
+        if session_id and user_uuid:
+            if report_context is not None:
+                # Persist an already-truncated copy so the on-disk cache stays bounded;
+                # the client sends the report once and follow-up rounds reuse this copy.
+                chat_store.save_session(user_uuid, session_id, {
+                    'reportContext': _truncate_json(report_context, _MAX_REPORT_CHARS),
+                    'reportLabel': _report_intro_label(body, report_context) or '',
+                })
             else:
-                raise falcon.HTTPError(
-                    status=falcon.HTTP_400,
-                    title='API.BAD_REQUEST',
-                    description='API.DEEPSEEK_SESSION_EXPIRED',
-                )
+                session = chat_store.get_session(user_uuid, session_id)
+                if session is not None:
+                    report_context = session.get('reportContext')
+                    stored_label = session.get('reportLabel') or ''
+
+        ctx_str = None
+        label = None
+        if report_context is not None:
+            # Stored contexts are JSON strings; live contexts are dicts/lists.
+            if isinstance(report_context, str):
+                ctx_str = report_context
+            else:
+                ctx_str = _truncate_json(report_context, _MAX_REPORT_CHARS)
+            label = stored_label or _report_intro_label(body, report_context)
 
         user_message_count = sum(
             1 for m in client_messages
@@ -350,8 +318,8 @@ class DeepSeekChat:
         report_budget = _MAX_REPORT_CHARS
         if guide:
             report_budget = max(_MIN_REPORT_CHARS, _MAX_REPORT_CHARS - len(guide))
-        ctx_str = _truncate_json(report_context, report_budget) if report_context is not None else None
-        label = _report_intro_label(body, report_context) if report_context is not None else None
+        if ctx_str is not None and len(ctx_str) > report_budget:
+            ctx_str = ctx_str[:report_budget] + '\n...[truncated]'
         if ctx_str is not None:
             messages_out.append({
                 'role': 'user',

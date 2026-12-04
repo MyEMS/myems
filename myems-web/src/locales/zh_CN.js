@@ -1217,7 +1217,6 @@ export default {
         'API.DEEPSEEK_REQUEST_FAILED': 'AI 分析请求失败',
         'API.DEEPSEEK_UPSTREAM_ERROR': 'AI 分析服务暂时不可用',
         'API.DEEPSEEK_TOO_MANY_MESSAGES': '本会话对话轮数已超过上限（最多 5 轮）',
-        'API.DEEPSEEK_SESSION_EXPIRED': '会话上下文已过期，请重新分析报表',
         'API.INVALID_MESSAGE_CONTENT': '无效的消息内容',
         'API.INVALID_MESSAGE_ROLE': '无效的消息角色',
         'API.INVALID_MESSAGES': '无效的消息列表',

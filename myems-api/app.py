@@ -4,7 +4,7 @@ from falcon_multipart.middleware import MultipartMiddleware
 # for debugging this api on Linux or macOS
 from wsgiref import simple_server
 
-from ai import deepseek
+from ai import deepseek, chat_history
 from core import advancedreport, apikey, command, controlmode, energyflowdiagram, \
     privilege, textmessage, distributioncircuit, virtualmeter, \
     costcenter, point, knowledgefile, meter, tariff, user, storetype, timezone, \
@@ -227,6 +227,11 @@ api.add_route('/advancedreports/{id_}/clone',
 
 api.add_route('/ai/deepseek/chat',
               deepseek.DeepSeekChat())
+
+api.add_route('/ai/chat/sessions',
+              chat_history.AIChatSessionCollection())
+api.add_route('/ai/chat/sessions/{session_id}',
+              chat_history.AIChatSessionItem())
 
 api.add_route('/combinedequipments',
               combinedequipment.CombinedEquipmentCollection())
