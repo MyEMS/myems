@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import CountUp from 'react-countup';
 import { Col, Row, Spinner } from 'reactstrap';
 import CardSummary from '../common/CardSummary';
@@ -18,6 +18,7 @@ import BarChart from '../common/BarChart';
 import ChartSpacesStackBar from '../common/ChartSpacesStackBar';
 import RealtimeSensor from '../common/RealtimeSensor';
 import CustomizeMapBox from '../common/CustomizeMapBox';
+import { useAIAssistantReportContext } from '../../../context/AIAssistantContext';
 
 ChartJS.register(annotationPlugin);
 
@@ -84,6 +85,12 @@ const Dashboard = ({ setRedirect, setRedirectUrl, t }) => {
   const [sensor, setSensor] = useState({});
   const [pointList, setPointList] = useState({});
 
+  const dashboardReportRef = useRef(null);
+
+  const buildSmartAnalysisContext = useCallback(() => dashboardReportRef.current, []);
+
+  const notifyReportData = useAIAssistantReportContext(buildSmartAnalysisContext);
+
   useEffect(() => {
     let is_logged_in = getCookieValue('is_logged_in');
     let user_name = getCookieValue('user_name');
@@ -143,6 +150,8 @@ const Dashboard = ({ setRedirect, setRedirectUrl, t }) => {
             })
             .then(json => {
               if (isResponseOK) {
+                dashboardReportRef.current = json;
+                notifyReportData && notifyReportData();
                 // hide spinner
                 setSpinnerHidden(true);
                 let labels = [];

@@ -21,7 +21,8 @@ export const settings = {
   mapboxToken: 'GET-YOUR-TOKEN-AT-MAPBOX.COM', // you can get access token at https://mapbox.com
   cookieExpireTime: 1000 * 60 * 60, //cookie expires time in milliseconds
   showTCEData: true, // indicates if show Tonne of Coal Equivalent data on dashboard and reports
-  enableAIAnalysis: false, // indicates if show the floating AI assistant, also set DEEPSEEK_API_KEY in myems-api/.env
+  enableAIAnalysis: true, // indicates if show the floating AI assistant, also set DEEPSEEK_API_KEY in myems-api/.env
+  enableAIStream: true, // indicates if stream the AI assistant reply (true: type out word by word, false: show the whole reply at once)
   enableAutoSubmit: false // indicates if auto submit when a report page opens and the submit button is enabled
 };
 

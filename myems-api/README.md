@@ -35,6 +35,21 @@ waitress-serve --listen=0.0.0.0:8000 app:api
 ```
 
 
+## AI Chat Storage Directory
+
+AI assistant chat history is stored as JSON files per user. The directory is configured by `AI_CHAT_STORE_DIR` in `.env`, defaulting to `/myems-api/ai/chat` (see `example.env`).
+
+The API automatically creates the directory and its `.lock` files on the first read or write, so no manual `mkdir` is required. However, the user running the API must have write permission on the parent path.
+
+For local development without access to `/myems-api`, set a writable absolute path in `.env`, for example:
+
+```ini
+AI_CHAT_STORE_DIR=/path/to/myems/myems-api/ai/chat
+```
+
+Restart the API service after changing it.
+
+
 ## Installation
 
 ### Installation Option 1: Install myems-api on Docker

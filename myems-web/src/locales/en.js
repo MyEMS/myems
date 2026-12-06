@@ -839,7 +839,11 @@ export default {
         Export: 'Export',
         'AI Analysis': 'AI Analysis',
         'AI analysis initial prompt':
-            'Based only on the JSON report context below, summarize key findings, anomalies, and comparisons, then give energy-saving and O&M recommendations. Reply in plain text only (no Markdown). Use paragraphs and optional numbering.',
+            'Based only on the JSON report context below, summarize key findings, anomalies, and comparisons, then give energy-saving and O&M recommendations.',
+        'AI analysis anomaly prompt':
+            'Using only the JSON report data below, identify anomalies and outliers (such as sudden spikes or drops, or values clearly deviating from history or peers), explain where they occur and possible causes, and suggest how to verify and handle them.',
+        'AI analysis saving prompt':
+            'Using only the JSON report data below, give energy-saving and O&M optimization recommendations: point out what can be optimized, concrete measures with expected benefits, and the data supporting them.',
         'AI analysis loading': 'AI is analyzing report data…',
         'AI analysis follow up placeholder':
             'Ask a follow-up question about this report (optional)',
@@ -848,20 +852,28 @@ export default {
         'AI analysis copied': 'Copied to clipboard',
         'AI analysis copy failed': 'Could not copy',
         'AI analysis max messages hint':
-            'Maximum conversation length reached (5 messages per session).',
+            'Maximum conversation length reached (5 rounds per session).',
         'AI Assistant': 'AI Assistant',
         'AI assistant welcome':
             'Hi, I am the MyEMS AI assistant. You can ask me how to use the system, or let me analyze the current report data.',
         'AI assistant placeholder': 'Type your question…',
         'AI assistant thinking': 'Thinking…',
         'AI assistant analyze report': 'Analyze current report',
+        'AI assistant find anomalies': 'Find anomalies',
+        'AI assistant energy saving': 'Energy-saving advice',
+        'AI assistant report howto': 'Build & export reports',
         'AI assistant need data': 'Please submit data first.',
         'AI assistant ask usage': 'How to use the system',
         'AI assistant usage prompt':
             'Please introduce the main features of this system and explain how to view data and generate reports.',
+        'AI assistant report howto prompt':
+            'Explain the general workflow of report pages in this system: how to choose the object, time range and granularity, energy category and comparison mode, and how to generate and export report files (formats and contents).',
         'AI assistant new chat': 'New chat',
         'AI assistant copy': 'Copy conversation',
+        'AI assistant history': 'Conversation history',
+        'AI assistant no history': 'No previous conversations',
         'AI assistant close': 'Close',
+        'AI assistant stop': 'Stop',
         Datetime: 'Datetime',
         'Time-Of-Use Type': 'Time-Of-Use Type',
         'Top-Peak': 'Top-Peak',
@@ -1222,7 +1234,7 @@ export default {
         'API.DEEPSEEK_NOT_CONFIGURED': 'AI analysis is not configured on the server',
         'API.DEEPSEEK_REQUEST_FAILED': 'AI analysis request failed',
         'API.DEEPSEEK_UPSTREAM_ERROR': 'AI analysis service is temporarily unavailable',
-        'API.DEEPSEEK_TOO_MANY_MESSAGES': 'Too many messages in this session (maximum is 5)',
+        'API.DEEPSEEK_TOO_MANY_MESSAGES': 'Too many conversation rounds in this session (maximum is 5)',
         'API.INVALID_MESSAGE_CONTENT': 'Invalid message content',
         'API.INVALID_MESSAGE_ROLE': 'Invalid message role',
         'API.INVALID_MESSAGES': 'Invalid messages',

@@ -763,13 +763,29 @@ export default {
         'AI assistant placeholder': 'Typ je vraag…',
         'AI assistant thinking': 'Aan het nadenken…',
         'AI assistant analyze report': 'Huidig rapport analyseren',
+        'AI assistant find anomalies': 'Afwijkingen vinden',
+        'AI assistant energy saving': 'Tips voor besparing en onderhoud',
+        'AI assistant report howto': 'Rapporten maken en exporteren',
+        'AI analysis initial prompt':
+            'Gebruik uitsluitend de onderstaande JSON-rapportgegevens: vat de belangrijkste conclusies en afwijkingen samen, vergelijk de referentie- en rapportperiode (indien aanwezig) en geef tips voor energiebesparing en onderhoud.',
+        'AI analysis anomaly prompt':
+            'Gebruik uitsluitend de onderstaande JSON-rapportgegevens en vind afwijkingen en uitschieters (plotselinge stijgingen of dalingen, waarden die duidelijk afwijken van de historie of vergelijkbare items), geef aan waar ze voorkomen en mogelijke oorzaken, en geef aanbevelingen om ze te verifiëren en aan te pakken.',
+        'AI analysis saving prompt':
+            'Gebruik uitsluitend de onderstaande JSON-rapportgegevens en geef tips voor energiebesparing en onderhoud: welke onderdelen te optimaliseren, concrete maatregelen met verwachte opbrengsten en de onderbouwing.',
+        'AI assistant report howto prompt':
+            'Leg de algemene werking van de rapportpagina\'s van dit systeem uit: hoe u het object, de tijdsperiode en granulariteit, de energiecategorie en de vergelijkingsmodus kiest, en hoe u rapportbestanden maakt en exporteert (formats en inhoud).',
+        'AI analysis max messages hint':
+            'Maximale gesprekslengte bereikt (5 rondes per sessie).',
         'AI assistant need data': 'Dien eerst gegevens in.',
         'AI assistant ask usage': 'Hoe het systeem te gebruiken',
         'AI assistant usage prompt':
             'Introduceer de belangrijkste functies van dit systeem en leg uit hoe je gegevens bekijkt en rapporten genereert.',
         'AI assistant new chat': 'Nieuwe chat',
         'AI assistant copy': 'Gesprek kopiëren',
+        'AI assistant history': 'Gespreksgeschiedenis',
+        'AI assistant no history': 'Geen eerdere gesprekken',
         'AI assistant close': 'Sluiten',
+        'AI assistant stop': 'Stoppen',
         Datetime: 'Datumtijd',
         'Time-Of-Use Type': 'Tijd-van-dag type',
         'Top-Peak': 'Piek',

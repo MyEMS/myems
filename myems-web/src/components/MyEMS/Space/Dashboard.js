@@ -19,6 +19,7 @@ import { v4 as uuid } from 'uuid';
 import AppContext from '../../../context/Context';
 import { useLocation } from 'react-router-dom';
 import blankPage from '../../../assets/img/generic/blank-page.png';
+import { useAIAssistantReportContext } from '../../../context/AIAssistantContext';
 
 const ChildSpacesTable = loadable(() => import('../common/ChildSpacesTable'));
 const WorkingDaysConsumptionTable = loadable(() => import('../common/WorkingDaysConsumptionTable'));
@@ -74,6 +75,12 @@ const SpaceDashboard = ({ setRedirect, setRedirectUrl, t }) => {
     const [workingDaysConsumptionTableColumns, setWorkingDaysConsumptionTableColumns] = useState([
         { dataField: 'name', text: t('Energy Category'), sort: true }
     ]);
+
+    const spaceReportRef = useRef(null);
+
+    const buildSmartAnalysisContext = useCallback(() => spaceReportRef.current, []);
+
+    const notifyReportData = useAIAssistantReportContext(buildSmartAnalysisContext);
 
     const hasLoadedRef = useRef(false);
 
@@ -139,6 +146,8 @@ const SpaceDashboard = ({ setRedirect, setRedirectUrl, t }) => {
                     return response.json();
                 })
                 .then(json => {
+                    spaceReportRef.current = json;
+                    notifyReportData && notifyReportData();
                     let cardSummaryArray = [];
                     json['reporting_period']['names'].forEach((currentValue, index) => {
                         let cardSummaryItem = {};

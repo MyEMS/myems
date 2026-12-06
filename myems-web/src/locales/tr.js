@@ -780,13 +780,29 @@ export default {
         'AI assistant placeholder': 'Sorunuzu yazın…',
         'AI assistant thinking': 'Düşünüyor…',
         'AI assistant analyze report': 'Geçerli raporu analiz et',
+        'AI assistant find anomalies': 'Anormallikleri bul',
+        'AI assistant energy saving': 'Enerji tasarrufu ve bakım önerileri',
+        'AI assistant report howto': 'Rapor oluşturma ve dışa aktarma',
+        'AI analysis initial prompt':
+            'Yalnızca aşağıdaki rapor JSON verilerine dayanarak ana sonuçları ve anormallikleri özetleyin, varsa temel dönem ile rapor dönemini karşılaştırın ve enerji tasarrufu ile bakım önerileri sunun.',
+        'AI analysis anomaly prompt':
+            'Yalnızca aşağıdaki rapor JSON verilerini kullanarak anormallikleri ve aykırı değerleri (ani artış veya düşüşler, geçmişten veya benzer kalemlerden belirgin şekilde sapan değerler) bulun, nerede oluştuğunu ve olası nedenlerini açıklayın, doğrulama ve çözüm önerileri verin.',
+        'AI analysis saving prompt':
+            'Yalnızca aşağıdaki rapor JSON verilerini kullanarak enerji tasarrufu ve bakım optimizasyon önerileri verin: nelerin iyileştirilebileceğini, beklenen faydaları olan somut önlemleri ve bunları destekleyen verileri belirtin.',
+        'AI assistant report howto prompt':
+            'Bu sistemdeki rapor sayfalarının genel işleyişini açıklayın: nesne, zaman aralığı ve ayrıntı düzeyi, enerji kategorisi ve karşılaştırma modunun nasıl seçileceği ile rapor dosyalarının nasıl oluşturulup dışa aktarılacağı (biçimler ve içerikler).',
+        'AI analysis max messages hint':
+            'Maksimum görüşme uzunluğuna ulaşıldı (oturum başına 5 tur).',
         'AI assistant need data': 'Lütfen önce verileri gönderin.',
         'AI assistant ask usage': 'Sistem nasıl kullanılır',
         'AI assistant usage prompt':
             'Lütfen bu sistemin temel özelliklerini tanıtın ve verilerin nasıl görüntüleneceğini ve raporların nasıl oluşturulacağını açıklayın.',
         'AI assistant new chat': 'Yeni sohbet',
         'AI assistant copy': 'Sohbeti kopyala',
+        'AI assistant history': 'Sohbet geçmişi',
+        'AI assistant no history': 'Önceki sohbet yok',
         'AI assistant close': 'Kapat',
+        'AI assistant stop': 'Durdur',
         Datetime: 'Tarih-saat',
         'Time-Of-Use Type': 'Kullanım Süresi Türü',
         'Top-Peak': 'Üst Düzey Zirve',
