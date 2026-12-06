@@ -62,13 +62,17 @@ def _ensure_dir(path):
 
 
 class _FileLock:
-    """Exclusive lock on a dedicated .lock file (works across processes)."""
+    """Exclusive lock on a dedicated .lock file (works across processes).
+
+    The parent directory is created when the lock is entered.
+    """
 
     def __init__(self, path):
         self._path = path
         self._fd = None
 
     def __enter__(self):
+        _ensure_dir(self._path)
         self._fd = open(self._path, 'a+')
         if fcntl is not None:
             fcntl.flock(self._fd.fileno(), fcntl.LOCK_EX)
@@ -97,7 +101,6 @@ def _read_sessions(path):
 
 
 def _write_sessions(path, sessions):
-    _ensure_dir(path)
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as file:
         json.dump({'version': 1, 'sessions': sessions}, file, ensure_ascii=False)

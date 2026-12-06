@@ -33,6 +33,21 @@ waitress-serve --listen=0.0.0.0:8000 app:api
 ```
 
 
+## AI 会话存储目录
+
+AI 助手的会话记录按用户保存为 JSON 文件，目录由 `.env` 中的 `AI_CHAT_STORE_DIR` 指定，默认值为 `/myems-api/ai/chat`（见 `example.env`）。
+
+API 在首次读写会话时会自动创建该目录及其中的 `.lock` 文件，无需手动创建；但运行 API 的用户必须对目标路径的父目录有写入权限。
+
+本地开发如果没有 `/myems-api` 目录权限，请在 `.env` 中改成当前用户可写的绝对路径，例如：
+
+```ini
+AI_CHAT_STORE_DIR=/path/to/myems/myems-api/ai/chat
+```
+
+修改后重启 API 服务即可。
+
+
 ## 安装
 
 ### 安装方式 1：使用 Docker 安装 myems-api
