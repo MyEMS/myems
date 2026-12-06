@@ -785,13 +785,29 @@ export default {
         'AI assistant placeholder': 'Gib deine Frage ein…',
         'AI assistant thinking': 'Denke nach…',
         'AI assistant analyze report': 'Aktuellen Bericht analysieren',
+        'AI assistant find anomalies': 'Anomalien finden',
+        'AI assistant energy saving': 'Energiespar- und Wartungstipps',
+        'AI assistant report howto': 'Berichte erstellen & exportieren',
+        'AI analysis initial prompt':
+            'Stützen Sie sich ausschließlich auf die folgenden JSON-Berichtsdaten: Fassen Sie die wichtigsten Ergebnisse und Auffälligkeiten zusammen, vergleichen Sie Basis- und Berichtszeitraum (falls vorhanden) und geben Sie Empfehlungen zum Energiesparen und zur Instandhaltung.',
+        'AI analysis anomaly prompt':
+            'Ermitteln Sie ausschließlich anhand der folgenden JSON-Berichtsdaten Anomalien und Ausreißer (z. B. plötzliche Anstiege oder Rückgänge, Werte, die deutlich von der Historie oder vergleichbaren Objekten abweichen), beschreiben Sie Ort und mögliche Ursachen und geben Sie Hinweise zur Überprüfung und Behandlung.',
+        'AI analysis saving prompt':
+            'Geben Sie ausschließlich anhand der folgenden JSON-Berichtsdaten Empfehlungen zum Energiesparen und zur Instandhaltung: Nennen Sie optimierbare Bereiche, konkrete Maßnahmen mit erwarteten Einsparungen und die zugrunde liegenden Daten.',
+        'AI assistant report howto prompt':
+            'Erläutern Sie den allgemeinen Ablauf auf den Berichtsseiten dieses Systems: wie man Objekt, Zeitraum und Granularität, Energieart und Vergleichsmodus auswählt und wie man Berichtsdateien erstellt und exportiert (Formate und Inhalte).',
+        'AI analysis max messages hint':
+            'Maximale Länge der Unterhaltung erreicht (5 Runden pro Sitzung).',
         'AI assistant need data': 'Bitte zuerst Daten übermitteln.',
         'AI assistant ask usage': 'Wie man das System verwendet',
         'AI assistant usage prompt':
             'Stelle die Hauptfunktionen dieses Systems vor und erkläre, wie man Daten anzeigt und Berichte erstellt.',
         'AI assistant new chat': 'Neuer Chat',
         'AI assistant copy': 'Unterhaltung kopieren',
+        'AI assistant history': 'Gesprächsverlauf',
+        'AI assistant no history': 'Keine früheren Gespräche',
         'AI assistant close': 'Schließen',
+        'AI assistant stop': 'Stoppen',
         Datetime: 'Terminzeit',
         'Time-Of-Use Type': 'Art der Zeitteilung',
         'Top-Peak': 'Top-Peak',

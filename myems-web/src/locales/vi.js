@@ -778,13 +778,29 @@ export default {
         'AI assistant placeholder': 'Nhập câu hỏi của bạn…',
         'AI assistant thinking': 'Đang suy nghĩ…',
         'AI assistant analyze report': 'Phân tích báo cáo hiện tại',
+        'AI assistant find anomalies': 'Tìm bất thường',
+        'AI assistant energy saving': 'Gợi ý tiết kiệm & bảo trì',
+        'AI assistant report howto': 'Tạo & xuất báo cáo',
+        'AI analysis initial prompt':
+            'Chỉ dựa trên dữ liệu JSON của báo cáo dưới đây, hãy tóm tắt kết luận chính và các bất thường, so sánh kỳ gốc với kỳ báo cáo (nếu có) và đưa ra khuyến nghị tiết kiệm năng lượng và bảo trì.',
+        'AI analysis anomaly prompt':
+            'Chỉ dùng dữ liệu JSON của báo cáo dưới đây, hãy tìm các bất thường và giá trị ngoại lai (tăng hoặc giảm đột ngột, giá trị lệch rõ rệt so với lịch sử hoặc các mục tương tự), nêu vị trí và nguyên nhân khả dĩ, đồng thời đề xuất cách kiểm tra và xử lý.',
+        'AI analysis saving prompt':
+            'Chỉ dùng dữ liệu JSON của báo cáo dưới đây, hãy đưa ra khuyến nghị tiết kiệm năng lượng và bảo trì: nêu phần có thể tối ưu, biện pháp cụ thể cùng lợi ích dự kiến và dữ liệu chứng minh.',
+        'AI assistant report howto prompt':
+            'Hãy giải thích quy trình chung của các trang báo cáo trong hệ thống này: cách chọn đối tượng, khoảng thời gian và độ chi tiết, loại năng lượng và chế độ so sánh, cùng cách tạo và xuất tệp báo cáo (định dạng và nội dung).',
+        'AI analysis max messages hint':
+            'Đã đạt độ dài hội thoại tối đa (5 lượt mỗi phiên).',
         'AI assistant need data': 'Vui lòng gửi dữ liệu trước.',
         'AI assistant ask usage': 'Cách sử dụng hệ thống',
         'AI assistant usage prompt':
             'Vui lòng giới thiệu các tính năng chính của hệ thống này và giải thích cách xem dữ liệu cũng như tạo báo cáo.',
         'AI assistant new chat': 'Cuộc trò chuyện mới',
         'AI assistant copy': 'Sao chép cuộc trò chuyện',
+        'AI assistant history': 'Lịch sử trò chuyện',
+        'AI assistant no history': 'Không có cuộc trò chuyện trước đó',
         'AI assistant close': 'Đóng',
+        'AI assistant stop': 'Dừng',
         Datetime: 'Ngày giờ',
         'Time-Of-Use Type': 'Loại thời gian sử dụng',
         'Top-Peak': 'Đỉnh cao nhất',

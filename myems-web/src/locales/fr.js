@@ -782,13 +782,29 @@ export default {
         'AI assistant placeholder': 'Saisissez votre question…',
         'AI assistant thinking': 'Réflexion…',
         'AI assistant analyze report': 'Analyser le rapport actuel',
+        'AI assistant find anomalies': 'Détecter les anomalies',
+        'AI assistant energy saving': 'Conseils économie et maintenance',
+        'AI assistant report howto': 'Créer et exporter des rapports',
+        'AI analysis initial prompt':
+            'En vous appuyant uniquement sur les données JSON du rapport ci-dessous, résumez les conclusions clés et les anomalies, comparez la période de référence et la période du rapport (le cas échéant), puis proposez des recommandations d\'économie d\'énergie et de maintenance.',
+        'AI analysis anomaly prompt':
+            'En vous appuyant uniquement sur les données JSON du rapport ci-dessous, identifiez les anomalies et valeurs aberrantes (hausses ou baisses soudaines, valeurs s\'écartant nettement de l\'historique ou d\'éléments comparables), indiquez leur emplacement et les causes possibles, puis proposez comment les vérifier et les traiter.',
+        'AI analysis saving prompt':
+            'En vous appuyant uniquement sur les données JSON du rapport ci-dessous, proposez des recommandations d\'économie d\'énergie et de maintenance : indiquez les points à optimiser, des mesures concrètes avec les gains attendus et les données à l\'appui.',
+        'AI assistant report howto prompt':
+            'Expliquez le fonctionnement général des pages de rapport de ce système : comment choisir l\'objet, la période et la granularité, la catégorie d\'énergie et le mode de comparaison, et comment générer et exporter les fichiers de rapport (formats et contenus).',
+        'AI analysis max messages hint':
+            'Longueur maximale de la conversation atteinte (5 tours par session).',
         'AI assistant need data': 'Veuillez d\'abord soumettre les données.',
         'AI assistant ask usage': 'Comment utiliser le système',
         'AI assistant usage prompt':
             'Présentez les principales fonctionnalités de ce système et expliquez comment consulter les données et générer des rapports.',
         'AI assistant new chat': 'Nouvelle conversation',
         'AI assistant copy': 'Copier la conversation',
+        'AI assistant history': 'Historique des conversations',
+        'AI assistant no history': 'Aucune conversation précédente',
         'AI assistant close': 'Fermer',
+        'AI assistant stop': 'Arrêter',
         Datetime: 'Datetime',
         'Time-Of-Use Type': 'Heure d’utilisation Type',
         'Top-Peak': 'Top-Peak',

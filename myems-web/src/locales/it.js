@@ -764,13 +764,29 @@ export default {
         'AI assistant placeholder': 'Digita la tua domanda…',
         'AI assistant thinking': 'Sto pensando…',
         'AI assistant analyze report': 'Analizza report attuale',
+        'AI assistant find anomalies': 'Trova anomalie',
+        'AI assistant energy saving': 'Consigli risparmio e manutenzione',
+        'AI assistant report howto': 'Creare ed esportare report',
+        'AI analysis initial prompt':
+            'Basandoti esclusivamente sui dati JSON del report seguenti, riassumi le conclusioni principali e le anomalie, confronta il periodo di riferimento e il periodo del report (se presente) e fornisci consigli di risparmio energetico e manutenzione.',
+        'AI analysis anomaly prompt':
+            'Usando esclusivamente i dati JSON del report seguenti, individua anomalie e valori anomali (aumenti o cali improvvisi, valori chiaramente distanti dallo storico o da elementi simili), indica dove si verificano e le possibili cause e suggerisci come verificarli e gestirli.',
+        'AI analysis saving prompt':
+            'Usando esclusivamente i dati JSON del report seguenti, fornisci consigli di risparmio energetico e manutenzione: indica cosa si può ottimizzare, misure concrete con i benefici attesi e i dati a supporto.',
+        'AI assistant report howto prompt':
+            'Spiega il flusso generale delle pagine report di questo sistema: come scegliere l\'oggetto, l\'intervallo temporale e la granularità, la categoria energetica e la modalità di confronto, e come generare ed esportare i file di report (formati e contenuti).',
+        'AI analysis max messages hint':
+            'Raggiunta la lunghezza massima della conversazione (5 turni per sessione).',
         'AI assistant need data': 'Invia prima i dati.',
         'AI assistant ask usage': 'Come usare il sistema',
         'AI assistant usage prompt':
             'Presenta le funzionalità principali di questo sistema e spiega come visualizzare i dati e generare report.',
         'AI assistant new chat': 'Nuova chat',
         'AI assistant copy': 'Copia conversazione',
+        'AI assistant history': 'Cronologia conversazioni',
+        'AI assistant no history': 'Nessuna conversazione precedente',
         'AI assistant close': 'Chiudi',
+        'AI assistant stop': 'Interrompi',
         Datetime: 'Data/Ora',
         'Time-Of-Use Type': 'Tipo Fascia Oraria',
         'Top-Peak': 'Punta',

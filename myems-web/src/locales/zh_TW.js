@@ -768,12 +768,28 @@ export default {
         'AI assistant placeholder': '輸入你的問題…',
         'AI assistant thinking': '思考中…',
         'AI assistant analyze report': '分析目前報表',
+        'AI assistant find anomalies': '找出異常資料',
+        'AI assistant energy saving': '節能與運維建議',
+        'AI assistant report howto': '報表如何產生與匯出',
+        'AI analysis initial prompt':
+            '請僅依據下列報表 JSON 資料：概括主要結論與異常，對比基期與報告期（如有），並給出節能與運維優化建議。',
+        'AI analysis anomaly prompt':
+            '請僅依據下列報表 JSON 資料，找出其中的異常與離群值（如突增突降、明顯偏離歷史或同類項的資料），說明異常出現的位置、可能原因，並給出核查與處理建議。',
+        'AI analysis saving prompt':
+            '請僅依據下列報表 JSON 資料，給出節能與運維優化建議：指出可優化的環節、具體措施與預期收益，並說明資料支撐。',
+        'AI assistant report howto prompt':
+            '請說明本系統報表頁的通用操作：如何選擇對象、時間範圍與時間粒度、能源分類與比較方式，以及如何產生並匯出報表檔案（匯出格式與內容）。',
+        'AI analysis max messages hint':
+            '已達到本會話對話輪數上限（最多 5 輪）。',
         'AI assistant need data': '請先提交資料。',
         'AI assistant ask usage': '如何使用系統',
         'AI assistant usage prompt': '請介紹這個系統的主要功能，並說明如何檢視資料和產生報表。',
         'AI assistant new chat': '新對話',
         'AI assistant copy': '複製對話',
+        'AI assistant history': '歷史對話',
+        'AI assistant no history': '暫無歷史對話',
         'AI assistant close': '關閉',
+        'AI assistant stop': '停止生成',
         Datetime: '⽇期時間',
         'Time-Of-Use Type': '分時類型',
         'Top-Peak': '尖',

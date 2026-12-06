@@ -784,13 +784,29 @@ export default {
         'AI assistant placeholder': 'Taip soalan anda…',
         'AI assistant thinking': 'Sedang berfikir…',
         'AI assistant analyze report': 'Analisis laporan semasa',
+        'AI assistant find anomalies': 'Cari anomali',
+        'AI assistant energy saving': 'Nasihat jimat tenaga & penyelenggaraan',
+        'AI assistant report howto': 'Bina & eksport laporan',
+        'AI analysis initial prompt':
+            'Berdasarkan hanya data JSON laporan di bawah, ringkaskan kesimpulan utama dan anomali, bandingkan tempoh asas dan tempoh laporan (jika ada), dan berikan nasihat penjimatan tenaga serta penyelenggaraan.',
+        'AI analysis anomaly prompt':
+            'Dengan hanya menggunakan data JSON laporan di bawah, kenal pasti anomali dan nilai terpencil (lonjakan atau penurunan mendadak, nilai yang jelas menyimpang daripada sejarah atau item serupa), nyatakan lokasi dan kemungkinan puncanya, serta cadangkan cara menyemak dan mengendalikannya.',
+        'AI analysis saving prompt':
+            'Dengan hanya menggunakan data JSON laporan di bawah, berikan nasihat penjimatan tenaga dan penyelenggaraan: nyatakan perkara yang boleh dioptimumkan, langkah konkrit dengan faedah dijangka dan data sokongan.',
+        'AI assistant report howto prompt':
+            'Terangkan aliran umum halaman laporan dalam sistem ini: cara memilih objek, julat masa dan granulariti, kategori tenaga dan mod perbandingan, serta cara menjana dan mengeksport fail laporan (format dan kandungan).',
+        'AI analysis max messages hint':
+            'Panjang perbualan maksimum dicapai (5 pusingan setiap sesi).',
         'AI assistant need data': 'Sila hantar data dahulu.',
         'AI assistant ask usage': 'Cara menggunakan sistem',
         'AI assistant usage prompt':
             'Sila perkenalkan ciri utama sistem ini dan terangkan cara melihat data serta menjana laporan.',
         'AI assistant new chat': 'Sembang baharu',
         'AI assistant copy': 'Salin perbualan',
+        'AI assistant history': 'Sejarah perbualan',
+        'AI assistant no history': 'Tiada perbualan terdahulu',
         'AI assistant close': 'Tutup',
+        'AI assistant stop': 'Hentikan',
         Datetime: 'Masa tarikh',
         'Time-Of-Use Type': 'Jenis Masa Penggunaan',
         'Top-Peak': 'Puncak Atas',
