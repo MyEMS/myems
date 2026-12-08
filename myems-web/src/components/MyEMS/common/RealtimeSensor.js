@@ -6,9 +6,12 @@ import PropTypes from 'prop-types';
 
 const listItemBorderColor = 'rgba(255, 255, 255, 0.05)';
 
-const RealtimeSensor = ({ sensor, pointList, t }) => {
+const RealtimeSensor = ({ sensor, pointList, t, fullWidth = false }) => {
   return (
-    <Card className="mb-3 overflow-hidden" style={{ minWidth: '12rem', maxWidth: '25%' }}>
+    <Card
+      className="mb-3 overflow-hidden"
+      style={{ minWidth: '12rem', maxWidth: fullWidth ? '100%' : '25%' }}
+    >
       <CardHeader className="position-relative">
         <h5 className="mb-0">{sensor['name']}</h5>
       </CardHeader>
@@ -41,7 +44,8 @@ const RealtimeSensor = ({ sensor, pointList, t }) => {
 
 RealtimeSensor.propTypes = {
   sensor: PropTypes.object,
-  pointList: PropTypes.object
+  pointList: PropTypes.object,
+  fullWidth: PropTypes.bool,
 };
 
 export default withTranslation()(RealtimeSensor);

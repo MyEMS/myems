@@ -725,6 +725,8 @@ const Dashboard = ({ setRedirect, setRedirectUrl, t }) => {
     }
   }, [setRedirect, setRedirectUrl, t]);
 
+  const sensorEntries = Object.entries(sensor);
+
   return (
       <Fragment>
         <div className="card-deck">
@@ -937,26 +939,32 @@ const Dashboard = ({ setRedirect, setRedirectUrl, t }) => {
               options={spaceCostLineChartOptions}
           />
         </div>
-        <div className="wrapper" />
-        <div className="card-deck">
-          {settings.showOnlineMap && isMapDataLoaded ? (
-              <div className="mb-3 card" style={{ height: '400px' }}>
-                <CustomizeMapBox
-                    Latitude={rootLatitude}
-                    Longitude={rootLongitude}
-                    Zoom={10}
-                    Geojson={geojson}
-                />
+        {(settings.showOnlineMap || sensorEntries.length > 0) && (
+            <>
+              <div className="wrapper" />
+              <div className="card-deck">
+                {settings.showOnlineMap && (
+                    <div className="mb-3 card" style={{ height: '400px' }}>
+                      {isMapDataLoaded ? (
+                          <CustomizeMapBox
+                              Latitude={rootLatitude}
+                              Longitude={rootLongitude}
+                              Zoom={10}
+                              Geojson={geojson}
+                          />
+                      ) : (
+                          <div className="h-100 d-flex align-items-center justify-content-center">
+                            <Spinner color="primary" />
+                          </div>
+                      )}
+                    </div>
+                )}
+                {sensorEntries.map(([sensorKey, sensorValue], index) => (
+                    <RealtimeSensor key={sensorKey || 'sensor-' + index} sensor={sensorValue} pointList={pointList} fullWidth={!settings.showOnlineMap} />
+                ))}
               </div>
-          ) : (
-              <div className="mb-3 card" style={{ height: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                {settings.showOnlineMap ? '...' : ' '}
-              </div>
-          )}
-          {Object.entries(sensor).map(([sensorKey, sensorValue], index) => (
-              <RealtimeSensor key={sensorKey || 'sensor-' + index} sensor={sensorValue} pointList={pointList} />
-          ))}
-        </div>
+            </>
+        )}
         <Row noGutters>
           <Col className="mb-3 pr-lg-2 mb-3">
             <SharePie data={timeOfUseShareData} title={t('Electricity Consumption by Time-Of-Use')} />
