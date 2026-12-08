@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 -- updated ai chat agent in myems-web and myems-api
 ### Fixed
+-- fixed dashboard issue, when showOnlineMap is false, the overview page now hides the blank map placeholder and lets sensor cards fill the row, while keeping the original layout when the map is enabled
 ### Removed
 
 
