@@ -23,7 +23,7 @@
 
 ![نمای عملکردی معماری MyEMS](./docs/images/architecture-function-view-fa.png)
 
-![نمای سایت معماری MyEMS](./docs/images/architecture-site-view-en.png)
+![نمای سایت معماری MyEMS](./docs/images/architecture-site-view-fa.png)
 
 ![جریان داده MyEMS](./docs/images/myems-data-flow-en.svg)
 

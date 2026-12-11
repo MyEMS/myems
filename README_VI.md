@@ -23,7 +23,7 @@ Hệ thống quản lý năng lượng mã nguồn mở MyEMS tham chiếu tiêu
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-vi.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-vi.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

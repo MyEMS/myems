@@ -23,7 +23,7 @@ MyEMSオープンソースエネルギー管理システムは、ISO 50001エネ
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-jp.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-jp.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

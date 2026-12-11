@@ -23,7 +23,7 @@ Açık kaynak enerji yönetim sistemi MyEMS, ISO 50001 enerji yönetim standard�
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-tr.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-tr.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

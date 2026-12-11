@@ -23,7 +23,7 @@ Le système de gestion de l'énergie open source MyEMS fait référence à la no
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-fr.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-fr.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
