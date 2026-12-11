@@ -21,11 +21,11 @@ O sistema de gestão de energia de código aberto MyEMS faz referência ao padr�
 
 ## Arquitetura MyEMS
 
-![MyEMS Architecture Function View](./docs/images/architecture-function-view-cn.png)
+![MyEMS Architecture Function View](./docs/images/architecture-function-view-pt.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-cn.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
 
-![MyEMS Data Flow](./docs/images/myems-data-flow-cn.svg)
+![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
 ## Demonstração da interface de usuário web MyEMS
 

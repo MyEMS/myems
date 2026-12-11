@@ -20,11 +20,11 @@ Sistem manajemen energi open source MyEMS mengacu pada standar ISO 50001 manajem
 
 ## Arsitektur MyEMS
 
-![MyEMS Architecture Function View](./docs/images/architecture-function-view-cn.png)
+![MyEMS Architecture Function View](./docs/images/architecture-function-view-id.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-cn.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
 
-![MyEMS Data Flow](./docs/images/myems-data-flow-cn.svg)
+![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
 ## Demonstrasi antarmuka pengguna web MyEMS
 

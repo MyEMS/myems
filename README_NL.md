@@ -21,11 +21,11 @@ MyEMS open source energiebeheersysteem is gebaseerd op de ISO 50001 energiemanag
 
 ## MyEMS Architectuur
 
-![MyEMS Architecture Function View](./docs/images/architecture-function-view-cn.png)
+![MyEMS Architecture Function View](./docs/images/architecture-function-view-nl.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-cn.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
 
-![MyEMS Data Flow](./docs/images/myems-data-flow-cn.svg)
+![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
 ## MyEMS Web UI Demo
 
