@@ -20,11 +20,11 @@ MyEMS 오픈소스 에너지 관리 시스템은 ISO 50001 에너지 관리 시�
 
 ## MyEMS 아키텍처
 
-![MyEMS Architecture Function View](./docs/images/architecture-function-view-cn.png)
+![MyEMS Architecture Function View](./docs/images/architecture-function-view-kr.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-cn.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
 
-![MyEMS Data Flow](./docs/images/myems-data-flow-cn.svg)
+![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
 ## MyEMS Web UI 데모
 

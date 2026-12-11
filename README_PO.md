@@ -21,11 +21,11 @@ Otwarty system zarządzania energią MyEMS opiera się na standardzie systemu za
 
 ## Architektura MyEMS
 
-![Widok funkcjonalny architektury MyEMS](./docs/images/architecture-function-view-cn.png)
+![Widok funkcjonalny architektury MyEMS](./docs/images/architecture-function-view-po.png)
 
-![Widok miejsca architektury MyEMS](./docs/images/architecture-site-view-cn.png)
+![Widok miejsca architektury MyEMS](./docs/images/architecture-site-view-en.png)
 
-![Przepływ danych MyEMS](./docs/images/myems-data-flow-cn.svg)
+![Przepływ danych MyEMS](./docs/images/myems-data-flow-en.svg)
 
 ## Prezentacja interfejsu użytkownika MyEMS Web
 

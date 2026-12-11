@@ -21,11 +21,11 @@
 
 ## معماری MyEMS
 
-![نمای عملکردی معماری MyEMS](./docs/images/architecture-function-view-cn.png)
+![نمای عملکردی معماری MyEMS](./docs/images/architecture-function-view-fa.png)
 
-![نمای سایت معماری MyEMS](./docs/images/architecture-site-view-cn.png)
+![نمای سایت معماری MyEMS](./docs/images/architecture-site-view-en.png)
 
-![جریان داده MyEMS](./docs/images/myems-data-flow-cn.svg)
+![جریان داده MyEMS](./docs/images/myems-data-flow-en.svg)
 
 ## نمایش رابط کاربری وب MyEMS
 
