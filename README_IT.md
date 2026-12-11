@@ -23,7 +23,7 @@ Il sistema open source di gestione dell'energia MyEMS fa riferimento allo standa
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-it.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-it.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

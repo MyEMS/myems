@@ -23,7 +23,7 @@ Sistem pengurusan tenaga sumber terbuka MyEMS merujuk kepada piawaian ISO 50001 
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-ms.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-ms.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

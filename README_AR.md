@@ -23,7 +23,7 @@
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-ar.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-ar.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 

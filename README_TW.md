@@ -23,7 +23,7 @@ MyEMS開源能源管理系統參考ISO 50001能源管理體系標準(GB/T 23331-
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-tw.png)
 
-![MyEMS Architecture Site View](./docs/images/architecture-site-view-en.png)
+![MyEMS Architecture Site View](./docs/images/architecture-site-view-tw.png)
 
 ![MyEMS Data Flow](./docs/images/myems-data-flow-en.svg)
 
