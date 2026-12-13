@@ -19,6 +19,12 @@
 
 Hệ thống quản lý năng lượng mã nguồn mở MyEMS tham chiếu tiêu chuẩn ISO 50001 quản lý năng lượng (GB/T 23331-2020), áp dụng cho các tòa nhà, nhà máy, trung tâm thương mại, bệnh viện, khu công nghiệp và trung tâm quản lý năng lượng và carbon để thu thập, phân tích và báo cáo năng lượng và phát thải carbon cho điện, nước, khí đốt, lạnh, nhiệt, v.v. Cũng bao gồm các chức năng tùy chọn của phiên bản doanh nghiệp như quang điện, lưu trữ năng lượng, trạm sạc, lưới điện vi mô, nhà máy điện ảo, điều khiển thiết bị, chẩn đoán lỗi, quản lý đơn hàng công việc và tối ưu hóa trí tuệ nhân tạo. Được phát triển và duy trì bởi một công ty chuyên nghiệp có kinh nghiệm, đảm bảo hỗ trợ lâu dài. Sử dụng mã nguồn mở để giúp các nhóm doanh nghiệp, khu công nghiệp và nhà khai thác năng lượng trong phát triển carbon thấp!
 
+## Chứng nhận kiểm định CMA
+
+<p align="center">
+   <img alt="Chứng nhận kiểm định CMA" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## Kiến trúc MyEMS
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-vi.png)

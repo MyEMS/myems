@@ -19,6 +19,12 @@
 
 Otwarty system zarządzania energią MyEMS opiera się na standardzie systemu zarządzania energią ISO 50001 (GB/T 23331-2020). Jest odpowiedni do gromadzenia, analizy i raportowania energii oraz emisji dwutlenku węgla dotyczących energii elektrycznej, wody, gazu, chłodu, ciepła itp. w budynkach, fabrykach, centrach handlowych, szpitalach, kampusach i ośrodkach zarządzania energią i emisjami. Oferuje również opcjonalne funkcje w wersji Enterprise, takie jak fotowoltaika, magazynowanie energii, ładowarki pojazdów elektrycznych, mikrosieci, wirtualne elektrownie, sterowanie urządzeniami, diagnostyka usterek, zarządzanie zleceniami pracy oraz optymalizacja sztuczną inteligencją. Rozwijany i utrzymywany przez doświadczoną, profesjonalną firmę, gwarantujący długoterminowe wsparcie. Wspieramy przedsiębiorstwa, grupy, parki przemysłowe i operatorów energetycznych w rozwoju niskoemisyjnym za pomocą otwartego oprogramowania!
 
+## Certyfikat badań CMA
+
+<p align="center">
+   <img alt="Certyfikat badań CMA" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## Architektura MyEMS
 
 ![Widok funkcjonalny architektury MyEMS](./docs/images/architecture-function-view-po.png)

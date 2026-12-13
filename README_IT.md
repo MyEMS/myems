@@ -19,6 +19,12 @@
 
 Il sistema open source di gestione dell'energia MyEMS fa riferimento allo standard di sistema di gestione dell'energia ISO 50001 (GB/T 23331-2020). È adatto per l'acquisizione, l'analisi e la rendicontazione di energia e emissioni di carbonio come elettricità, acqua, gas, raffreddamento, calore, ecc., in edifici, fabbriche, centri commerciali, ospedali, parchi industriali e centri di gestione dell'energia e del carbonio. Include anche funzioni opzionali per l'edizione aziendale come fotovoltaico, accumulo di energia, stazioni di ricarica, microreti, centrali elettriche virtuali, controllo dei dispositivi, diagnostica dei guasti, gestione degli ordini di lavoro, ottimizzazione dell'intelligenza artificiale. Sviluppato e mantenuto da un'azienda professionale esperta, garantisce supporto a lungo termine. Usiamo l'open source per aiutare le imprese, i gruppi aziendali, i parchi industriali e gli operatori energetici nello sviluppo a basse emissioni di carbonio!
 
+## Certificazione di prova CMA
+
+<p align="center">
+   <img alt="Certificazione di prova CMA" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## Architettura di MyEMS
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-it.png)
