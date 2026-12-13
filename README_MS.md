@@ -19,6 +19,12 @@
 
 Sistem pengurusan tenaga sumber terbuka MyEMS merujuk kepada piawaian ISO 50001 pengurusan tenaga (GB/T 23331-2020), terpakai untuk bangunan, kilang, pusat membeli-belah, hospital, taman perindustrian, dan pusat pengurusan tenaga dan karbon untuk pengumpulan, analisis, dan pelaporan tenaga dan pelepasan karbon untuk elektrik, air, gas, sejuk, haba, dll. Juga termasuk fungsi pilihan versi enterprise seperti fotovoltaik, penyimpanan tenaga, stesen pengecasan, mikrogrid, loji kuasa maya, kawalan peralatan, diagnostik kesilapan, pengurusan pesanan kerja, dan pengoptimuman kecerdasan buatan. Dibangunkan dan dikekalkan oleh syarikat profesional berpengalaman, menjamin sokongan jangka panjang. Gunakan sumber terbuka untuk membantu kumpulan korporat, taman perindustrian, dan pengendali tenaga dalam pembangunan rendah karbon!
 
+## Pensijilan ujian CMA
+
+<p align="center">
+   <img alt="Pensijilan ujian CMA" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## Seni bina MyEMS
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-ms.png)

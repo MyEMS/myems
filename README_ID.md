@@ -18,6 +18,12 @@
 
 Sistem manajemen energi open source MyEMS mengacu pada standar ISO 50001 manajemen energi (GB/T 23331-2020), berlaku untuk bangunan, pabrik, pusat perbelanjaan, rumah sakit, taman industri, dan pusat manajemen energi dan karbon untuk pengumpulan, analisis, dan pelaporan energi dan emisi karbon untuk listrik, air, gas, dingin, panas, dll. Juga mencakup fungsi opsional versi enterprise seperti fotovoltaik, penyimpanan energi, stasiun pengisian, mikrogrid, pembangkit listrik virtual, kontrol peralatan, diagnostik kesalahan, manajemen pesanan kerja, dan optimasi kecerdasan buatan. Dikembangkan dan dipelihara oleh perusahaan profesional berpengalaman, menjamin dukungan jangka panjang. Gunakan open source untuk membantu grup perusahaan, taman industri, dan operator energi dalam pengembangan rendah karbon!
 
+## Sertifikasi pengujian CMA
+
+<p align="center">
+   <img alt="Sertifikasi pengujian CMA" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## Arsitektur MyEMS
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-id.png)

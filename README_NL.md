@@ -19,6 +19,12 @@
 
 MyEMS open source energiebeheersysteem is gebaseerd op de ISO 50001 energiemanagement systeem standaard (GB/T 23331-2020). Het is geschikt voor het verzamelen, analyseren en rapporteren van energie en CO2-uitstoot (elektriciteit, water, gas, koude, warmte) voor gebouwen, fabrieken, winkelcentra, ziekenhuizen, campussen en energie- & koolstofmanagement centra. Daarnaast biedt het optionele Enterprise Edition functies zoals fotovoltaïsche energie, energieopslag, oplaadpalen, microgrids, virtuele energiecentrales, apparaatbesturing, foutdiagnose, werkorderbeheer en kunstmatige intelligentie optimalisatie. Ontwikkeld en onderhouden door een ervaren professioneel bedrijf, wat langdurige ondersteuning garandeert. Gebruik open source om bedrijven, industrieparken en energiebedrijven te ondersteunen in hun ontwikkeling naar lage CO2-uitstoot!
 
+## CMA-testcertificering
+
+<p align="center">
+   <img alt="CMA-testcertificering" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## MyEMS Architectuur
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-nl.png)

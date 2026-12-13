@@ -19,6 +19,12 @@
 
 Açık kaynak enerji yönetim sistemi MyEMS, ISO 50001 enerji yönetim standardına (GB/T 23331-2020) atıfta bulunur, binalar, fabrikalar, alışveriş merkezleri, hastaneler, endüstriyel parklar ve enerji ve karbon yönetim merkezleri için elektrik, su, gaz, soğuk, sıcak vb. için enerji ve karbon emisyonlarının toplanması, analizi ve raporlanması için uygulanabilir. Ayrıca fotovoltaik, enerji depolama, şarj istasyonları, mikro şebekeler, sanal güç santralleri, ekipman kontrolü, arıza teşhisi, iş emri yönetimi ve yapay zeka optimizasyonu gibi kurumsal sürüm isteğe bağlı işlevlerini de içerir. Deneyimli profesyonel bir şirket tarafından geliştirilmiş ve sürdürülmektedir, uzun vadeli desteği garanti eder. Kurumsal gruplar, endüstriyel parklar ve enerji operatörlerinin düşük karbonlu gelişimine yardımcı olmak için açık kaynak kullanın!
 
+## CMA test sertifikası
+
+<p align="center">
+   <img alt="CMA test sertifikası" src="./docs/images/cma-certificate.png" width="420">
+</p>
+
 ## MyEMS Mimarisi
 
 ![MyEMS Architecture Function View](./docs/images/architecture-function-view-tr.png)
