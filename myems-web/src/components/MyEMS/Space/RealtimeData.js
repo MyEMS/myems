@@ -1,7 +1,6 @@
 import React, { Component } from 'react';
-import { Card, CardHeader, CardBody, ListGroup, ListGroupItem } from 'reactstrap';
+import { Card, CardHeader, CardBody } from 'reactstrap';
 import { withTranslation } from 'react-i18next';
-import { v4 as uuid } from 'uuid';
 import { Line } from 'react-chartjs-2';
 import { Chart } from 'chart.js';
 import {
@@ -12,23 +11,26 @@ import {
   Title,
   Tooltip,
   Legend,
-  CategoryScale
+  CategoryScale,
+  Filler
 } from 'chart.js';
 import { APIBaseURL } from '../../../config';
-import { getCookieValue } from '../../../helpers/utils';
+import { getCookieValue, floatFormatter } from '../../../helpers/utils';
 import { toast } from 'react-toastify';
 
-Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Title, Tooltip, Legend);
+Chart.register(LineController, LineElement, PointElement, LinearScale, CategoryScale, Title, Tooltip, Legend, Filler);
 
-const dividerBorder = '1px solid rgba(0, 0, 0, 0.05)';
-const listItemBorderColor = 'rgba(0, 0, 0, 0.05)';
+const TREND_COLORS_LIGHT = ['#ffffff', '#a8e0ff', '#ffe08a', '#b8f0c8', '#ffc2d4', '#d2c4ff'];
+const TREND_COLORS_DARK = ['#9ec9ff', '#7ec8ff', '#e6c875', '#8fd4a8', '#e8a0b8', '#b8a8e0'];
 
 class RealtimeData extends Component {
   _isMounted = false;
   refreshInterval;
   state = {
     pointList: [],
-    trendData: {}
+    trendData: {},
+    loaded: false,
+    lastUpdatedAt: null
   };
 
   componentWillUnmount() {
@@ -39,10 +41,16 @@ class RealtimeData extends Component {
   componentDidMount() {
     this._isMounted = true;
     this.fetchData();
-
     this.refreshInterval = setInterval(() => {
       this.fetchData();
-    }, (60 + Math.floor(Math.random() * Math.floor(10))) * 1000);
+    }, (60 + Math.floor(Math.random() * 10)) * 1000);
+  }
+
+  componentDidUpdate(prevProps) {
+    if (prevProps.sensorId !== this.props.sensorId) {
+      this.setState({ pointList: [], trendData: {}, loaded: false });
+      this.fetchData();
+    }
   }
 
   fetchData = async () => {
@@ -59,61 +67,79 @@ class RealtimeData extends Component {
         }
       );
 
-      if (!response.ok) throw new Error('Data fetch failed');
+      if (!response.ok) {
+        throw new Error('Data fetch failed');
+      }
       const json = await response.json();
 
       const pointList = [];
       const trendData = {};
 
       if (json['energy_value']) {
+        const values = json['energy_value'].values || [];
+        const timestamps = (json['energy_value'].timestamps || []).map(ts =>
+          typeof ts === 'string' ? ts.substring(11, 16) : ts
+        );
         pointList.push({
           name: json['energy_value'].name,
-          value:
-            json['energy_value'].values.length > 0
-              ? json['energy_value'].values[json['energy_value'].values.length - 1]
-              : undefined
+          value: values.length > 0 ? values[values.length - 1] : undefined
         });
-        trendData[json['energy_value'].name] = {
-          values: json['energy_value'].values,
-          timestamps: json['energy_value'].timestamps.map(ts => ts.substring(11, 16))
-        };
+        trendData[json['energy_value'].name] = { values, timestamps };
       }
 
-      json['parameters']['names'].forEach((name, index) => {
-        const values = json['parameters']['values'][index];
-        const timestamps = json['parameters']['timestamps'][index].map(ts => ts.substring(11, 16));
+      const names = (json['parameters'] && json['parameters']['names']) || [];
+      names.forEach((name, index) => {
+        const values = (json['parameters']['values'] && json['parameters']['values'][index]) || [];
+        const rawTimestamps =
+          (json['parameters']['timestamps'] && json['parameters']['timestamps'][index]) || [];
+        const timestamps = rawTimestamps.map(ts => (typeof ts === 'string' ? ts.substring(11, 16) : ts));
 
         pointList.push({
           name,
           value: values.length > 0 ? values[values.length - 1] : undefined
         });
-
         trendData[name] = { values, timestamps };
       });
 
       if (this._isMounted) {
         this.setState({
-          pointList: (pointList || []).filter(item => item?.name?.trim()),
-          trendData
+          pointList: pointList.filter(item => item && item.name && String(item.name).trim()),
+          trendData,
+          loaded: true,
+          lastUpdatedAt: new Date()
         });
       }
     } catch (err) {
       console.error('Realtime data fetch error:', err);
       toast.error(this.props.t(err.message || 'Data fetch failed'));
+      if (this._isMounted) {
+        this.setState({ loaded: true });
+      }
     }
   };
 
   sampleData = (data, maxPoints = 24) => {
-    if (data.length <= maxPoints) return data;
-
+    if (!Array.isArray(data) || data.length <= maxPoints) {
+      return data || [];
+    }
     const step = Math.ceil(data.length / maxPoints);
     return data.filter((_, index) => index % step === 0);
   };
 
-  renderTrendChart = (name, data) => {
-    const colors = ['#36A2EB', '#4BC0C0', '#FF9F40', '#9966FF', '#FF6384', '#00CC99'];
-    const colorIndex = Object.keys(this.state.trendData).indexOf(name) % colors.length;
+  formatValue = value => {
+    if (value === undefined || value === null || value === '') {
+      return '—';
+    }
+    const num = parseFloat(value);
+    if (!isNaN(num)) {
+      return floatFormatter(num.toFixed(2));
+    }
+    return String(value);
+  };
 
+  renderTrendChart = (name, data, colorIndex) => {
+    const palette = this.props.isDark ? TREND_COLORS_DARK : TREND_COLORS_LIGHT;
+    const color = palette[colorIndex % palette.length];
     const sampledValues = this.sampleData(data.values, 24);
     const sampledTimestamps = this.sampleData(data.timestamps, 24);
 
@@ -125,12 +151,12 @@ class RealtimeData extends Component {
             {
               label: name,
               data: sampledValues,
-              borderColor: colors[colorIndex],
-              backgroundColor: `${colors[colorIndex]}20`,
+              borderColor: color,
+              backgroundColor: `${color}33`,
               borderWidth: 2,
-              pointRadius: 1.5,
+              pointRadius: 0,
               pointHoverRadius: 3,
-              tension: 0.4,
+              tension: 0.35,
               fill: true
             }
           ]
@@ -143,19 +169,17 @@ class RealtimeData extends Component {
             tooltip: {
               mode: 'index',
               intersect: false,
-              backgroundColor: 'rgba(0, 0, 0, 0.7)',
+              backgroundColor: 'rgba(11, 23, 39, 0.9)',
               titleFont: { size: 10 },
-              bodyFont: { size: 10 }
+              bodyFont: { size: 10 },
+              borderColor: 'rgba(255, 255, 255, 0.2)',
+              borderWidth: 1,
+              displayColors: false
             }
           },
           scales: {
-            x: {
-              display: false
-            },
-            y: {
-              display: false,
-              beginAtZero: false
-            }
+            x: { display: false },
+            y: { display: false, beginAtZero: false }
           },
           interaction: {
             mode: 'nearest',
@@ -163,49 +187,67 @@ class RealtimeData extends Component {
             intersect: false
           }
         }}
-        height={50}
       />
     );
   };
 
   render() {
-    const { t, isActive, onClick } = this.props;
+    const { sensorName, isActive, onClick } = this.props;
+    const { pointList, trendData, loaded, lastUpdatedAt } = this.state;
+    const primaryPoints = pointList.slice(0, 4);
+    const trendEntries = Object.keys(trendData).slice(0, 3);
+    const updatedLabel = lastUpdatedAt ? lastUpdatedAt.toLocaleTimeString() : '';
 
     return (
-      <Card
-        className={`h-100 shadow-sm cursor-pointer ${isActive ? 'border-primary' : 'border-light'}`}
-        onClick={onClick}
-      >
-        <CardHeader className="bg-white border-bottom py-3">
-          <h6 className="mb-0">{this.props.sensorName}</h6>
+      <Card className={`env-sensor-card ${isActive ? 'is-active' : ''}`} onClick={onClick}>
+        <CardHeader className="pb-0 pt-3 px-3">
+          <div className="env-sensor-card__head">
+            <h5 className="env-sensor-card__title" title={sensorName}>
+              {sensorName}
+            </h5>
+            <span className="env-sensor-card__live">
+              <span className="env-sensor-card__live-dot" />
+              LIVE
+            </span>
+          </div>
         </CardHeader>
-        <CardBody className="p-2">
-          <ListGroup flush className="mt-1">
-            <ListGroupItem
-              className="bg-transparent font-weight-bold border-top-0 py-1"
-              style={{ borderColor: listItemBorderColor }}
-            >
-              <div className="d-flex justify-content-between">
-                <span className="text-muted">{t('Point')}</span>
-                <span className="text-muted">{t('Realtime Value')}</span>
-              </div>
-            </ListGroupItem>
-            {this.state.pointList.map((item, index) => (
-              <ListGroupItem
-                key={item.name || index}
-                className="bg-transparent d-flex flex-column justify-content-between py-1"
-                style={{ borderColor: listItemBorderColor }}
-              >
-                <div className="d-flex justify-content-between align-items-center mb-0">
-                  <span>{item.name}</span>
-                  <span className="font-weight-bold text-primary">{item.value}</span>
+        <CardBody className="pt-0 px-3 pb-3">
+          {!loaded && <div className="env-sensor-card__loading">Loading…</div>}
+
+          {loaded && primaryPoints.length === 0 && (
+            <div className="env-sensor-card__loading">—</div>
+          )}
+
+          {primaryPoints.length > 0 && (
+            <div className="env-sensor-card__metrics">
+              {primaryPoints.map(item => (
+                <div className="env-sensor-card__metric" key={`metric-${item.name}`}>
+                  <span className="env-sensor-card__metric-name" title={item.name}>
+                    {item.name}
+                  </span>
+                  <span className="env-sensor-card__metric-value">{this.formatValue(item.value)}</span>
                 </div>
-                {this.state.trendData[item.name] && (
-                  <div className="mt-0">{this.renderTrendChart(item.name, this.state.trendData[item.name])}</div>
-                )}
-              </ListGroupItem>
-            ))}
-          </ListGroup>
+              ))}
+            </div>
+          )}
+
+          {trendEntries.length > 0 && (
+            <div className="env-sensor-card__trends">
+              {trendEntries.map((name, index) => (
+                <div className="env-sensor-card__trend" key={`trend-${name}`}>
+                  <div className="env-sensor-card__trend-head">
+                    <strong title={name}>{name}</strong>
+                    <span>{this.formatValue(trendData[name].values.slice(-1)[0])}</span>
+                  </div>
+                  <div className="env-sensor-card__trend-chart">
+                    {this.renderTrendChart(name, trendData[name], index)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {updatedLabel && <div className="env-sensor-card__meta">{updatedLabel}</div>}
         </CardBody>
       </Card>
     );

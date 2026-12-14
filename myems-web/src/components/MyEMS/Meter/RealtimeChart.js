@@ -11,7 +11,8 @@ import withRedirect from '../../../hoc/withRedirect';
 const formatTimeLabels = labels =>
   Array.isArray(labels) ? labels.map(label => (typeof label === 'string' ? label.replace('T', ' ') : label)) : labels;
 
-const ACCENT = '#3de7ff';
+const ACCENT_LIGHT = '#ffffff';
+const ACCENT_DARK = '#9ec9ff';
 
 const chartOptions = {
   maintainAspectRatio: false,
@@ -23,9 +24,9 @@ const chartOptions = {
     legend: { display: false },
     tooltip: {
       backgroundColor: 'rgba(6, 18, 32, 0.92)',
-      titleColor: ACCENT,
+      titleColor: '#ffffff',
       bodyColor: '#e8f7ff',
-      borderColor: 'rgba(61, 231, 255, 0.35)',
+      borderColor: 'rgba(255, 255, 255, 0.25)',
       borderWidth: 1,
       displayColors: false,
       padding: 8
@@ -35,20 +36,20 @@ const chartOptions = {
     y: {
       display: true,
       ticks: {
-        color: rgbaColor('#9fd9ea', 0.85),
+        color: rgbaColor('#ffffff', 0.85),
         maxTicksLimit: 4,
         padding: 6,
         font: { size: 10 }
       },
       grid: {
-        color: rgbaColor('#3de7ff', 0.08),
-        borderColor: rgbaColor('#3de7ff', 0.18),
+        color: rgbaColor('#ffffff', 0.14),
+        borderColor: rgbaColor('#ffffff', 0.28),
         drawBorder: true
       }
     },
     x: {
       ticks: {
-        color: rgbaColor('#9fd9ea', 0.7),
+        color: rgbaColor('#ffffff', 0.75),
         maxTicksLimit: 5,
         padding: 4,
         font: { size: 9 },
@@ -62,8 +63,8 @@ const chartOptions = {
         }
       },
       grid: {
-        color: rgbaColor('#3de7ff', 0.05),
-        borderColor: rgbaColor('#3de7ff', 0.16),
+        color: rgbaColor('#ffffff', 0.1),
+        borderColor: rgbaColor('#ffffff', 0.24),
         drawBorder: true
       }
     }
@@ -177,13 +178,14 @@ class RealtimeChart extends Component {
   };
 
   getChartData = () => {
+    const accent = this.props.isDark ? ACCENT_DARK : ACCENT_LIGHT;
     const chart = this.chartRef.current;
-    let gradient = rgbaColor(ACCENT, 0.2);
+    let gradient = rgbaColor(accent, 0.2);
     if (chart && chart.ctx) {
       const ctx = chart.ctx;
       gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height || 150);
-      gradient.addColorStop(0, rgbaColor(ACCENT, 0.4));
-      gradient.addColorStop(1, rgbaColor(ACCENT, 0.02));
+      gradient.addColorStop(0, rgbaColor(accent, 0.35));
+      gradient.addColorStop(1, rgbaColor(accent, 0.02));
     }
 
     return {
@@ -191,7 +193,7 @@ class RealtimeChart extends Component {
       datasets: [
         {
           data: this.state.trendLog,
-          borderColor: ACCENT,
+          borderColor: accent,
           backgroundColor: gradient,
           borderWidth: 2,
           pointRadius: 0,

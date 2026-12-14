@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useContext, useEffect, useState } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,6 +19,7 @@ import withRedirect from '../../../hoc/withRedirect';
 import { withTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 import { APIBaseURL, settings } from '../../../config';
+import AppContext from '../../../context/Context';
 import './MeterRealtime.css';
 
 const METERS_PER_PAGE = 8;
@@ -44,6 +45,7 @@ const uniqueMeters = list => {
 };
 
 const MeterRealtime = ({ setRedirect, setRedirectUrl, t }) => {
+  const { isDark } = useContext(AppContext);
   const [cursor, setCursor] = useState(0);
   const [maxCursor, setMaxCursor] = useState(0);
   const [selectMeterList, setSelectMeterList] = useState([]);
@@ -197,7 +199,7 @@ const MeterRealtime = ({ setRedirect, setRedirectUrl, t }) => {
 
   return (
     <Fragment>
-      <div className="meter-realtime-page">
+      <div className={`meter-realtime-page${isDark ? ' is-dark' : ''}`}>
         <Breadcrumb>
           <BreadcrumbItem>{t('Meter Data')}</BreadcrumbItem>
           <BreadcrumbItem active>{t('Meter Realtime')}</BreadcrumbItem>
@@ -254,7 +256,7 @@ const MeterRealtime = ({ setRedirect, setRedirectUrl, t }) => {
         <Row noGutters className="meter-rt-grid">
           {selectMeterList.map(meter => (
             <Col lg="3" md="6" key={`meter-${meter.id}`}>
-              <RealtimeChart meterId={meter.id} meterName={meter.name} />
+              <RealtimeChart meterId={meter.id} meterName={meter.name} isDark={isDark} />
             </Col>
           ))}
         </Row>

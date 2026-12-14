@@ -1,0 +1,411 @@
+/* Environment monitor — Falcon blue palette */
+
+.env-monitor-page {
+  --em-panel: #014ba7;
+  --em-panel-2: #0183d0;
+  --em-accent: #ffffff;
+  --em-line: rgba(255, 255, 255, 0.22);
+  --em-muted: rgba(255, 255, 255, 0.72);
+  --em-text: #ffffff;
+  --em-card-1: #1970e2;
+  --em-card-2: #2c7be5;
+  --em-card-3: #4695ff;
+}
+
+.env-monitor-page .breadcrumb {
+  background: transparent;
+  margin-bottom: 0.75rem;
+}
+
+.env-mon-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(-45deg, var(--em-panel), var(--em-panel-2));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--em-text);
+  box-shadow: 0 8px 22px rgba(44, 123, 229, 0.22);
+}
+
+.env-mon-toolbar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.env-mon-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-left: auto;
+}
+
+.env-mon-toolbar .form-group {
+  margin-bottom: 0;
+}
+
+.env-mon-toolbar label {
+  color: rgba(255, 255, 255, 0.78) !important;
+  margin-bottom: 0.25rem;
+}
+
+.env-mon-space-input {
+  min-width: 12rem;
+  max-width: 22rem;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  color: #fff !important;
+  cursor: pointer;
+}
+
+.env-mon-space-input::placeholder {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.env-mon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.env-mon-chip--live {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 210, 122, 0.22);
+  color: #d8ffe9;
+}
+
+.env-mon-chip__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #00d27a;
+  box-shadow: 0 0 0 0 rgba(0, 210, 122, 0.45);
+  animation: env-mon-ping 1.6s ease-out infinite;
+}
+
+.env-mon-chip__value {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.env-mon-clock {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  letter-spacing: 0.04em;
+  opacity: 0.95;
+}
+
+.env-mon-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 12rem;
+  margin-bottom: 1rem;
+  border-radius: 0.85rem;
+  color: #748194;
+  border: 1px dashed rgba(44, 123, 229, 0.28);
+  background: rgba(44, 123, 229, 0.04);
+}
+
+.env-mon-empty img {
+  max-width: 180px;
+  opacity: 0.7;
+}
+
+.env-mon-grid {
+  margin-left: -0.45rem;
+  margin-right: -0.45rem;
+}
+
+.env-mon-grid > [class*='col'] {
+  padding: 0.45rem;
+  margin-bottom: 0.25rem;
+}
+
+.env-mon-pager {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.85rem 0 0.25rem;
+}
+
+/* ---- Sensor card ---- */
+.env-sensor-card {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border: 0 !important;
+  border-radius: 0.9rem !important;
+  background-image: linear-gradient(-45deg, #014ba7, #0183d0) !important;
+  background-position: center;
+  box-shadow: 0 8px 22px rgba(1, 75, 167, 0.22);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.env-sensor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(1, 75, 167, 0.3);
+}
+
+.env-sensor-card.is-active {
+  box-shadow:
+    0 14px 28px rgba(1, 75, 167, 0.32),
+    0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+.env-sensor-card .card-header,
+.env-sensor-card .card-body {
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit;
+}
+
+.env-sensor-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.env-sensor-card__title {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.env-sensor-card__live {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: #d8ffe9;
+}
+
+.env-sensor-card__live-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: #00d27a;
+  animation: env-mon-ping 1.6s ease-out infinite;
+}
+
+.env-sensor-card__metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.env-sensor-card__metric {
+  padding: 0.55rem 0.6rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  min-width: 0;
+}
+
+.env-sensor-card__metric-name {
+  display: block;
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.2rem;
+}
+
+.env-sensor-card__metric-value {
+  display: block;
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.env-sensor-card__trends {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.env-sensor-card__trend {
+  padding: 0.4rem 0.5rem 0.25rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.env-sensor-card__trend-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  align-items: baseline;
+  margin-bottom: 0.15rem;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.env-sensor-card__trend-head strong {
+  color: #fff;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.env-sensor-card__trend-chart {
+  height: 48px;
+}
+
+.env-sensor-card__meta {
+  margin-top: 0.65rem;
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: right;
+}
+
+.env-sensor-card__loading {
+  padding: 2rem 0;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.8rem;
+}
+
+@keyframes env-mon-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 210, 122, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(0, 210, 122, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 210, 122, 0);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .env-mon-toolbar__right {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .env-mon-space-input {
+    max-width: none;
+    width: 100%;
+  }
+
+  .env-sensor-card__metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Dark mode (align with theme-dark .bg-gradient) ---- */
+.env-monitor-page.is-dark {
+  --em-panel: #012552;
+  --em-panel-2: #001835;
+}
+
+.env-monitor-page.is-dark .env-mon-toolbar {
+  background: linear-gradient(45deg, #012552, #001835);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+.env-monitor-page.is-dark .env-mon-space-input {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #d8e2ef !important;
+}
+
+.env-monitor-page.is-dark .env-mon-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #d8e2ef;
+}
+
+.env-monitor-page.is-dark .env-mon-chip--live {
+  background: rgba(0, 210, 122, 0.14);
+  border-color: rgba(0, 210, 122, 0.28);
+  color: #8dffc0;
+}
+
+.env-monitor-page.is-dark .env-mon-chip__value,
+.env-monitor-page.is-dark .env-mon-clock {
+  color: #e3edf7;
+}
+
+.env-monitor-page.is-dark .env-mon-empty {
+  color: #9da9bb;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.env-monitor-page.is-dark .env-sensor-card {
+  background-image: linear-gradient(45deg, #012552, #001835) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.env-monitor-page.is-dark .env-sensor-card:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  border-color: rgba(44, 123, 229, 0.35) !important;
+}
+
+.env-monitor-page.is-dark .env-sensor-card.is-active {
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(44, 123, 229, 0.55);
+  border-color: rgba(44, 123, 229, 0.45) !important;
+}
+
+.env-monitor-page.is-dark .env-sensor-card__metric,
+.env-monitor-page.is-dark .env-sensor-card__trend {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.env-monitor-page.is-dark .env-sensor-card__metric-name,
+.env-monitor-page.is-dark .env-sensor-card__trend-head,
+.env-monitor-page.is-dark .env-sensor-card__meta,
+.env-monitor-page.is-dark .env-sensor-card__loading {
+  color: rgba(216, 226, 239, 0.72);
+}

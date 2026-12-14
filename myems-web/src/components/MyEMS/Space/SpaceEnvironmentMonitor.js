@@ -1,45 +1,60 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import React, { Fragment, useContext, useEffect, useState } from 'react';
 import {
   Breadcrumb,
   BreadcrumbItem,
-  Card,
-  CardBody,
+  Button,
   Col,
   Form,
   FormGroup,
   Input,
   Label,
   Row,
-  Spinner,
-  Pagination,
-  PaginationItem,
-  PaginationLink
+  Spinner
 } from 'reactstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import Cascader from 'rc-cascader';
 import RealtimeData from './RealtimeData';
-import { getCookieValue, createCookie, checkEmpty, handleAPIError } from '../../../helpers/utils';
+import { getCookieValue, createCookie, checkEmpty, handleAPIError, getPaginationArray } from '../../../helpers/utils';
 import withRedirect from '../../../hoc/withRedirect';
 import { withTranslation } from 'react-i18next';
-import { v4 as uuid } from 'uuid';
 import { toast } from 'react-toastify';
 import { APIBaseURL, settings } from '../../../config';
-import { Link } from 'react-router-dom';
+import AppContext from '../../../context/Context';
 import blankPage from '../../../assets/img/generic/blank-page.png';
+import './SpaceEnvironmentMonitor.css';
+
+const SENSORS_PER_PAGE = 6;
+
+const uniqueSensors = list => {
+  if (!Array.isArray(list)) {
+    return [];
+  }
+  const seen = new Set();
+  const result = [];
+  list.forEach(sensor => {
+    if (!sensor || sensor.id === undefined || sensor.id === null) {
+      return;
+    }
+    const key = String(sensor.id);
+    if (seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    result.push(sensor);
+  });
+  return result;
+};
 
 const SpaceEnvironmentMonitor = ({ setRedirect, setRedirectUrl, t }) => {
+  const { isDark } = useContext(AppContext);
   const [currentPage, setCurrentPage] = useState(1);
-  const [sensorsPerPage] = useState(3);
   const [selectSensorList, setSelectSensorList] = useState([]);
-  const [resultDataHidden, setResultDataHidden] = useState(true);
-
   const [selectedSpaceName, setSelectedSpaceName] = useState(undefined);
   const [cascaderOptions, setCascaderOptions] = useState(undefined);
   const [sensorList, setSensorList] = useState([]);
   const [spinnerHidden, setSpinnerHidden] = useState(false);
   const [currentSensorId, setCurrentSensorId] = useState(null);
-
-  const token = getCookieValue('token');
-  const userUuid = getCookieValue('user_uuid');
+  const [clockNow, setClockNow] = useState(() => new Date());
 
   useEffect(() => {
     let is_logged_in = getCookieValue('is_logged_in');
@@ -71,13 +86,62 @@ const SpaceEnvironmentMonitor = ({ setRedirect, setRedirectUrl, t }) => {
   }, [setRedirect, setRedirectUrl]);
 
   useEffect(() => {
+    const clockTimer = setInterval(() => setClockNow(new Date()), 1000);
+    return () => clearInterval(clockTimer);
+  }, []);
+
+  const applySensorList = list => {
+    const sensors = uniqueSensors(list);
+    setSensorList(sensors);
+    setSpinnerHidden(true);
+    if (sensors.length > 0) {
+      setCurrentSensorId(sensors[0].id);
+      setCurrentPage(1);
+    } else {
+      setCurrentSensorId(null);
+      setSelectSensorList([]);
+      setCurrentPage(1);
+    }
+  };
+
+  const loadSensors = spaceId => {
+    setSpinnerHidden(false);
+    let isResponseOK = false;
+    fetch(APIBaseURL + '/spaces/' + spaceId + '/sensors', {
+      method: 'GET',
+      headers: {
+        'Content-type': 'application/json',
+        'User-UUID': getCookieValue('user_uuid'),
+        Token: getCookieValue('token')
+      },
+      body: null
+    })
+      .then(response => {
+        if (response.ok) {
+          isResponseOK = true;
+        }
+        return response.json();
+      })
+      .then(json => {
+        if (isResponseOK) {
+          applySensorList(Array.isArray(json) ? json : []);
+        } else {
+          handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
+        }
+      })
+      .catch(err => {
+        console.log(err);
+      });
+  };
+
+  useEffect(() => {
     let isResponseOK = false;
     fetch(APIBaseURL + '/spaces/tree', {
       method: 'GET',
       headers: {
         'Content-type': 'application/json',
-        'User-UUID': userUuid,
-        Token: token
+        'User-UUID': getCookieValue('user_uuid'),
+        Token: getCookieValue('token')
       },
       body: null
     })
@@ -98,39 +162,8 @@ const SpaceEnvironmentMonitor = ({ setRedirect, setRedirectUrl, t }) => {
           );
           setCascaderOptions(json);
           setSelectedSpaceName([json[0]].map(o => o.label));
-          let selectedSpaceID = [json[0]].map(o => o.value);
-          fetch(APIBaseURL + '/spaces/' + selectedSpaceID + '/sensors', {
-            method: 'GET',
-            headers: {
-              'Content-type': 'application/json',
-              'User-UUID': userUuid,
-              Token: token
-            },
-            body: null
-          })
-            .then(response => {
-              if (response.ok) {
-                isResponseOK = true;
-              }
-              return response.json();
-            })
-            .then(json => {
-              if (isResponseOK) {
-                json = JSON.parse(JSON.stringify([json]));
-                setSensorList(json[0]);
-                setSpinnerHidden(true);
-                setResultDataHidden(json[0].length === 0);
-                if (json[0] && json[0].length > 0) {
-                  setCurrentSensorId(json[0][0].id);
-                  updatePaginationData(json[0], currentPage);
-                }
-              } else {
-                handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
-              }
-            })
-            .catch(err => {
-              console.log(err);
-            });
+          const selectedSpaceID = [json[0]].map(o => o.value);
+          loadSensors(selectedSpaceID);
         } else {
           handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
         }
@@ -138,149 +171,159 @@ const SpaceEnvironmentMonitor = ({ setRedirect, setRedirectUrl, t }) => {
       .catch(err => {
         console.log(err);
       });
-  }, [t, userUuid, token]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t]);
+
+  useEffect(() => {
+    if (sensorList.length === 0) {
+      setSelectSensorList([]);
+      return;
+    }
+    const maxPage = Math.ceil(sensorList.length / SENSORS_PER_PAGE);
+    const safePage = Math.min(Math.max(currentPage, 1), maxPage);
+    if (safePage !== currentPage) {
+      setCurrentPage(safePage);
+      return;
+    }
+    const indexOfLastSensor = safePage * SENSORS_PER_PAGE;
+    const indexOfFirstSensor = indexOfLastSensor - SENSORS_PER_PAGE;
+    setSelectSensorList(sensorList.slice(indexOfFirstSensor, indexOfLastSensor));
+  }, [currentPage, sensorList]);
 
   const labelClasses = 'ls text-uppercase text-600 font-weight-semi-bold mb-0';
 
-  let onSpaceCascaderChange = (value, selectedOptions) => {
+  const onSpaceCascaderChange = (value, selectedOptions) => {
     setSelectedSpaceName(selectedOptions.map(o => o.label).join('/'));
-    let selectedSpaceID = value[value.length - 1];
-    setSpinnerHidden(false);
-    let isResponseOK = false;
-    fetch(APIBaseURL + '/spaces/' + selectedSpaceID + '/sensors', {
-      method: 'GET',
-      headers: {
-        'Content-type': 'application/json',
-        'User-UUID': userUuid,
-        Token: token
-      },
-      body: null
-    })
-      .then(response => {
-        if (response.ok) {
-          isResponseOK = true;
-        }
-        return response.json();
-      })
-      .then(json => {
-        if (isResponseOK) {
-          json = JSON.parse(JSON.stringify([json]));
-          setSensorList(json[0]);
-          setSpinnerHidden(true);
-          setResultDataHidden(json[0].length === 0);
-          if (json[0] && json[0].length > 0) {
-            setCurrentSensorId(json[0][0].id);
-            setCurrentPage(1);
-            updatePaginationData(json[0], 1);
-          } else {
-            setCurrentSensorId(null);
-            setSelectSensorList([]);
-          }
-        } else {
-          handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
-        }
-      })
-      .catch(err => {
-        console.log(err);
-      });
+    loadSensors(value[value.length - 1]);
   };
 
-  const updatePaginationData = (data, page) => {
-    const indexOfLastSensor = page * sensorsPerPage;
-    const indexOfFirstSensor = indexOfLastSensor - sensorsPerPage;
-    const currentSensors = data.slice(indexOfFirstSensor, indexOfLastSensor);
-    setSelectSensorList(currentSensors);
-  };
-
-  useEffect(() => {
-    if (sensorList.length > 0) {
-      updatePaginationData(sensorList, currentPage);
+  const handlePageChange = pageNumber => {
+    const maxPage = Math.ceil(sensorList.length / SENSORS_PER_PAGE) || 1;
+    const safePage = Math.min(Math.max(pageNumber, 1), maxPage);
+    if (safePage === currentPage) {
+      return;
     }
-  }, [currentPage, sensorList, sensorsPerPage]);
-
-  const paginate = (pageNumber, e) => {
-    e.preventDefault();
-    setCurrentPage(pageNumber);
+    setCurrentPage(safePage);
   };
+
+  const formatClock = date => {
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  };
+
+  const maxPage = Math.ceil(sensorList.length / SENSORS_PER_PAGE) || 0;
 
   return (
     <Fragment>
-      <div>
+      <div className={`env-monitor-page${isDark ? ' is-dark' : ''}`}>
         <Breadcrumb>
           <BreadcrumbItem>{t('Space Data')}</BreadcrumbItem>
-          <BreadcrumbItem active onClick={() => window.location.reload()}>
-            <Link to="/space/environmentmonitor">{t('Environment Monitor')}</Link>
-          </BreadcrumbItem>
+          <BreadcrumbItem active>{t('Environment Monitor')}</BreadcrumbItem>
         </Breadcrumb>
-      </div>
 
-      <Card className="bg-light mb-3">
-        <CardBody className="p-3">
-          <Form>
-            <Row form>
-              <Col xs={6} sm={3}>
-                <FormGroup className="form-group">
-                  <Label className={labelClasses} for="space">
-                    {t('Space')}
-                  </Label>
-                  <br />
-                  <Cascader
-                    options={cascaderOptions}
-                    onChange={onSpaceCascaderChange}
-                    changeOnSelect
-                    expandTrigger="hover"
-                  >
-                    <Input bsSize="sm" value={selectedSpaceName || ''} readOnly />
-                  </Cascader>
-                </FormGroup>
-              </Col>
-              <Col xs="auto">
-                <FormGroup>
-                  <br />
-                  <Spinner color="primary" hidden={spinnerHidden} />
-                </FormGroup>
-              </Col>
-            </Row>
-          </Form>
-        </CardBody>
-      </Card>
-
-      <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
-        {selectSensorList.map(sensor => (
-          <div className="col" key={uuid()}>
-            <RealtimeData
-              sensorId={sensor['id']}
-              sensorName={sensor['name']}
-              isActive={sensor.id === currentSensorId}
-              onClick={() => setCurrentSensorId(sensor.id)}
-            />
+        <div className="env-mon-toolbar">
+          <div className="env-mon-toolbar__left">
+            <Form>
+              <FormGroup className="form-group">
+                <Label className={labelClasses} for="space">
+                  {t('Space')}
+                </Label>
+                <br />
+                <Cascader
+                  options={cascaderOptions}
+                  onChange={onSpaceCascaderChange}
+                  changeOnSelect
+                  expandTrigger="hover"
+                >
+                  <Input
+                    bsSize="sm"
+                    className="env-mon-space-input"
+                    value={selectedSpaceName || ''}
+                    readOnly
+                  />
+                </Cascader>
+              </FormGroup>
+            </Form>
+            {!spinnerHidden && <Spinner color="light" size="sm" className="mb-1" />}
           </div>
-        ))}
-      </div>
 
-      {sensorList.length > sensorsPerPage && (
-        <Pagination className="mt-3 justify-content-center">
-          <PaginationItem disabled={currentPage === 1}>
-            <PaginationLink previous href="#" onClick={e => paginate(currentPage - 1, e)} />
-          </PaginationItem>
-          {[...Array(Math.ceil(sensorList.length / sensorsPerPage))].map((_, index) => (
-            <PaginationItem key={index} active={index + 1 === currentPage}>
-              <PaginationLink href="#" onClick={e => paginate(index + 1, e)}>
-                {index + 1}
-              </PaginationLink>
-            </PaginationItem>
+          <div className="env-mon-toolbar__right">
+            <span className="env-mon-chip env-mon-chip--live">
+              <span className="env-mon-chip__dot" />
+              LIVE
+            </span>
+            <span className="env-mon-chip">
+              <FontAwesomeIcon icon="eye" className="mr-1" />
+              {t('Total Sensors')}
+              <span className="env-mon-chip__value">{sensorList.length}</span>
+            </span>
+            {maxPage > 0 && (
+              <span className="env-mon-chip">
+                {currentPage}/{maxPage}
+              </span>
+            )}
+            <span className="env-mon-clock">{formatClock(clockNow)}</span>
+          </div>
+        </div>
+
+        {spinnerHidden && selectSensorList.length === 0 && (
+          <div className="env-mon-empty">
+            <img className="img-fluid" src={blankPage} alt="" />
+            <span>{t('No data found')}</span>
+          </div>
+        )}
+
+        <Row noGutters className="env-mon-grid">
+          {selectSensorList.map(sensor => (
+            <Col lg="4" md="6" key={`sensor-${sensor.id}`}>
+              <RealtimeData
+                sensorId={sensor.id}
+                sensorName={sensor.name}
+                isActive={sensor.id === currentSensorId}
+                isDark={isDark}
+                onClick={() => setCurrentSensorId(sensor.id)}
+              />
+            </Col>
           ))}
-          <PaginationItem disabled={currentPage === Math.ceil(sensorList.length / sensorsPerPage)}>
-            <PaginationLink next href="#" onClick={e => paginate(currentPage + 1, e)} />
-          </PaginationItem>
-        </Pagination>
-      )}
+        </Row>
 
-      <div
-        className="blank-page-image-container"
-        style={{ visibility: resultDataHidden ? 'visible' : 'hidden', display: resultDataHidden ? '' : 'none' }}
-      >
-        <img className="img-fluid" src={blankPage} alt="" />
+        {maxPage > 1 && (
+          <div className="env-mon-pager">
+            <Button
+              color="falcon-default"
+              size="sm"
+              type="button"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
+              title={t('Previous Page')}
+            >
+              <FontAwesomeIcon icon="chevron-left" />
+            </Button>
+            {getPaginationArray(sensorList.length, SENSORS_PER_PAGE, currentPage)
+              .filter(item => item !== 'ellipsis')
+              .map(pageNumber => (
+                <Button
+                  color={currentPage === pageNumber ? 'falcon-primary' : 'falcon-default'}
+                  size="sm"
+                  type="button"
+                  onClick={() => handlePageChange(pageNumber)}
+                  key={`page-${pageNumber}`}
+                >
+                  {pageNumber}
+                </Button>
+              ))}
+            <Button
+              color="falcon-default"
+              size="sm"
+              type="button"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage >= maxPage}
+              title={t('Next Page')}
+            >
+              <FontAwesomeIcon icon="chevron-right" />
+            </Button>
+          </div>
+        )}
       </div>
     </Fragment>
   );
