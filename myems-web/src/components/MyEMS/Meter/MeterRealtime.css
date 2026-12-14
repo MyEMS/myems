@@ -1,0 +1,340 @@
+/* Meter realtime — loaded via component import (no gulp rebuild needed) */
+
+.meter-realtime-page {
+  --mr-ink: #0b1f33;
+  --mr-cyan: #2ad6ef;
+  --mr-panel: #0d2740;
+  --mr-panel-2: #123556;
+  --mr-line: rgba(61, 231, 255, 0.22);
+  --mr-muted: rgba(186, 226, 240, 0.72);
+  --mr-text: #eef9ff;
+}
+
+.meter-realtime-page .breadcrumb {
+  background: transparent;
+  margin-bottom: 0.75rem;
+}
+
+.meter-rt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  background: linear-gradient(135deg, var(--mr-panel), var(--mr-panel-2));
+  border: 1px solid var(--mr-line);
+  color: var(--mr-text);
+  box-shadow: 0 10px 28px rgba(8, 28, 46, 0.18);
+}
+
+.meter-rt-toolbar__left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.meter-rt-toolbar__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  margin-left: auto;
+}
+
+.meter-rt-toolbar .form-group {
+  margin-bottom: 0;
+}
+
+.meter-rt-toolbar label {
+  color: var(--mr-muted) !important;
+  margin-bottom: 0.25rem;
+}
+
+.meter-rt-space-input {
+  min-width: 12rem;
+  max-width: 22rem;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(61, 231, 255, 0.28) !important;
+  color: var(--mr-text) !important;
+  cursor: pointer;
+}
+
+.meter-rt-space-input::placeholder {
+  color: var(--mr-muted);
+}
+
+.meter-rt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  border: 1px solid rgba(61, 231, 255, 0.22);
+  background: rgba(61, 231, 255, 0.08);
+  color: #b9effa;
+}
+
+.meter-rt-chip--live {
+  border-color: rgba(57, 255, 159, 0.35);
+  background: rgba(57, 255, 159, 0.1);
+  color: #8dffc0;
+}
+
+.meter-rt-chip__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #39ff9f;
+  box-shadow: 0 0 0 0 rgba(57, 255, 159, 0.55);
+  animation: meter-rt-ping 1.6s ease-out infinite;
+}
+
+.meter-rt-chip__value {
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.meter-rt-clock {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--mr-cyan);
+  letter-spacing: 0.04em;
+}
+
+.meter-rt-empty,
+.meter-rt-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 10rem;
+  margin-bottom: 1rem;
+  border-radius: 0.85rem;
+  color: #6b8499;
+  border: 1px dashed rgba(44, 123, 229, 0.28);
+  background: rgba(44, 123, 229, 0.03);
+}
+
+.meter-rt-grid {
+  margin-left: -0.45rem;
+  margin-right: -0.45rem;
+}
+
+.meter-rt-grid > [class*='col'] {
+  padding: 0.45rem;
+  margin-bottom: 0.2rem;
+}
+
+.meter-rt-pager {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.85rem 0 0.25rem;
+}
+
+/* ---- Card ---- */
+.meter-rt-card {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  border: 1px solid rgba(61, 231, 255, 0.2) !important;
+  border-radius: 0.9rem !important;
+  background: linear-gradient(155deg, #0c2a45 0%, #0a2238 48%, #0e3558 100%) !important;
+  box-shadow: 0 10px 24px rgba(7, 24, 40, 0.22);
+  color: var(--mr-text);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.meter-rt-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(7, 24, 40, 0.3);
+}
+
+.meter-rt-card .card-header,
+.meter-rt-card .card-body {
+  background: transparent !important;
+  border: 0 !important;
+  color: inherit;
+}
+
+.meter-rt-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.meter-rt-card__title {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #f4fcff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meter-rt-card__live {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: #8dffc0;
+}
+
+.meter-rt-card__live-dot {
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 50%;
+  background: #39ff9f;
+  animation: meter-rt-ping 1.6s ease-out infinite;
+}
+
+.meter-rt-card__value-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.meter-rt-card__value {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  font-weight: 560;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 16px rgba(61, 231, 255, 0.25);
+}
+
+.meter-rt-card__delta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.35rem;
+  white-space: nowrap;
+}
+
+.meter-rt-card__delta.is-up {
+  color: #ff9aa8;
+  background: rgba(230, 55, 87, 0.16);
+}
+
+.meter-rt-card__delta.is-down {
+  color: #6dffb4;
+  background: rgba(0, 210, 122, 0.16);
+}
+
+.meter-rt-card__delta.is-flat {
+  color: var(--mr-muted);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.meter-rt-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--mr-muted);
+}
+
+.meter-rt-card__meta span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meter-rt-card__chart {
+  height: 150px;
+  padding: 0.35rem 0.25rem 0.1rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(61, 231, 255, 0.12);
+}
+
+.meter-rt-card__points {
+  margin-top: 0.75rem;
+  display: grid;
+  gap: 0.3rem;
+  max-height: 7.5rem;
+  overflow: auto;
+}
+
+.meter-rt-card__point {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(61, 231, 255, 0.08);
+  font-size: 0.75rem;
+}
+
+.meter-rt-card__point-name {
+  min-width: 0;
+  color: rgba(238, 249, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meter-rt-card__point-value {
+  flex: 0 0 auto;
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  color: var(--mr-cyan);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes meter-rt-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(57, 255, 159, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(57, 255, 159, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(57, 255, 159, 0);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .meter-rt-toolbar {
+    align-items: stretch;
+  }
+
+  .meter-rt-toolbar__right {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .meter-rt-space-input {
+    max-width: none;
+    width: 100%;
+  }
+
+  .meter-rt-card__value {
+    font-size: 1.45rem;
+  }
+}

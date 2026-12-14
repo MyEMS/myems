@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 -- added a read-only MCP server for querying MyEMS, let MCP clients (Workbuddy, Doubao, DeepSeek Harness, Cursor, Cline, Cherry Studio, and similar tools) read master data and analysis reports through myems-api. Historical point values are the only direct database queries in natural language
 ### Changed
 -- updated ai chat agent in myems-web and myems-api
+-- updated meter realtime report in myems-web
 ### Fixed
 -- fixed dashboard issue, when showOnlineMap is false, the overview page now hides the blank map placeholder and lets sensor cards fill the row, while keeping the original layout when the map is enabled
 ### Removed

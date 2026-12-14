@@ -1,68 +1,70 @@
 import React, { Component } from 'react';
 import { Line } from 'react-chartjs-2';
-import { Card, CardHeader, CardBody, ListGroup, ListGroupItem } from 'reactstrap';
-import { rgbaColor, handleAPIError } from '../../../helpers/utils';
+import { Card, CardBody, CardHeader } from 'reactstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { rgbaColor, handleAPIError, getCookieValue, floatFormatter } from '../../../helpers/utils';
 import { withTranslation } from 'react-i18next';
-import { v4 as uuid } from 'uuid';
 import { APIBaseURL } from '../../../config';
-import { getCookieValue, floatFormatter } from '../../../helpers/utils';
 import { toast } from 'react-toastify';
 import withRedirect from '../../../hoc/withRedirect';
+
 const formatTimeLabels = labels =>
   Array.isArray(labels) ? labels.map(label => (typeof label === 'string' ? label.replace('T', ' ') : label)) : labels;
 
-const dividerBorder = '1px solid rgba(255, 255, 255, 0.24)';
-const listItemBorderColor = 'rgba(255, 255, 255, 0.12)';
-const chartPanelStyle = {
-  backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  borderRadius: '0.6rem',
-  padding: '0.75rem 0.75rem 0.25rem'
-};
+const ACCENT = '#3de7ff';
 
 const chartOptions = {
   maintainAspectRatio: false,
+  interaction: {
+    mode: 'index',
+    intersect: false
+  },
   plugins: {
-    legend: {
-      display: false
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: 'rgba(6, 18, 32, 0.92)',
+      titleColor: ACCENT,
+      bodyColor: '#e8f7ff',
+      borderColor: 'rgba(61, 231, 255, 0.35)',
+      borderWidth: 1,
+      displayColors: false,
+      padding: 8
     }
   },
   scales: {
     y: {
       display: true,
-      stacked: false,
       ticks: {
-        color: rgbaColor('#fff', 0.9),
-        maxTicksLimit: 5,
-        padding: 8
+        color: rgbaColor('#9fd9ea', 0.85),
+        maxTicksLimit: 4,
+        padding: 6,
+        font: { size: 10 }
       },
       grid: {
-        color: rgbaColor('#fff', 0.16),
-        borderColor: rgbaColor('#fff', 0.28),
+        color: rgbaColor('#3de7ff', 0.08),
+        borderColor: rgbaColor('#3de7ff', 0.18),
         drawBorder: true
       }
     },
     x: {
-      stacked: false,
       ticks: {
-        display: true,
-        color: rgbaColor('#fff', 0.88),
-        maxTicksLimit: 10,
-        padding: 6,
+        color: rgbaColor('#9fd9ea', 0.7),
+        maxTicksLimit: 5,
+        padding: 4,
+        font: { size: 9 },
         callback: function(value, index) {
           const timeStr = this.chart.data.labels[index];
           if (timeStr) {
-            const match = timeStr.match(/\d{2}:\d{2}:\d{2}/);
+            const match = timeStr.match(/\d{2}:\d{2}/);
             return match ? match[0] : '';
           }
           return '';
         }
       },
-      categoryPercentage: 1.0,
       grid: {
-        color: rgbaColor('#fff', 0.12),
-        borderColor: rgbaColor('#fff', 0.28),
-        drawBorder: true,
-        display: true
+        color: rgbaColor('#3de7ff', 0.05),
+        borderColor: rgbaColor('#3de7ff', 0.16),
+        drawBorder: true
       }
     }
   }
@@ -71,48 +73,58 @@ const chartOptions = {
 class RealtimeChart extends Component {
   _isMounted = false;
   refreshInterval;
-  refreshTimeout;
+  chartRef = React.createRef();
   state = {
     trendLog: [],
     timestamps: [],
     currentEnergyValue: undefined,
     energyValuePointName: undefined,
-    chartData: {
-      labels: [],
-      datasets: [
-        {
-          label: '',
-          borderColor: rgbaColor('#fff', 0.96),
-          backgroundColor: rgbaColor('#fff', 0.24),
-          borderWidth: 2.4,
-          pointRadius: 3,
-          pointHoverRadius: 5,
-          pointBackgroundColor: rgbaColor('#fff', 1),
-          pointBorderColor: rgbaColor('#fff', 1),
-          pointBorderWidth: 0,
-          pointHoverBackgroundColor: rgbaColor('#fff', 1),
-          pointHoverBorderColor: rgbaColor('#0183d0', 0.9),
-          pointHoverBorderWidth: 3,
-          tension: 0.35,
-          fill: true
-        }
-      ]
-    },
+    lastUpdatedAt: null,
     pointList: []
   };
 
   componentWillUnmount() {
     this._isMounted = false;
     clearInterval(this.refreshInterval);
-    clearTimeout(this.refreshTimeout);
   }
 
-  componentDidMount() {
-    this._isMounted = true;
-    const { t, setRedirect, setRedirectUrl } = this.props;
-    // fetch meter realtime data at the first time
+  applyPayload = json => {
+    const values = json['energy_value']['values'] || [];
+    const stamps = json['energy_value']['timestamps'] || [];
+    const length = values.length;
+    const trendLog = length > 60 ? values.slice(length - 60) : values;
+    const timestamps = formatTimeLabels(length > 60 ? stamps.slice(length - 60) : stamps);
+    const currentRaw = trendLog.length > 0 ? trendLog[trendLog.length - 1] : undefined;
+    const currentEnergyValue =
+      currentRaw !== undefined && currentRaw !== null && !isNaN(parseFloat(currentRaw))
+        ? floatFormatter(parseFloat(currentRaw).toFixed(3))
+        : '';
+
+    const pointList = [];
+    (json['parameters']['names'] || []).forEach((currentName, index) => {
+      const currentValues = json['parameters']['values'][index] || [];
+      pointList.push({
+        name: currentName,
+        value: currentValues.length > 0 ? currentValues[currentValues.length - 1] : undefined
+      });
+    });
+
+    if (this._isMounted) {
+      this.setState({
+        trendLog,
+        timestamps,
+        currentEnergyValue,
+        energyValuePointName: json['energy_value']['name'],
+        pointList,
+        lastUpdatedAt: new Date()
+      });
+    }
+  };
+
+  fetchRealtime = () => {
+    const { t, setRedirect, setRedirectUrl, meterId } = this.props;
     let isResponseOK = false;
-    fetch(APIBaseURL + '/reports/meterrealtime?meterid=' + this.props.meterId, {
+    fetch(APIBaseURL + '/reports/meterrealtime?meterid=' + meterId, {
       method: 'GET',
       headers: {
         'Content-type': 'application/json',
@@ -129,42 +141,7 @@ class RealtimeChart extends Component {
       })
       .then(json => {
         if (isResponseOK) {
-          let length = json['energy_value']['values'].length;
-          let trendLog =
-            length > 60 ? json['energy_value']['values'].slice(length - 60, length) : json['energy_value']['values'];
-          let timestamps = formatTimeLabels(
-            length > 60
-              ? json['energy_value']['timestamps'].slice(length - 60, length)
-              : json['energy_value']['timestamps']
-          );
-          let currentEnergyValue = undefined;
-          let energyValuePointName = json['energy_value']['name'];
-          let pointList = [];
-          let chartData = Object.assign(this.state.chartData);
-          chartData.labels = timestamps;
-          if (trendLog.length > 0) {
-            currentEnergyValue = trendLog[trendLog.length - 1];
-          }
-          json['parameters']['names'].forEach((currentName, index) => {
-            let pointItem = {};
-            pointItem['name'] = currentName;
-            pointItem['value'] = undefined;
-            let currentValues = json['parameters']['values'][index];
-            if (currentValues.length > 0) {
-              pointItem['value'] = currentValues[currentValues.length - 1];
-            }
-            pointList.push(pointItem);
-          });
-          if (this._isMounted) {
-            this.setState({
-              chartData: chartData,
-              trendLog: trendLog,
-              timestamps: timestamps,
-              currentEnergyValue: currentEnergyValue !== undefined && currentEnergyValue !== null && !isNaN(parseFloat(currentEnergyValue)) ? floatFormatter(parseFloat(currentEnergyValue).toFixed(3)) : '',
-              energyValuePointName: energyValuePointName,
-              pointList: pointList
-            });
-          }
+          this.applyPayload(json);
         } else {
           handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
         }
@@ -172,111 +149,127 @@ class RealtimeChart extends Component {
       .catch(err => {
         console.log(err);
       });
+  };
 
-    //fetch meter realtime data at regular intervals
+  componentDidMount() {
+    this._isMounted = true;
+    this.fetchRealtime();
     this.refreshInterval = setInterval(() => {
-      let isResponseOK = false;
-      fetch(APIBaseURL + '/reports/meterrealtime?meterid=' + this.props.meterId, {
-        method: 'GET',
-        headers: {
-          'Content-type': 'application/json',
-          'User-UUID': getCookieValue('user_uuid'),
-          Token: getCookieValue('token')
-        },
-        body: null
-      })
-        .then(response => {
-          if (response.ok) {
-            isResponseOK = true;
-          }
-          return response.json();
-        })
-        .then(json => {
-          if (isResponseOK) {
-            let trendLog = json['energy_value']['values'];
-            let timestamps = formatTimeLabels(json['energy_value']['timestamps']);
-            let currentEnergyValue = undefined;
-            let energyValuePointName = json['energy_value']['name'];
-            let pointList = [];
-            if (trendLog.length > 0) {
-              currentEnergyValue = trendLog[trendLog.length - 1];
-            }
-            json['parameters']['names'].forEach((currentName, index) => {
-              let pointItem = {};
-              pointItem['name'] = currentName;
-              pointItem['value'] = undefined;
-              let currentValues = json['parameters']['values'][index];
-              if (currentValues.length > 0) {
-                pointItem['value'] = currentValues[currentValues.length - 1];
-              }
-              pointList.push(pointItem);
-            });
-            if (this._isMounted) {
-              this.setState({
-                trendLog: trendLog,
-                timestamps: timestamps,
-                currentEnergyValue: currentEnergyValue !== undefined && currentEnergyValue !== null && !isNaN(parseFloat(currentEnergyValue)) ? floatFormatter(parseFloat(currentEnergyValue).toFixed(3)) : '',
-                energyValuePointName: energyValuePointName,
-                pointList: pointList
-              });
-            }
-          } else {
-            handleAPIError(json, setRedirect, setRedirectUrl, t, toast);
-          }
-        })
-        .catch(err => {
-          console.log(err);
-        });
-    }, (60 + Math.floor(Math.random() * Math.floor(10))) * 1000); // use random interval to avoid paralels requests
+      this.fetchRealtime();
+    }, (60 + Math.floor(Math.random() * 10)) * 1000);
   }
 
-  render() {
-    const { t } = this.props;
-    const chartData = {
-      ...this.state.chartData,
+  getTrendDelta = () => {
+    const { trendLog } = this.state;
+    if (!Array.isArray(trendLog) || trendLog.length < 2) {
+      return null;
+    }
+    const latest = parseFloat(trendLog[trendLog.length - 1]);
+    const previous = parseFloat(trendLog[trendLog.length - 2]);
+    if (isNaN(latest) || isNaN(previous)) {
+      return null;
+    }
+    const delta = latest - previous;
+    return {
+      delta,
+      direction: delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat'
+    };
+  };
+
+  getChartData = () => {
+    const chart = this.chartRef.current;
+    let gradient = rgbaColor(ACCENT, 0.2);
+    if (chart && chart.ctx) {
+      const ctx = chart.ctx;
+      gradient = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height || 150);
+      gradient.addColorStop(0, rgbaColor(ACCENT, 0.4));
+      gradient.addColorStop(1, rgbaColor(ACCENT, 0.02));
+    }
+
+    return {
       labels: this.state.timestamps,
       datasets: [
         {
-          ...this.state.chartData.datasets[0],
-          data: this.state.trendLog
+          data: this.state.trendLog,
+          borderColor: ACCENT,
+          backgroundColor: gradient,
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 3,
+          tension: 0.35,
+          fill: true
         }
       ]
     };
+  };
+
+  formatPointValue = value => {
+    if (value === undefined || value === null || value === '') {
+      return '—';
+    }
+    const num = parseFloat(value);
+    if (!isNaN(num)) {
+      return floatFormatter(num.toFixed(3));
+    }
+    return String(value);
+  };
+
+  render() {
+    const { t, meterName } = this.props;
+    const trend = this.getTrendDelta();
+    const updatedLabel = this.state.lastUpdatedAt ? this.state.lastUpdatedAt.toLocaleTimeString() : '';
 
     return (
-      <Card className="h-100 bg-gradient">
-        <CardHeader className="bg-transparent">
-          <h5 className="text-white">{this.props.meterName}</h5>
-          <div className="real-time-user display-4 font-weight-normal text-white">{this.state.currentEnergyValue}</div>
-        </CardHeader>
-        <CardBody className="text-white fs--1">
-          <p className="pb-2" style={{ borderBottom: dividerBorder }}>
-            {t('Trend in the last hour of Energy Value Point')} {this.state.energyValuePointName}
-          </p>
-          <div style={chartPanelStyle}>
-            <div style={{ height: '180px' }}>
-              <Line data={chartData} options={chartOptions} />
-            </div>
+      <Card className="meter-rt-card">
+        <CardHeader className="pb-0 pt-3 px-3">
+          <div className="meter-rt-card__head">
+            <h5 className="meter-rt-card__title" title={meterName}>
+              {meterName}
+            </h5>
+            <span className="meter-rt-card__live">
+              <span className="meter-rt-card__live-dot" />
+              LIVE
+            </span>
           </div>
-          <ListGroup flush className="mt-4">
-            <ListGroupItem
-              className="bg-transparent d-flex justify-content-between px-0 py-1 font-weight-semi-bold border-top-0"
-              style={{ borderColor: listItemBorderColor }}
-            >
-              <p className="mb-0">{t('Point')}</p>
-              <p className="mb-0">{t('Realtime Value')}</p>
-            </ListGroupItem>
-            {this.state.pointList.map(pointItem => (
-              <ListGroupItem
-                key={uuid()}
-                className="bg-transparent d-flex justify-content-between px-0 py-1"
-                style={{ borderColor: listItemBorderColor }}
-              >
-                <p className="mb-0">{pointItem['name']}</p>
-                <p className="mb-0">{pointItem['value']}</p>
-              </ListGroupItem>
-            ))}
-          </ListGroup>
+          <div className="meter-rt-card__value-row">
+            <div className="meter-rt-card__value">
+              {this.state.currentEnergyValue !== undefined && this.state.currentEnergyValue !== ''
+                ? this.state.currentEnergyValue
+                : '—'}
+            </div>
+            {trend && (
+              <div className={`meter-rt-card__delta is-${trend.direction}`}>
+                <FontAwesomeIcon
+                  icon={trend.direction === 'down' ? 'arrow-down' : trend.direction === 'up' ? 'arrow-up' : 'minus'}
+                  className="mr-1"
+                />
+                {Math.abs(trend.delta).toFixed(3)}
+              </div>
+            )}
+          </div>
+        </CardHeader>
+        <CardBody className="pt-0 px-3 pb-3">
+          <div className="meter-rt-card__meta">
+            <span title={this.state.energyValuePointName}>
+              {t('Trend in the last hour of Energy Value Point')}
+            </span>
+            {updatedLabel && <span>{updatedLabel}</span>}
+          </div>
+          <div className="meter-rt-card__chart">
+            <Line ref={this.chartRef} data={this.getChartData()} options={chartOptions} />
+          </div>
+          {this.state.pointList.length > 0 && (
+            <div className="meter-rt-card__points">
+              {this.state.pointList.map((pointItem, index) => (
+                <div className="meter-rt-card__point" key={`${pointItem.name}-${index}`}>
+                  <span className="meter-rt-card__point-name" title={pointItem.name}>
+                    {pointItem.name}
+                  </span>
+                  <span className="meter-rt-card__point-value">{this.formatPointValue(pointItem.value)}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </CardBody>
       </Card>
     );
