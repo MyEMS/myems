@@ -17,7 +17,7 @@ import settings from '../../assets/img/illustrations/settings.png';
 import wechatQRCode from '../../assets/img/contact/wechat_qr_code.png';
 import Flex from '../common/Flex';
 import ScrollBarCustom from '../common/ScrollBarCustom';
-import { createCookie, getCookieValue, getPageName } from '../../helpers/utils';
+import { createCookie, getCookieValue } from '../../helpers/utils';
 import VerticalNavRadioBtn from './VerticalNavStyleRadioBtn';
 import LanguageRadioBtn from './LanguageRadioBtn';
 import { withTranslation } from 'react-i18next';
@@ -40,7 +40,6 @@ const SidePanelModal = ({ autoShow, showOnce, autoShowDelay, cookieExpireTime, p
     isVertical,
     setIsVertical
   } = useContext(AppContext);
-  const isKanban = getPageName('kanban');
 
   useEffect(() => {
     let modalStatus = getCookieValue('modalClose');
@@ -166,26 +165,22 @@ const SidePanelModal = ({ autoShow, showOnce, autoShowDelay, cookieExpireTime, p
                     onChange={({target}) => setIsRTL(target.checked)}
                 />
             </Flex>
-            {!isKanban && (
-                <>
-                    <hr/>
-                    <Flex justify="between">
-                        <Media className="flex-grow-1">
-                            <img src={arrowsH} alt="" width={20} className="mr-2"/>
-                            <Media body>
-                                <h5 className="fs-0">{t('Fluid Layout')}</h5>
-                                <p className="fs--1 mb-0">{t('Toggle container layout system')}</p>
-                            </Media>
-                        </Media>
-                        <CustomInput
-                            type="switch"
-                            id="fluid-switch"
-                            checked={isFluid}
-                            onChange={({target}) => setIsFluid(target.checked)}
-                        />
-                    </Flex>
-                </>
-            )}
+            <hr/>
+            <Flex justify="between">
+                <Media className="flex-grow-1">
+                    <img src={arrowsH} alt="" width={20} className="mr-2"/>
+                    <Media body>
+                        <h5 className="fs-0">{t('Fluid Layout')}</h5>
+                        <p className="fs--1 mb-0">{t('Toggle container layout system')}</p>
+                    </Media>
+                </Media>
+                <CustomInput
+                    type="switch"
+                    id="fluid-switch"
+                    checked={isFluid}
+                    onChange={({target}) => setIsFluid(target.checked)}
+                />
+            </Flex>
             <hr/>
             <Media>
                 <img src={paragraph} alt="" width={20} className="mr-2"/>

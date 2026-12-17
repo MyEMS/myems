@@ -15,11 +15,6 @@
 .hover-actions-trigger {
   position: relative;
 
-  // Style for email Inbox
-  .inbox-link {
-    color: inherit;
-    text-decoration: none;
-  }
   @include hover-focus {
     .hover-actions {
       z-index: 1;

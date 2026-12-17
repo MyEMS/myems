@@ -44,7 +44,6 @@ const NavbarTopDropDownMenus = ({ setRedirectUrl, setRedirect, setNavbarCollapse
 
   const { isCombo, isTopNav } = useContext(AppContext);
   // const components = [componentRoutes, pluginRoutes, utilityRoutes];
-  // const pages = [pageRoutes, kanbanRoutes, widgetsRoutes, chatRoutes, emailRoutes, ECommerceRoutes];
   const handleSetNavbarCollapsed = () => {
     const windowWidth = window.innerWidth;
     isTopNav && !isCombo && windowWidth < breakpoints[topNavbarBreakpoint] && setNavbarCollapsed(false);
