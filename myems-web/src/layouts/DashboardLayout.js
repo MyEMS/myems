@@ -12,15 +12,12 @@ import ProductProvider from '../components/e-commerce/ProductProvider';
 import SidePanelModal from '../components/side-panel/SidePanelModal';
 import ErrorBoundary from '../components/ErrorBoundary';
 import DeepSeekAnalysisModal from '../components/MyEMS/common/DeepSeekAnalysisModal';
-import { getPageName } from '../helpers/utils';
 import { settings } from '../config';
 
 const DashboardRoutes = loadable(() => import('./MyEMSRoutes'));
 
 const DashboardLayout = ({ location }) => {
   const { isFluid, isVertical, navbarStyle } = useContext(AppContext);
-
-  const isKanban = getPageName('kanban');
 
   useEffect(() => {
     DashboardRoutes.preload();
@@ -31,8 +28,8 @@ const DashboardLayout = ({ location }) => {
   }, [location.pathname]);
 
   return (
-    <div className={isFluid || isKanban ? 'container-fluid' : 'container'}>
-      {isVertical && <NavbarVertical isKanban={isKanban} navbarStyle={navbarStyle} />}
+    <div className={isFluid ? 'container-fluid' : 'container'}>
+      {isVertical && <NavbarVertical navbarStyle={navbarStyle} />}
       <ProductProvider>
         <div className="content">
           <NavbarTop />
@@ -44,7 +41,7 @@ const DashboardLayout = ({ location }) => {
               <DashboardRoutes />
             </Switch>
           </ErrorBoundary>
-          {!isKanban && <Footer />}
+          <Footer />
         </div>
         <SidePanelModal autoShow={false} path={location.pathname} />
       </ProductProvider>

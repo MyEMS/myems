@@ -1,28 +1,15 @@
-import React, { Fragment, useContext } from 'react';
+import React, { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { Element, scroller } from 'react-scroll';
 import { Button, Card, CardBody, CardImg, Col, Media, Row } from 'reactstrap';
 import ContentWithAsideLayout from '../../layouts/ContentWithAsideLayout';
-import GoogleMap from '../map/GoogleMap';
 import IconGroup from '../common/icon/IconGroup';
 import Calendar from '../common/Calendar';
 import ButtonIcon from '../common/ButtonIcon';
-import FalconCardHeader from '../common/FalconCardHeader';
-import FalconCardFooterLink from '../common/FalconCardFooterLink';
-import rawEvents from '../../data/event/events';
 import iconList from '../../data/footer/iconList';
-import EventSummary from '../event/EventSummary';
-import createMarkup from '../../helpers/createMarkup';
-import { isIterableArray } from '../../helpers/utils';
 import generic13 from '../../assets/img/generic/13.jpg';
-import Loader from '../common/Loader';
-import useFakeFetch from '../../hooks/useFakeFetch';
-import AppContext from '../../context/Context';
 import DOMPurify from 'dompurify';
 
 const EventDetailContent = () => {
-  const { isDark } = useContext(AppContext);
-
   return (
     <Card>
       <CardBody>
@@ -59,22 +46,6 @@ const EventDetailContent = () => {
         </Link>
         <h5 className="fs-0 mt-5 mb-2">Share with friends</h5>
         <IconGroup icons={iconList} />
-        <Element name="event-map">
-          <GoogleMap
-            initialCenter={{
-              lat: 48.8583736,
-              lng: 2.2922926
-            }}
-            mapStyle={isDark ? 'Midnight' : 'Default'}
-            className="min-vh-50 rounded-soft mt-5"
-          >
-            <h5>Eiffel Tower</h5>
-            <p>
-              Gustave Eiffel's iconic, wrought-iron 1889 tower,
-              <br /> with steps and elevators to observation decks.
-            </p>
-          </GoogleMap>
-        </Element>
       </CardBody>
     </Card>
   );
@@ -114,15 +85,6 @@ export const EventDetailBanner = () => (
 );
 
 const EventDetailAside = () => {
-  const { loading, data: events } = useFakeFetch(rawEvents.slice(2));
-
-  const scrollToEventMap = e => {
-    e.preventDefault();
-    scroller.scrollTo('event-map', {
-      smooth: true
-    });
-  };
-
   return (
     <Fragment>
       <Card className="mb-3 fs--1">
@@ -143,31 +105,10 @@ const EventDetailAside = () => {
             <br />
             United States
           </div>
-          <Link to="#!" onClick={scrollToEventMap}>
-            View Map
-          </Link>
           <h6 className="mt-4">Refund Policy</h6>
           <p className="fs--1 mb-0">No Refunds</p>
         </CardBody>
       </Card>
-      {isIterableArray(events) && (
-        <Card className="mb-3 mb-lg-0">
-          <FalconCardHeader title="Events you may like" />
-          <CardBody className="fs--1">
-            {loading ? (
-              <Loader />
-            ) : (
-              isIterableArray(events) &&
-              events.map(({ id, additional, ...rest }, index) => (
-                <EventSummary {...rest} divider={events.length !== index + 1} key={id}>
-                  <p className="text-1000 mb-0" dangerouslySetInnerHTML={createMarkup(additional)} />
-                </EventSummary>
-              ))
-            )}
-          </CardBody>
-          <FalconCardFooterLink title="All Events" to="/pages/events" />
-        </Card>
-      )}
     </Fragment>
   );
 };

@@ -11,9 +11,6 @@ import Experience from '../experience/Experience';
 import PasswordReset from '../auth/basic/PasswordReset';
 import LoginForm from '../auth/LoginForm';
 import AuthSplitLayoutWidgets from './AuthSplitLayoutWidgets';
-import PostCreateForm from '../feed/PostCreateForm';
-import FeedProvider from '../feed/FeedProvider';
-import Compose from '../email/Compose';
 import DropZoneWidget from './DropZoneWidget';
 
 const Forms = () => {
@@ -62,12 +59,8 @@ const Forms = () => {
             </AuthWizardProvider>
           </AuthBasicLayoutWidgets>
           <Experience isEditable isOpen={true} className="mb-3" />
-          <FeedProvider>
-            <PostCreateForm />
-          </FeedProvider>
         </Col>
       </Row>
-      <Compose recipientOption={{ closeMenuOnSelect: false, autoFocus: false, isMulti: true, isCreatable: true }} />
       <DropZoneWidget />
     </>
   );
