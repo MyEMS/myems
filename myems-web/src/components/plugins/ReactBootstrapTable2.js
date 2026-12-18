@@ -6,7 +6,6 @@ import { Button, Card, CardBody, CardHeader, Row, Col } from 'reactstrap';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import FalconEditor from '../common/FalconEditor';
-import purchases from '../../data/dashboard/purchaseList';
 
 const BootstrapTableCode = `function ReactBootstrapTableExample() {
   const columns = [{
@@ -31,7 +30,7 @@ const BootstrapTableCode = `function ReactBootstrapTableExample() {
   return <BootstrapTable
     bootstrap4
     keyField="id"
-    data={ purchases }
+    data={[]}
     columns={ columns }
     defaultSorted={ defaultSorted } 
   />
@@ -66,7 +65,7 @@ const ReactBootstrapTable2 = () => {
         <CardBody>
           <Row>
             <Col>
-              <FalconEditor code={BootstrapTableCode} scope={{ BootstrapTable, purchases }} language="jsx" />
+              <FalconEditor code={BootstrapTableCode} scope={{ BootstrapTable }} language="jsx" />
               {/* <PurchasesTable /> */}
             </Col>
           </Row>
