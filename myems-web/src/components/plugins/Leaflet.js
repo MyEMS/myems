@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import 'leaflet/dist/leaflet.css';
 import { Map } from 'react-leaflet';
-import MarkerCluster from '../dashboard/MarkerCluster';
 import 'leaflet.tilelayer.colorfilter';
 import L from 'leaflet';
 import { useContext } from 'react';
@@ -107,7 +106,7 @@ const Leaflet = () => {
         <CardBody className="p-0">
           <FalconEditor
             code={leafletCode}
-            scope={{ AppContext, MarkerCluster, Map, map, mapWidth, L }}
+            scope={{ AppContext, Map, map, mapWidth, L }}
             language="jsx"
           />
         </CardBody>

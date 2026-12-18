@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import PurchasesTable from '../dashboard/PurchasesTable';
 import FalconCardHeader from '../common/FalconCardHeader';
 import { InputGroup, CustomInput, Button, Card, CardBody } from 'reactstrap';
 import ButtonIcon from '../common/ButtonIcon';
@@ -37,7 +36,6 @@ const RecentPurchasesTable = () => {
         )}
       </FalconCardHeader>
       <CardBody className="p-0">
-        <PurchasesTable setIsSelected={setIsSelected} />
       </CardBody>
     </Card>
   );

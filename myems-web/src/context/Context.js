@@ -7,6 +7,4 @@ export const ProductContext = createContext({ products: [] });
 
 export const AuthWizardContext = createContext({ user: {} });
 
-export const ChatContext = createContext();
-
 export default AppContext;
