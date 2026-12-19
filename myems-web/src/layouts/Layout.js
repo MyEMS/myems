@@ -8,7 +8,6 @@ import ErrorLayout from './ErrorLayout';
 
 import loadable from '@loadable/component';
 const AuthBasicLayout = loadable(() => import('./AuthBasicLayout'));
-const Landing = loadable(() => import('../components/landing/Landing'));
 const WizardLayout = loadable(() => import('../components/auth/wizard/WizardLayout'));
 const AuthCardRoutes = loadable(() => import('../components/auth/card/AuthCardRoutes'));
 const AuthSplitRoutes = loadable(() => import('../components/auth/split/AuthSplitRoutes'));
@@ -16,7 +15,6 @@ const AuthSplitRoutes = loadable(() => import('../components/auth/split/AuthSpli
 const Layout = () => {
   useEffect(() => {
     AuthBasicLayout.preload();
-    Landing.preload();
     WizardLayout.preload();
     AuthCardRoutes.preload();
     AuthSplitRoutes.preload();
@@ -25,7 +23,6 @@ const Layout = () => {
   return (
     <>
       <Switch>
-        <Route path="/landing" exact component={Landing} />
         <Route path="/authentication/card" component={AuthCardRoutes} />
         <Route path="/authentication/split" component={AuthSplitRoutes} />
         <Route path="/authentication/wizard" component={WizardLayout} />
