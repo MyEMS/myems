@@ -138,7 +138,7 @@ Zie [database](./database/README.md) introductie
 
 Zie [myems-api](./myems-api/README.md) introductie
 
-### MyEMS Beheer UI
+### MyEMS Beheer UI (niet meer bijgewerkt)
 
 Zie [myems-admin](myems-admin/README.md) introductie
 

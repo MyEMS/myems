@@ -138,7 +138,7 @@ Voir l'introduction [database](./database/README.md)
 
 Voir l'introduction [myems-api](./myems-api/README.md)
 
-### Interface utilisateur d'administration MyEMS
+### Interface utilisateur d'administration MyEMS (plus mise à jour)
 
 Voir l'introduction [myems-admin](myems-admin/README.md)
 

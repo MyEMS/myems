@@ -135,7 +135,7 @@ MyEMS 오픈소스 에너지 관리 시스템은 ISO 50001 에너지 관리 시�
 
 자세한 내용은 [myems-api](./myems-api/README.md) 소개 참조
 
-### MyEMS 관리 UI
+### MyEMS 관리 UI (업데이트 중단)
 
 자세한 내용은 [myems-admin](myems-admin/README.md) 소개 참조
 

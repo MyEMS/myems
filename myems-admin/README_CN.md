@@ -4,6 +4,8 @@
 
 系统管理用户界面，用于 MyEMS 系统配置。
 
+已停止更新，全新安装请使用 [myems-admin-next](../myems-admin-next)
+
 ## 依赖
 
 nginx-1.18.0 或更高版本
@@ -40,7 +42,7 @@ sudo vi /etc/apache2/sites-available/000-default.conf
 <VirtualHost 127.0.0.1:8001>
         ServerAdmin MyEMS-admin
         DocumentRoot /var/www/myems-admin
-        
+
         <Directory "var/www/myems-admin">
                 Options FollowSymLinks
                 AllowOverride All
@@ -51,7 +53,7 @@ sudo vi /etc/apache2/sites-available/000-default.conf
         CustomLog ${APACHE_LOG_DIR}/access.log combined
         ProxyRequests Off
 		ProxyPreserveHost On
-		
+
 		<Proxy *>
 			Order Deny,Allow
 			Allow from all

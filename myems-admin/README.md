@@ -8,6 +8,8 @@ Chinese version: [README_CN.md](README_CN.md)
 
 Admin UI for MyEMS system settings
 
+This project is no longer updated. For new installations, use [myems-admin-next](../myems-admin-next).
+
 ## Prerequisites
 
 nginx-1.18.0 or later

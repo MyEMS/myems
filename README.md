@@ -142,7 +142,7 @@ See [database](./database/README.md) Introduction
 
 See [myems-api](./myems-api/README.md) Introduction
 
-### MyEMS Admin UI (ReactJS)
+### MyEMS Admin UI (Discontinued)
 
 See [myems-admin](myems-admin/README.md) Introduction
 

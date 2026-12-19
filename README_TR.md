@@ -138,7 +138,7 @@ Giriş için [database](./database/README.md) bakın
 
 Giriş için [myems-api](./myems-api/README.md) bakın
 
-### MyEMS Admin UI
+### MyEMS Admin UI (güncelleme durduruldu)
 
 Giriş için [myems-admin](myems-admin/README.md) bakın
 
