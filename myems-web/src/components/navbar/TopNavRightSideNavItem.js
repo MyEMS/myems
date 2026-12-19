@@ -3,7 +3,6 @@ import { Nav, NavItem } from 'reactstrap';
 import ProfileDropdown from './ProfileDropdown';
 import NotificationDropdown from './NotificationDropdown';
 import SettingsAnimatedIcon from './SettingsAnimatedIcon';
-// import CartNotification from './CartNotification';
 
 const TopNavRightSideNavItem = () => {
   return (
@@ -11,7 +10,6 @@ const TopNavRightSideNavItem = () => {
       <NavItem>
         <SettingsAnimatedIcon />
       </NavItem>
-      {/* <CartNotification /> */}
       <NotificationDropdown />
       <ProfileDropdown />
     </Nav>
