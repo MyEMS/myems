@@ -139,6 +139,19 @@ MyEMS 오픈소스 에너지 관리 시스템은 ISO 50001 에너지 관리 시�
 
 자세한 내용은 [myems-admin](myems-admin/README.md) 소개 참조
 
+### MyEMS 관리 UI(신규)
+
+자세한 내용은 [myems-admin-next](./myems-admin-next/README.md) 소개 참조
+
+myems-admin-next는 차세대 시스템 관리 화면입니다. 기능 범위는 myems-admin과 같으며, 계속 myems-api를 통해 에너지 분류, 계량기, 공간, 사용자 권한, 경보 규칙 등의 데이터를 설정합니다. 신규 버전의 주요 장점:
+
+- Vue 3, Vite, Vue Router, Pinia를 사용해 컴포넌트 구조가 더 명확하고 유지보수와 확장이 쉽습니다
+- 개발 중 핫 리로드를 지원하며, 프로덕션 빌드는 정적 파일을 출력하므로 nginx 또는 Docker로 배포할 수 있습니다
+- 기본 포트 8002에서 대기하며, 기존 myems-admin(8001)과 함께 실행할 수 있습니다
+- API 경로, 요청 본문, 로그인 세션이 기존 myems-api와 일치하므로 백엔드를 바꾸지 않고 연결할 수 있습니다
+- 서버 세션이 만료되면 로컬 로그인 상태를 지우고 로그인 페이지로 돌아갑니다
+- 계속 20개 화면 언어를 지원하며, 로그인 페이지와 로그인 후에 전환할 수 있습니다
+
 ### MyEMS Modbus TCP 데이터 수집 서비스
 
 자세한 내용은 [myems-modbus-tcp](./myems-modbus-tcp/README.md) 소개 참조
@@ -182,6 +195,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI(신규): 8002
 
 ### 기본 비밀번호
 

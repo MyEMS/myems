@@ -142,6 +142,19 @@ Xem giới thiệu [myems-api](./myems-api/README.md)
 
 Xem giới thiệu [myems-admin](myems-admin/README.md)
 
+### Giao diện người dùng Admin MyEMS (phiên bản mới)
+
+Xem giới thiệu [myems-admin-next](./myems-admin-next/README.md)
+
+myems-admin-next là giao diện quản trị hệ thống thế hệ mới. Phạm vi chức năng giống myems-admin và tiếp tục cấu hình phân loại năng lượng, đồng hồ đo, không gian, quyền người dùng, quy tắc cảnh báo cùng các dữ liệu khác thông qua myems-api. Ưu điểm chính của phiên bản mới:
+
+- Dùng Vue 3, Vite, Vue Router và Pinia, cấu trúc component rõ ràng hơn, dễ bảo trì và mở rộng
+- Hỗ trợ tải lại nóng khi phát triển; bản dựng production xuất tệp tĩnh, triển khai được bằng nginx hoặc Docker
+- Mặc định lắng nghe cổng 8002, có thể chạy song song với myems-admin hiện có trên cổng 8001
+- Đường dẫn API, nội dung yêu cầu và phiên đăng nhập khớp với myems-api hiện có, nên dùng backend nguyên trạng
+- Khi phiên phía máy chủ hết hạn, trạng thái đăng nhập cục bộ được xóa và quay về trang đăng nhập
+- Tiếp tục hỗ trợ 20 ngôn ngữ giao diện, chuyển được trên trang đăng nhập và sau khi đăng nhập
+
 ### Dịch vụ thu thập dữ liệu Modbus TCP MyEMS
 
 Xem giới thiệu [myems-modbus-tcp](./myems-modbus-tcp/README.md)
@@ -185,6 +198,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI (phiên bản mới): 8002
 
 ### Mật khẩu mặc định
 

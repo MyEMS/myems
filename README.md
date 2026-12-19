@@ -146,6 +146,19 @@ See [myems-api](./myems-api/README.md) Introduction
 
 See [myems-admin](myems-admin/README.md) Introduction
 
+### MyEMS Admin UI (Next)
+
+See [myems-admin-next](./myems-admin-next/README.md) Introduction
+
+myems-admin-next is the next-generation system administration UI. It covers the same functions as myems-admin and continues to configure energy categories, meters, spaces, user privileges, alarm rules, and other data through myems-api. Main advantages of the new version:
+
+- Built with Vue 3, Vite, Vue Router, and Pinia, with a clearer component structure that is easier to maintain and extend
+- Hot reload during development; production builds emit static files that can be deployed with nginx or Docker
+- Listens on port 8002 by default, so it can run alongside the existing myems-admin on port 8001 for side-by-side comparison
+- API paths, request bodies, and login sessions stay aligned with the existing myems-api, so the backend can be used as-is
+- When the server session expires, the UI clears the local login state and returns to the login page
+- Continues to support 20 UI languages, switchable on the login page and after login
+
 ### MyEMS Modbus TCP Acquisition Service (Python)
 
 See [myems-modbus-tcp](./myems-modbus-tcp/README.md) Introduction
@@ -189,6 +202,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI (Next): 8002
 
 ### Default Passwords
 

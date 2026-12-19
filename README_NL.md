@@ -142,6 +142,19 @@ Zie [myems-api](./myems-api/README.md) introductie
 
 Zie [myems-admin](myems-admin/README.md) introductie
 
+### MyEMS Beheer UI (nieuwe versie)
+
+Zie [myems-admin-next](./myems-admin-next/README.md) introductie
+
+myems-admin-next is de nieuwe generatie van de systeembeheerinterface. De functies komen overeen met myems-admin en blijven energiecategorieën, meters, ruimtes, gebruikersrechten, alarmregels en andere gegevens configureren via myems-api. Belangrijkste voordelen van de nieuwe versie:
+
+- Vue 3, Vite, Vue Router en Pinia, met een duidelijkere componentstructuur die eenvoudiger te onderhouden en uit te breiden is
+- Hot reload tijdens ontwikkeling; de productiebouw levert statische bestanden voor nginx of Docker
+- Luistert standaard op poort 8002 en kan naast de bestaande myems-admin op poort 8001 draaien
+- API-paden, request bodies en aanmeldsessies blijven afgestemd op de bestaande myems-api, zodat de backend ongewijzigd gebruikt kan worden
+- Na het verlopen van de serversessie wordt de lokale aanmeldstatus gewist en keert de gebruiker terug naar de aanmeldpagina
+- Blijft 20 interfacetalen ondersteunen, te wisselen op de aanmeldpagina en na aanmelding
+
 ### MyEMS Modbus TCP Data Acquisition Service
 
 Zie [myems-modbus-tcp](./myems-modbus-tcp/README.md) introductie
@@ -185,6 +198,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI (nieuwe versie): 8002
 
 ### Standaard Wachtwoorden
 

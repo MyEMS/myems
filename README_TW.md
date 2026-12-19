@@ -142,6 +142,19 @@ MyEMS開源能源管理系統參考ISO 50001能源管理體系標準(GB/T 23331-
 
 詳見 [myems-admin](myems-admin/README.md)介紹
 
+### MyEMS 管理 UI（新版）
+
+詳見 [myems-admin-next](./myems-admin-next/README.md)介紹
+
+myems-admin-next 是新一代系統管理介面，功能涵蓋與 myems-admin 相同，繼續透過 myems-api 設定能源分類、計量表、空間、使用者權限和告警規則等資料。新版本的主要優點：
+
+- 採用 Vue 3、Vite、Vue Router 和 Pinia，元件化結構更清晰，便於後續維護和擴充
+- 開發時支援熱更新，正式建置輸出靜態檔案，可用 nginx 或 Docker 部署
+- 預設監聽 8002 連接埠，可與現有 myems-admin（8001）並行執行，方便對照切換
+- 介面路徑、請求內容和登入工作階段與現有 myems-api 保持一致，無需修改後端即可接入
+- 伺服器工作階段過期後會清除本機登入狀態並返回登入頁
+- 繼續支援 20 種介面語言，登入頁和登入後均可切換
+
 ### MyEMS Modbus TCP 資料採集服務
 
 詳見 [myems-modbus-tcp](./myems-modbus-tcp/README.md)介紹
@@ -185,6 +198,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI（新版）: 8002
 
 ### 預設密碼
 
