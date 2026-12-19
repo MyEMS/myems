@@ -7,6 +7,7 @@
 <h6 align="center">Cam kết mã nguồn mở vĩnh viễn</h6>
 <h6 align="center">Hỗ trợ kỹ thuật miễn phí trong nhóm QQ và WeChat</h6>
 <h6 align="center">Bảo trì liên tục, 1 phiên bản nhỏ mỗi tháng, 1 phiên bản chính mỗi năm</h6>
+<h6 align="center">Trở thành một trong những tiêu chuẩn thực tế của quản lý năng lượng mã nguồn mở</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

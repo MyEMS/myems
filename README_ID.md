@@ -7,6 +7,7 @@
 <h6 align="center">Berkomitmen untuk tetap open source selamanya</h6>
 <h6 align="center">Dukungan teknis gratis di grup QQ dan WeChat</h6>
 <h6 align="center">Pemeliharaan berkelanjutan, 1 versi minor per bulan, 1 versi mayor per tahun</h6>
+<h6 align="center">Menjadi salah satu standar de facto manajemen energi sumber terbuka</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

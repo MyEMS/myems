@@ -7,6 +7,7 @@
 <h6 align="center">हमेशा के लिए ओपन सोर्स रहने की प्रतिबद्धता</h6>
 <h6 align="center">QQ और WeChat समूहों में मुफ्त तकनीकी सहायता</h6>
 <h6 align="center">निरंतर रखरखाव, प्रति माह 1 माइनर संस्करण, प्रति वर्ष 1 मेजर संस्करण</h6>
+<h6 align="center">ओपन सोर्स ऊर्जा प्रबंधन के वास्तविक मानकों में से एक बनना</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

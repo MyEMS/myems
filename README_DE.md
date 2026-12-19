@@ -7,6 +7,7 @@
 <h6 align="center">Engagement für dauerhafte Open Source</h6>
 <h6 align="center">Kostenloser technischer Support innerhalb von QQ- und WeChat-Gruppen</h6>
 <h6 align="center">Bleiben Sie auf dem Laufenden mit einer kleinen Version pro Monat und einer großen Version pro Jahr</h6>
+<h6 align="center">Eine der De-facto-Standards für Open-Source-Energiemanagement werden</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

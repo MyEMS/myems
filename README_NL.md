@@ -7,6 +7,7 @@
 <h6 align="center">Toegezegd permanent open source</h6>
 <h6 align="center">Gratis technische ondersteuning in QQ- en WeChat-groepen</h6>
 <h6 align="center">Wordt voortdurend bijgewerkt: 1 kleine versie per maand, 1 grote versie per jaar</h6>
+<h6 align="center">Een van de de-factostandaarden voor open-source energiebeheer worden</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

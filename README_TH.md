@@ -7,6 +7,7 @@
 <h6 align="center">มุ่งมั่นที่จะเป็นโอเพ่นซอร์สตลอดไป</h6>
 <h6 align="center">การสนับสนุนทางเทคนิคฟรีในกลุ่ม QQ และ WeChat</h6>
 <h6 align="center">การบำรุงรักษาอย่างต่อเนื่อง 1 เวอร์ชันย่อยต่อเดือน 1 เวอร์ชันหลักต่อปี</h6>
+<h6 align="center">ก้าวสู่การเป็นหนึ่งในมาตรฐานโดยพฤตินัยของการจัดการพลังงานโอเพ่นซอร์ส</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

@@ -7,6 +7,7 @@
 <h6 align="center">承诺永久开源</h6>
 <h6 align="center">QQ群和微信群内技术支持免费</h6>
 <h6 align="center">保持更新，每月发布1个小版本，每年发布1个大版本</h6>
+<h6 align="center">成为开源能源管理事实标准之一</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

@@ -7,6 +7,7 @@
 <h6 align="center">永久オープンソース化を約束</h6>
 <h6 align="center">QQグループとWeChatグループ内の技術サポートは無料</h6>
 <h6 align="center">継続的に更新、毎月1つのマイナーバージョン、毎年1つのメジャーバージョンをリリース</h6>
+<h6 align="center">オープンソースエネルギー管理の事実上の標準の一つになる</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

@@ -7,6 +7,7 @@
 <h6 align="center">تعهد به متن‌باز ماندن دائمی</h6>
 <h6 align="center">عضویت در گروه QQ و گروه WeChat، پشتیبانی فنی رایگان</h6>
 <h6 align="center">همواره در حال به‌روزرسانی، انتشار یک نسخه کوچک در هر ماه و یک نسخه بزرگ در هر سال</h6>
+<h6 align="center">تبدیل شدن به یکی از استانداردهای بالفعل مدیریت انرژی متن‌باز</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

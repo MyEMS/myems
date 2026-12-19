@@ -7,6 +7,7 @@
 <h6 align="center">Sonsuza kadar açık kaynak kalma taahhüdü</h6>
 <h6 align="center">QQ ve WeChat gruplarında ücretsiz teknik destek</h6>
 <h6 align="center">Sürekli bakım, ayda 1 küçük sürüm, yılda 1 büyük sürüm</h6>
+<h6 align="center">Açık kaynak enerji yönetiminde fiili standartlardan biri olmak</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

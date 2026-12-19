@@ -7,6 +7,7 @@
 <h6 align="center">Обещание оставаться открытым исходным кодом навсегда</h6>
 <h6 align="center">Бесплатная техническая поддержка в группах QQ и WeChat</h6>
 <h6 align="center">Постоянное обновление, 1 минорная версия в месяц, 1 мажорная версия в год</h6>
+<h6 align="center">Стать одним из фактических стандартов открытого управления энергопотреблением</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

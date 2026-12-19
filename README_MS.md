@@ -7,6 +7,7 @@
 <h6 align="center">Berkomitmen untuk kekal sumber terbuka selama-lamanya</h6>
 <h6 align="center">Sokongan teknikal percuma dalam kumpulan QQ dan WeChat</h6>
 <h6 align="center">Penyelenggaraan berterusan, 1 versi minor setiap bulan, 1 versi major setiap tahun</h6>
+<h6 align="center">Menjadi salah satu piawaian de facto pengurusan tenaga sumber terbuka</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)
