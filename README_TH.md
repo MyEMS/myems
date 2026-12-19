@@ -138,7 +138,7 @@
 
 ดูการแนะนำ [myems-api](./myems-api/README.md)
 
-### อินเทอร์เฟซผู้ใช้แอดมิน MyEMS
+### อินเทอร์เฟซผู้ใช้แอดมิน MyEMS (หยุดอัปเดต)
 
 ดูการแนะนำ [myems-admin](myems-admin/README.md)
 

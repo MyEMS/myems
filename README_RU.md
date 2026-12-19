@@ -138,7 +138,7 @@
 
 См. введение [myems-api](./myems-api/README.md)
 
-### Интерфейс администратора MyEMS
+### Интерфейс администратора MyEMS (больше не обновляется)
 
 См. введение [myems-admin](myems-admin/README.md)
 

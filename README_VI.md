@@ -138,7 +138,7 @@ Xem giới thiệu [database](./database/README.md)
 
 Xem giới thiệu [myems-api](./myems-api/README.md)
 
-### Giao diện người dùng Admin MyEMS
+### Giao diện người dùng Admin MyEMS (ngừng cập nhật)
 
 Xem giới thiệu [myems-admin](myems-admin/README.md)
 

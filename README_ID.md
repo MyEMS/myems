@@ -138,7 +138,7 @@ Lihat pengantar [database](./database/README.md)
 
 Lihat pengantar [myems-api](./myems-api/README.md)
 
-### Antarmuka pengguna Admin MyEMS
+### Antarmuka pengguna Admin MyEMS (tidak diperbarui lagi)
 
 Lihat pengantar [myems-admin](myems-admin/README.md)
 

@@ -138,7 +138,7 @@ Lihat pengenalan [database](./database/README.md)
 
 Lihat pengenalan [myems-api](./myems-api/README.md)
 
-### Antara muka pengguna Admin MyEMS
+### Antara muka pengguna Admin MyEMS (tidak dikemas kini lagi)
 
 Lihat pengenalan [myems-admin](myems-admin/README.md)
 

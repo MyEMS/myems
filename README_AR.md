@@ -138,7 +138,7 @@
 
 انظر مقدمة [myems-api](./myems-api/README.md)
 
-### واجهة المستخدم الإدارية MyEMS
+### واجهة المستخدم الإدارية MyEMS (توقف التحديث)
 
 انظر مقدمة [myems-admin](myems-admin/README.md)
 

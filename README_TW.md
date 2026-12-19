@@ -138,7 +138,7 @@ MyEMS開源能源管理系統參考ISO 50001能源管理體系標準(GB/T 23331-
 
 詳見 [myems-api](./myems-api/README.md)介紹
 
-### MyEMS 管理 UI
+### MyEMS 管理 UI (停更)
 
 詳見 [myems-admin](myems-admin/README.md)介紹
 

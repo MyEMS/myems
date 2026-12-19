@@ -139,7 +139,7 @@
 
 परिचय देखें [myems-api](./myems-api/README.md)
 
-### MyEMS एडमिन UI
+### MyEMS एडमिन UI (अपडेट बंद)
 
 परिचय देखें [myems-admin](myems-admin/README.md)
 
