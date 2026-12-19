@@ -4,7 +4,7 @@ import NavbarDropdownComponents from './NavbarDropdownComponents';
 import routes from '../../routes';
 import { NavItem } from 'reactstrap';
 import { NavLink } from 'react-router-dom';
-import { breakpoints, createCookie, getCookieValue, getPageName, checkEmpty } from '../../helpers/utils';
+import { breakpoints, createCookie, getCookieValue, checkEmpty } from '../../helpers/utils';
 import { APIBaseURL, settings, navbarBreakPoint, topNavbarBreakpoint } from '../../config';
 import AppContext from '../../context/Context';
 import { withTranslation } from 'react-i18next';
@@ -49,7 +49,6 @@ const NavbarTopDropDownMenus = ({ setRedirectUrl, setRedirect, setNavbarCollapse
     isTopNav && !isCombo && windowWidth < breakpoints[topNavbarBreakpoint] && setNavbarCollapsed(false);
     isCombo && windowWidth < breakpoints[navbarBreakPoint] && setShowBurgerMenu(false);
   };
-  const isLanding = getPageName('landing');
   // Dashboard plus any alwaysVisible menus (e.g. Tools) show regardless of tbl_menus.
   const [showRoutes, setShowRoutes] = useState(() => [routes[0], ...routes.filter(route => route.alwaysVisible === true)]);
 

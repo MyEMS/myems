@@ -18,8 +18,6 @@ export const breakpoints = {
 export const getItemFromStore = (key, defaultValue, store = localStorage) =>
   JSON.parse(store.getItem(key)) || defaultValue;
 export const setItemToStore = (key, payload, store = localStorage) => store.setItem(key, JSON.stringify(payload));
-export const getStoreSpace = (store = localStorage) =>
-  parseFloat((escape(encodeURIComponent(JSON.stringify(store))).length / (1024 * 1024)).toFixed(2));
 
 //===============================
 // Cookie
@@ -71,7 +69,6 @@ export const hexToRgb = hexValue => {
   return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)] : null;
 };
 
-export const rgbColor = (color = colors[0]) => `rgb(${hexToRgb(color)})`;
 export const rgbaColor = (color = colors[0], alpha = 0.5) => `rgba(${hexToRgb(color)},${alpha})`;
 
 export const colors = [
@@ -131,9 +128,6 @@ export const darkGrays = {
 };
 
 export const getGrays = isDark => (isDark ? darkGrays : grays);
-
-export const rgbColors = colors.map(color => rgbColor(color));
-export const rgbaColors = colors.map(color => rgbaColor(color));
 
 //===============================
 // Echarts
@@ -218,17 +212,6 @@ export const routesSlicer = ({ routes, columns = 3, rows }) => {
     routesChunks.push(routesCollection.slice(i, i + calculatedRows));
   }
   return routesChunks;
-};
-
-export const getPageName = pageName => {
-  return window.location.pathname.split('/').slice(-1)[0] === pageName;
-};
-
-export const copyToClipBoard = textFieldRef => {
-  const textField = textFieldRef.current;
-  textField.focus();
-  textField.select();
-  document.execCommand('copy');
 };
 
 export const checkEmpty = str => {
