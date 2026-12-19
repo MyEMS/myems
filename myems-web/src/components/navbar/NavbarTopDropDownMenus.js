@@ -135,28 +135,6 @@ const NavbarTopDropDownMenus = ({ setRedirectUrl, setRedirect, setNavbarCollapse
           );
         }
       })}
-      {/*<NavbarDropdown
-        title={homeRoutes.name}
-        items={homeRoutes.children}
-        handleSetNavbarCollapsed={handleSetNavbarCollapsed}
-      />
-       <NavbarDropdown title={pageRoutes.name} items={pages} handleSetNavbarCollapsed={handleSetNavbarCollapsed} />
-      <NavbarDropdownComponents
-        title={componentRoutes.name}
-        items={components}
-        handleSetNavbarCollapsed={handleSetNavbarCollapsed}
-      />
-      <NavbarDropdown
-        title={authenticationRoutes.name}
-        items={authenticationRoutes.children}
-        handleSetNavbarCollapsed={handleSetNavbarCollapsed}
-      />
-
-      <NavItem onClick={handleSetNavbarCollapsed}>
-        <NavLink className="nav-link" to="/documentation">
-          Documentation
-        </NavLink>
-      </NavItem> */}
     </>
   );
 };
