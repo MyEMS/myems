@@ -141,6 +141,19 @@ Zobacz wprowadzenie [myems-api](./myems-api/README.md)
 
 Zobacz wprowadzenie [myems-admin](myems-admin/README.md)
 
+### Interfejs administracyjny MyEMS (nowa wersja)
+
+Zobacz wprowadzenie [myems-admin-next](./myems-admin-next/README.md)
+
+myems-admin-next to nowa generacja interfejsu administracyjnego systemu. Obejmuje te same funkcje co myems-admin i nadal konfiguruje kategorie energii, liczniki, przestrzenie, uprawnienia użytkowników, reguły alarmów i inne dane przez myems-api. Główne zalety nowej wersji:
+
+- Vue 3, Vite, Vue Router i Pinia, z czytelniejszą strukturą komponentów, łatwiejszą w utrzymaniu i rozbudowie
+- Przeładowanie na gorąco podczas rozwoju; kompilacja produkcyjna tworzy pliki statyczne do wdrożenia przez nginx lub Docker
+- Domyślnie nasłuchuje na porcie 8002 i może działać równolegle z istniejącym myems-admin na porcie 8001
+- Ścieżki API, treści żądań i sesje logowania pozostają zgodne z istniejącym myems-api, więc backend można używać bez zmian
+- Po wygaśnięciu sesji serwera lokalny stan logowania jest czyszczony i następuje powrót do strony logowania
+- Nadal obsługuje 20 języków interfejsu, przełączanych na stronie logowania i po zalogowaniu
+
 ### Usługa pozyskiwania danych MyEMS Modbus TCP
 
 Zobacz wprowadzenie [myems-modbus-tcp](./myems-modbus-tcp/README.md)
@@ -184,6 +197,8 @@ Interfejs użytkownika MyEMS Web: 80
 API MyEMS: 8000
 
 Interfejs administracyjny MyEMS: 8001
+
+Interfejs administracyjny MyEMS (nowa wersja): 8002
 
 ### Domyślne hasła
 

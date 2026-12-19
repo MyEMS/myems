@@ -142,6 +142,19 @@ Giriş için [myems-api](./myems-api/README.md) bakın
 
 Giriş için [myems-admin](myems-admin/README.md) bakın
 
+### MyEMS Admin UI (Yeni sürüm)
+
+Giriş için [myems-admin-next](./myems-admin-next/README.md) bakın
+
+myems-admin-next, sistem yönetim arayüzünün yeni neslidir. İşlev kapsamı myems-admin ile aynıdır ve enerji kategorileri, sayaçlar, alanlar, kullanıcı yetkileri, alarm kuralları ve diğer verileri myems-api üzerinden yapılandırmaya devam eder. Yeni sürümün başlıca avantajları:
+
+- Vue 3, Vite, Vue Router ve Pinia kullanır; bileşen yapısı daha nettir, bakımı ve genişletmesi daha kolaydır
+- Geliştirmede sıcak yenileme desteklenir; üretim derlemesi nginx veya Docker ile dağıtılabilen statik dosyalar üretir
+- Varsayılan olarak 8002 portunu dinler ve mevcut myems-admin (8001) ile birlikte çalışabilir
+- API yolları, istek gövdeleri ve oturum açma oturumları mevcut myems-api ile uyumludur, arka uç değiştirilmeden kullanılabilir
+- Sunucu oturumu sona erdiğinde yerel oturum durumu temizlenir ve oturum açma sayfasına dönülür
+- 20 arayüz dilini desteklemeye devam eder; oturum açma sayfasında ve oturum açtıktan sonra değiştirilebilir
+
 ### MyEMS Modbus TCP Veri Toplama Servisi
 
 Giriş için [myems-modbus-tcp](./myems-modbus-tcp/README.md) bakın
@@ -185,6 +198,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI (Yeni sürüm): 8002
 
 ### Varsayılan Şifreler
 

@@ -142,6 +142,19 @@ Lihat pengenalan [myems-api](./myems-api/README.md)
 
 Lihat pengenalan [myems-admin](myems-admin/README.md)
 
+### Antara muka pengguna Admin MyEMS (versi baharu)
+
+Lihat pengenalan [myems-admin-next](./myems-admin-next/README.md)
+
+myems-admin-next ialah antara muka pentadbiran sistem generasi baharu. Liputan fungsinya sama dengan myems-admin dan terus mengkonfigurasi kategori tenaga, meter, ruang, keistimewaan pengguna, peraturan penggera dan data lain melalui myems-api. Kelebihan utama versi baharu:
+
+- Menggunakan Vue 3, Vite, Vue Router dan Pinia, dengan struktur komponen yang lebih jelas serta lebih mudah diselenggara dan dikembangkan
+- Muat semula panas semasa pembangunan; binaan produksi mengeluarkan fail statik yang boleh digunakan dengan nginx atau Docker
+- Mendengar pada port 8002 secara lalai dan boleh berjalan bersama myems-admin sedia ada pada port 8001
+- Laluan API, badan permintaan dan sesi log masuk kekal selaras dengan myems-api sedia ada, jadi bahagian belakang boleh digunakan seperti sedia ada
+- Apabila sesi pelayan tamat tempoh, status log masuk tempatan dikosongkan dan pengguna kembali ke halaman log masuk
+- Terus menyokong 20 bahasa antara muka, boleh ditukar pada halaman log masuk dan selepas log masuk
+
 ### Perkhidmatan pengumpulan data Modbus TCP MyEMS
 
 Lihat pengenalan [myems-modbus-tcp](./myems-modbus-tcp/README.md)
@@ -185,6 +198,8 @@ MyEMS Web UI: 80
 MyEMS API: 8000
 
 MyEMS Admin UI: 8001
+
+MyEMS Admin UI (versi baharu): 8002
 
 ### Kata laluan lalai
 
