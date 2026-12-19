@@ -7,6 +7,7 @@
 <h6 align="center">ملتزم بالبقاء مفتوح المصدر إلى الأبد</h6>
 <h6 align="center">دعم فني مجاني في مجموعات QQ و WeChat</h6>
 <h6 align="center">صيانة مستمرة، إصدار صغير واحد شهرياً، إصدار رئيسي واحد سنوياً</h6>
+<h6 align="center">أن يصبح أحد المعايير الفعلية لإدارة الطاقة مفتوحة المصدر</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

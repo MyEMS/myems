@@ -7,6 +7,7 @@
 <h6 align="center">Obietnica stałego otwartego kodu źródłowego</h6>
 <h6 align="center">Bezpłatne wsparcie techniczne w grupach QQ i WeChat</h6>
 <h6 align="center">Ciągłe aktualizacje, comiesięczne wersje minorowe, coroczne wydanie główne</h6>
+<h6 align="center">Stać się jednym z faktycznych standardów otwartego zarządzania energią</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

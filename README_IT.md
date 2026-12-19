@@ -7,6 +7,7 @@
 <h6 align="center">Impegno di essere Open Source per sempre</h6>
 <h6 align="center">Supporto tecnico gratuito nel gruppo QQ e WeChat</h6>
 <h6 align="center">Mantenimento degli aggiornamenti, rilascio mensile di una versione minore, rilascio annuale di una versione maggiore</h6>
+<h6 align="center">Diventare uno degli standard di fatto della gestione energetica open source</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)

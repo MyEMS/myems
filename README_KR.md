@@ -7,6 +7,7 @@
 <h6 align="center">영구 오픈소스 약속</h6>
 <h6 align="center">QQ 및 WeChat 그룹 내 무료 기술 지원</h6>
 <h6 align="center">지속적 업데이트, 매월 1회 소규모 릴리스, 매년 1회 대규모 릴리스</h6>
+<h6 align="center">오픈소스 에너지 관리의 사실상 표준 중 하나가 되다</h6>
 
 [![CodeQL Scanning](https://github.com/MyEMS/myems/actions/workflows/codeql.yml/badge.svg)](https://github.com/MyEMS/myems/security/code-scanning)
 [![Scrutinizer Code Quality](https://scrutinizer-ci.com/g/MyEMS/myems/badges/quality-score.png?b=master)](https://scrutinizer-ci.com/g/MyEMS/myems/?branch=master)
