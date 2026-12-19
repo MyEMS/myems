@@ -1,5 +1,3 @@
-import moment from 'moment';
-
 export const isIterableArray = array => Array.isArray(array) && !!array.length;
 
 //===============================
@@ -46,20 +44,6 @@ export const handleAPIError = (json, setRedirect, setRedirectUrl, t,toast) => {
      toast.error(t(json.description));
   }
 };
-//===============================
-// Moment
-//===============================
-export const getDuration = (startDate, endDate) => {
-  if (!moment.isMoment(startDate)) throw new Error(`Start date must be a moment object, received ${typeof startDate}`);
-  if (endDate && !moment.isMoment(endDate))
-    throw new Error(`End date must be a moment object, received ${typeof startDate}`);
-
-  return `${startDate.format('ll')} - ${endDate ? endDate.format('ll') : 'Present'} • ${startDate.from(
-    endDate || moment(),
-    true
-  )}`;
-};
-
 export const numberFormatter = (number, fixed = 2) => {
   // Nine Zeroes for Billions
   return Math.abs(Number(number)) >= 1.0e9
