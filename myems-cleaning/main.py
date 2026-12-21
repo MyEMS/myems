@@ -2,10 +2,11 @@
 MyEMS Cleaning Service - Main Module
 
 This module is the main entry point for the MyEMS cleaning service.
-It initializes logging and starts three separate processes to clean different types of data:
+It initializes logging and starts four separate processes to clean and maintain historical data:
 - Analog values cleaning
 - Digital values cleaning
 - Energy values cleaning
+- Historical tables optimization
 
 The service runs these processes in parallel to efficiently clean historical data
 and maintain database performance.
@@ -18,14 +19,15 @@ from multiprocessing import Process
 import clean_analog_value
 import clean_digital_value
 import clean_energy_value
+import optimize_table
 
 
 def main():
     """
     Main function to initialize the MyEMS cleaning service.
 
-    Sets up logging configuration and starts three parallel processes for cleaning
-    different types of historical data values.
+    Sets up logging configuration and starts four parallel processes for cleaning
+    different types of historical data values and optimizing historical tables.
     """
     # Create logger for the cleaning service
     logger = logging.getLogger('myems-cleaning')
@@ -59,6 +61,9 @@ def main():
 
     # Start process to clean energy values (power consumption, energy usage data)
     Process(target=clean_energy_value.process, args=(logger,)).start()
+
+    # Start process to optimize historical tables and reclaim unused disk space
+    Process(target=optimize_table.process, args=(logger,)).start()
 
 
 if __name__ == '__main__':
