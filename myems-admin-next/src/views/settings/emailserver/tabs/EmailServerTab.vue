@@ -11,6 +11,7 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editEmailServer(row)"
@@ -29,6 +30,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -62,8 +64,8 @@ function loadEmailServers() {
     .then((response) => {
       emailservers.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      emailservers.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

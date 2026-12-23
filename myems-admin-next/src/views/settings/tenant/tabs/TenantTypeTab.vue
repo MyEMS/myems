@@ -5,6 +5,7 @@
       :more-text="t('SETTING.TENANT_TYPE_DESCRIPTION_MORE')"
     />
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addTenantType"
@@ -19,11 +20,13 @@
     >
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editTenantType(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -53,6 +56,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -87,8 +91,8 @@ function loadTenantTypes() {
     .then((response) => {
       tenantTypes.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      tenantTypes.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

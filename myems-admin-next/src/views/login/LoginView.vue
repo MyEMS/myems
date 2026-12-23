@@ -155,7 +155,7 @@ import { submitLogin } from '@/composables/useAuth';
 
 const { t } = useI18n();
 
-const appVersion = '6.10.0';
+const appVersion = '6.12.0';
 const user = reactive({ name: '', password: '' });
 const captcha = ref('');
 const captchaText = ref('');

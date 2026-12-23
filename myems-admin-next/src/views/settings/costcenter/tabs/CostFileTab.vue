@@ -4,24 +4,29 @@
       :text="t('SETTING.COST_FILE_DESCRIPTION')"
       :more-text="t('SETTING.COST_FILE_DESCRIPTION_MORE')"
     />
-    <FileUploadPanel @select="onFileSelected" />
+    <FileUploadPanel
+      v-write
+      @select="onFileSelected"
+    />
     <DataTable
       :columns="columns"
       :rows="costfiles"
     >
       <template #cell-file_name="{ row }">
         <a
-          :href="'/upload/' + encodeURIComponent(row.uuid)"
-          :download="row.file_name"
+          href="#"
+          @click.prevent="downloadCostFile(row)"
         >{{ row.file_name }}</a>
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           @click.prevent="restoreCostFile(row)"
         >{{ t('SETTING.RESTORE') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -43,6 +48,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -50,6 +56,7 @@ import DataTable from '@/components/DataTable.vue';
 import AppConfirm from '@/components/AppConfirm.vue';
 import FileUploadPanel from '@/components/FileUploadPanel.vue';
 import { useToaster } from '@/composables/useToaster';
+import { downloadUpload } from '@/utils/download';
 import { listCostFiles, uploadCostFile, restoreCostFile as restoreCostFileApi, deleteCostFile } from '@/api/costcenter';
 
 // Cost file tab, a port of costcenter.html (fourth uib-tab) +
@@ -72,13 +79,24 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+function downloadCostFile(row) {
+  downloadUpload(row.uuid, row.file_name).catch((err) => {
+    toaster.pop({
+      type: 'error',
+      title: t('API.ERROR'),
+      body: t((err && err.description) || 'API.ERROR'),
+      showCloseButton: true
+    });
+  });
+}
+
 function loadCostFiles() {
   listCostFiles()
     .then((response) => {
       costfiles.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      costfiles.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

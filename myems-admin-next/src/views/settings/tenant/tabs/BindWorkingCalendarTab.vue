@@ -27,6 +27,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -71,19 +72,19 @@ const source = computed(() =>
 function loadTenants() {
   listTenants()
     .then((r) => { tenants.value = r.status === 200 ? r.data : []; })
-    .catch(() => { tenants.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadWorkingCalendars() {
   listAllWorkingCalendars()
     .then((r) => { workingCalendars.value = r.status === 200 ? r.data : []; })
-    .catch(() => { workingCalendars.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadTenantWC(tid) {
   listTenantWorkingCalendars(tid)
     .then((r) => { tenantwcs.value = r.status === 200 ? r.data : []; })
-    .catch(() => { tenantwcs.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onTenantChange(tenant) {

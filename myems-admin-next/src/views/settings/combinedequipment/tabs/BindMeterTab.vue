@@ -69,6 +69,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -201,8 +202,8 @@ function loadCombinedEquipments() {
         loadCombinedEquipmentMeters(selectedId);
       }
     })
-    .catch(() => {
-      combinedequipments.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -211,8 +212,8 @@ function loadMeters() {
     .then((response) => {
       meters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      meters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -221,8 +222,8 @@ function loadVirtualMeters() {
     .then((response) => {
       virtualmeters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      virtualmeters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -231,14 +232,17 @@ function loadOfflineMeters() {
     .then((response) => {
       offlinemeters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      offlinemeters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
 // legacy getMetersByCombinedEquipmentID: $q.all over the three meter tables,
 // tagging every row with its metertype.
+let combinedEquipmentMeterRequestSeq = 0;
+
 function loadCombinedEquipmentMeters(combinedEquipmentId) {
+  const requestSeq = ++combinedEquipmentMeterRequestSeq;
   const metertypes = ['meters', 'virtualmeters', 'offlinemeters'];
   Promise.all(
     metertypes.map((metertype) =>
@@ -249,10 +253,22 @@ function loadCombinedEquipmentMeters(combinedEquipmentId) {
             metertype
           }))
         )
-        .catch(() => [])
+        .catch((err) => {
+          notifyLoadError(err);
+          throw err;
+        })
     )
   ).then((groups) => {
+    if (
+      requestSeq !== combinedEquipmentMeterRequestSeq ||
+      !currentCombinedEquipment.value ||
+      currentCombinedEquipment.value.id !== combinedEquipmentId
+    ) {
+      return;
+    }
     combinedequipmentmeters.value = groups.reduce((all, group) => all.concat(group), []);
+  }).catch(() => {
+    // Keep the previous bound rows when any meter type fails to load.
   });
 }
 
@@ -303,9 +319,13 @@ function onOutputChosen(isOutput) {
         performBinding(pending.meterId, pending.metertype, isOutput);
       }
     })
-    .catch(() => {
-      // legacy proceeds with the binding when the check call fails
-      performBinding(pending.meterId, pending.metertype, isOutput);
+    .catch((err) => {
+      toaster.pop({
+        type: 'error',
+        title: t((err && err.title) || 'API.ERROR'),
+        body: t((err && err.description) || 'API.ERROR'),
+        showCloseButton: true
+      });
     });
 }
 

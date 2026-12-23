@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Nome de Fazenda Eólica Já Está Em Uso",
     "WIND_FARM_NOT_FOUND": "Fazenda Eólica Não Encontrada",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Nome do Calendário de Trabalho Já Está Em Uso",
-    "WORKING_CALENDAR_NOT_FOUND": "Calendário de Trabalho Não Encontrado"
+    "WORKING_CALENDAR_NOT_FOUND": "Calendário de Trabalho Não Encontrado",
+    "NETWORK_ERROR": "Erro de rede",
+    "REQUEST_TIMEOUT": "Tempo limite da solicitação esgotado"
   },
   "COMMON": {
     "EXPLAIN": "Descrição do negócio",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Agenda",
     "SCHEDULE_START_TIME": "Horário de início",
     "SCHEDULE_END_TIME": "Agendar a Hora Final",
-    "SCHEDULE_POWER": "Agendar Potência"
+    "SCHEDULE_POWER": "Agendar Potência",
+    "EDIT_TENANT": "Editar Inquilino",
+    "EDIT_TENANT_TYPE": "Editar Tipo de Locatário",
+    "INVALID_INPUT_HINT": "O valor digitado é incorreto e varia de 0 a 999999",
+    "CLICK_OR_DROP_FILES": "Clique (ou solte) para adicionar arquivos",
+    "FILE_TYPE_NOT_ALLOWED": "Tipo de arquivo não permitido",
+    "FILE_TOO_LARGE": "O arquivo é muito grande"
   }
 }

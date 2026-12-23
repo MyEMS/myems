@@ -20,6 +20,7 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           @click.prevent="confirmDelete(row)"

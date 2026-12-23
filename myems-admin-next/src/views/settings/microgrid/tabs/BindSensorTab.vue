@@ -26,6 +26,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MeterBindPanel from '@/components/MeterBindPanel.vue';
@@ -85,8 +86,8 @@ function loadMicrogrids() {
         loadBoundSensors(selectedId);
       }
     })
-    .catch(() => {
-      microgrids.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -95,8 +96,8 @@ function loadSensors() {
     .then((response) => {
       sensors.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      sensors.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -105,8 +106,8 @@ function loadBoundSensors(microgridId) {
     .then((response) => {
       microgridsensors.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      microgridsensors.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

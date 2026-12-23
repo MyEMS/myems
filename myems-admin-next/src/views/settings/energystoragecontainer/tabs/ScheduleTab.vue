@@ -139,6 +139,7 @@
               </td>
               <td class="text-center sm">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="addSchedule"
@@ -166,6 +167,7 @@
               <td class="text-center sm">
                 <a
                   v-show="showAdd"
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   @click.prevent="confirmDelete(schedule)"
@@ -215,6 +217,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppConfirm from '@/components/AppConfirm.vue';
@@ -353,8 +356,8 @@ function loadContainers() {
     .then((response) => {
       energystoragecontainers.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      energystoragecontainers.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -366,8 +369,8 @@ function loadSchedules(containerId) {
         pageRef.value = pageCount.value;
       }
     })
-    .catch(() => {
-      energystoragecontainerschedules.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

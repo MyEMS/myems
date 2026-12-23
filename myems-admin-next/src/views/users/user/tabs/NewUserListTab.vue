@@ -10,12 +10,14 @@
       <template #cell-action="{ row }">
         <a
           v-if="row.name !== 'administrator'"
+          v-write
           class="btn btn-info btn-rounded btn-xs"
           href="#"
           @click.prevent="approveUser(row)"
         >{{ t('USER.APPROVE_USER') }}</a>
         <a
           v-if="row.name !== 'administrator'"
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -45,6 +47,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -88,8 +91,8 @@ function loadUsers() {
     .then((response) => {
       users.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      users.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -98,8 +101,8 @@ function loadPrivileges() {
     .then((response) => {
       privileges.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      privileges.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -108,10 +111,10 @@ function approveUser(row) {
 }
 
 function onApproveSave(user) {
-  approving.value = null;
   const template = t('SETTING.USER');
   approveUserApi(user)
     .then(() => {
+      approving.value = null;
       toaster.pop({
         type: 'success',
         title: t('TOASTER.SUCCESS_TITLE'),

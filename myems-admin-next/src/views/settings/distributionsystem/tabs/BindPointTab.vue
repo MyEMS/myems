@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -114,8 +115,8 @@ function loadCircuits() {
         if (currentCircuit.value) loadCircuitPoints(currentCircuit.value.id);
       }
     })
-    .catch(() => {
-      circuits.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -130,8 +131,8 @@ function loadDataSources() {
         }
       }
     })
-    .catch(() => {
-      datasources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -144,8 +145,8 @@ function loadPoints() {
     .then((response) => {
       points.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      points.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -154,8 +155,8 @@ function loadCircuitPoints(circuitId) {
     .then((response) => {
       circuitpoints.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      circuitpoints.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

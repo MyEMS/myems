@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "풍력 발전 단지 이름이 이미 사용 중입니다",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "작업 일정 이름이 이미 사용 중입니다",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "네트워크 오류",
+    "REQUEST_TIMEOUT": "요청 시간 초과"
   },
   "COMMON": {
     "EXPLAIN": "업무 설명",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "스케줄링 전략",
     "SCHEDULE_START_TIME": "스케줄 시작 시간",
     "SCHEDULE_END_TIME": "스케줄 종료 시간",
-    "SCHEDULE_POWER": "스케줄 전력"
+    "SCHEDULE_POWER": "스케줄 전력",
+    "EDIT_TENANT": "임차인 편집",
+    "EDIT_TENANT_TYPE": "임차인 유형 편집",
+    "INVALID_INPUT_HINT": "입력한 값이 올바르지 않습니다, 값 범위는 0에서 999999까지입니다",
+    "CLICK_OR_DROP_FILES": "클릭(또는 드롭)하여 파일 추가",
+    "FILE_TYPE_NOT_ALLOWED": "허용되지 않는 파일 형식입니다",
+    "FILE_TOO_LARGE": "파일이 너무 큽니다"
   }
 }

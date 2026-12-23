@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addDataSource"
@@ -15,6 +16,7 @@
           {{ t('DATA_SOURCE.ADD_DATA_SOURCE') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="openImport"
@@ -45,11 +47,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editDataSource(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -62,6 +66,7 @@
           @click.prevent="exportDataSource(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -109,6 +114,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -194,13 +200,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadDataSourcesList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchDataSources();
+    return;
+  }
+  loadDataSources();
+}
+
 function loadDataSources() {
+  const requestSeq = listGate.next();
   listDataSources()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       dataSources.value = response.data;
     })
-    .catch(() => {
-      dataSources.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -209,8 +233,8 @@ function loadGateways() {
     .then((response) => {
       gateways.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      gateways.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -219,8 +243,8 @@ function loadProtocols() {
     .then((response) => {
       protocols.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      protocols.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -232,15 +256,22 @@ function searchDataSources() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadDataSources();
+      reloadDataSourcesList();
       return;
     }
+    const requestSeq = listGate.next();
     searchDataSourcesApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         dataSources.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        dataSources.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -268,7 +299,7 @@ function onModalSave(dataSource) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadDataSources();
+      reloadDataSourcesList();
       emit('changed');
     })
     .catch((err) => {
@@ -297,7 +328,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadDataSources();
+      reloadDataSourcesList();
       emit('changed');
     })
     .catch((err) => {
@@ -320,8 +351,9 @@ function exportDataSource(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -341,7 +373,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadDataSources();
+      reloadDataSourcesList();
       emit('changed');
     })
     .catch((err) => {
@@ -364,7 +396,7 @@ function cloneDataSource(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadDataSources();
+      reloadDataSourcesList();
       emit('changed');
     })
     .catch((err) => {

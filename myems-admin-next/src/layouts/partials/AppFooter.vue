@@ -13,7 +13,7 @@
 import { useI18n } from 'vue-i18n';
 
 // Footer ported from myems-admin/views/common/footer.html
-// (displays "MY_EMS_NAME v6.11.0" like the legacy build).
+// (displays "MY_EMS_NAME v6.12.0", matching package.json).
 const { t } = useI18n();
-const appVersion = '6.11.0';
+const appVersion = '6.12.0';
 </script>

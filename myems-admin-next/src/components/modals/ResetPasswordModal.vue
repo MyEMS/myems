@@ -62,8 +62,10 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
+              :disabled="!model.password"
               @click="ok"
             >
               {{ t('SETTING.SAVE') }}
@@ -90,6 +92,9 @@ const { t } = useI18n();
 const model = reactive({ name: props.user.name, password: '' });
 
 function ok() {
+  if (!model.password) {
+    return;
+  }
   emit('save', { name: model.name, password: model.password });
 }
 

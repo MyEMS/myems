@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Le nom du parc éolien est déjà utilisé",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Le nom du calendrier de travail est déjà utilisé",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "Erreur réseau",
+    "REQUEST_TIMEOUT": "Délai de requête dépassé"
   },
   "COMMON": {
     "EXPLAIN": "Description du poste",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Calendrier",
     "SCHEDULE_START_TIME": "Heure de fin",
     "SCHEDULE_END_TIME": "Heure de départ",
-    "SCHEDULE_POWER": "Pouvoir"
+    "SCHEDULE_POWER": "Pouvoir",
+    "EDIT_TENANT": "Modifier le locataire",
+    "EDIT_TENANT_TYPE": "Modifier le type de locataire",
+    "INVALID_INPUT_HINT": "Les valeurs entrées sont incorrectes, les valeurs vont de 0 à 999999",
+    "CLICK_OR_DROP_FILES": "Cliquez (ou déposez) pour ajouter des fichiers",
+    "FILE_TYPE_NOT_ALLOWED": "Type de fichier non autorisé",
+    "FILE_TOO_LARGE": "Fichier trop volumineux"
   }
 }

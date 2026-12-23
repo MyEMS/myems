@@ -242,7 +242,7 @@
                       {{ t('METER.SELECT_MASTER_METER') }}
                     </option>
                     <option
-                      v-for="parentMeter in parentMeters"
+                      v-for="parentMeter in selectableParentMeters"
                       :key="parentMeter.id"
                       :value="parentMeter.id"
                     >
@@ -275,6 +275,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"
@@ -325,6 +326,10 @@ const model = reactive({
 const nameDirty = ref(false);
 const lowDirty = ref(false);
 const highDirty = ref(false);
+
+const selectableParentMeters = computed(() =>
+  props.parentMeters.filter((parentMeter) => !props.meter || parentMeter.id !== props.meter.id)
+);
 
 // legacy change_energyitems: filter by category and clear the selected item
 // only when the category actually changes (first selection keeps the row).

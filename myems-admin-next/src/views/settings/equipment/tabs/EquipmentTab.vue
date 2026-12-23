@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addEquipment"
@@ -15,6 +16,7 @@
           {{ t('EQUIPMENT.ADD_EQUIPMENT') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -51,11 +53,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editEquipment(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -68,6 +72,7 @@
           @click.prevent="exportEquipment(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -115,6 +120,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -197,13 +203,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadEquipmentsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchEquipments();
+    return;
+  }
+  loadEquipments();
+}
+
 function loadEquipments() {
+  const requestSeq = listGate.next();
   listEquipments()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       equipments.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      equipments.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -212,8 +236,8 @@ function loadSvgs() {
     .then((response) => {
       svgs.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      svgs.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -225,15 +249,22 @@ function searchEquipments() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadEquipments();
+      reloadEquipmentsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchEquipmentsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         equipments.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        equipments.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -260,7 +291,7 @@ function onModalSave(equipment) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEquipments();
+      reloadEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -289,7 +320,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadEquipments();
+      reloadEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -312,8 +343,9 @@ function exportEquipment(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -329,7 +361,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEquipments();
+      reloadEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -352,7 +384,7 @@ function cloneEquipment(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEquipments();
+      reloadEquipmentsList();
       emit('changed');
     })
     .catch((err) => {

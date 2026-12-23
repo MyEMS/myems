@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "風力発電所名はすでに使用されています",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "稼働カレンダー名はすでに使用されています",
-    "WORKING_CALENDAR_NOT_FOUND": "営業日カレンダーが存在しません"
+    "WORKING_CALENDAR_NOT_FOUND": "営業日カレンダーが存在しません",
+    "NETWORK_ERROR": "ネットワークエラー",
+    "REQUEST_TIMEOUT": "リクエストがタイムアウトしました"
   },
   "COMMON": {
     "EXPLAIN": "業務説明",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "スケジューリングポリシー",
     "SCHEDULE_START_TIME": "スケジューリング開始時間",
     "SCHEDULE_END_TIME": "スケジューリング終了時間",
-    "SCHEDULE_POWER": "スケジューリング電力"
+    "SCHEDULE_POWER": "スケジューリング電力",
+    "EDIT_TENANT": "テナントを編集",
+    "EDIT_TENANT_TYPE": "テナントタイプを編集",
+    "INVALID_INPUT_HINT": "入力された数値が正しくありません、数値の範囲は0から999999です",
+    "CLICK_OR_DROP_FILES": "クリック（またはドロップ）してファイルを追加",
+    "FILE_TYPE_NOT_ALLOWED": "許可されていないファイル形式です",
+    "FILE_TOO_LARGE": "ファイルが大きすぎます"
   }
 }

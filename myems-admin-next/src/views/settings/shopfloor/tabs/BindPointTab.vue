@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -98,7 +99,7 @@ const source = computed(() =>
 function loadShopfloors() {
   listShopfloors()
     .then((r) => { shopfloors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadDataSources() {
@@ -112,7 +113,7 @@ function loadDataSources() {
         }
       }
     })
-    .catch(() => { datasources.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadPoints() {
@@ -122,13 +123,13 @@ function loadPoints() {
   }
   listPointsByDataSource(currentDataSourceId.value)
     .then((r) => { points.value = r.status === 200 ? r.data : []; })
-    .catch(() => { points.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadShopfloorPoints(sid) {
   listShopfloorPoints(sid)
     .then((r) => { shopfloorpoints.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloorpoints.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onShopfloorChange(shopfloor) {

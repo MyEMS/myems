@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -133,16 +134,19 @@ function filterSource() {
 function loadShopfloors() {
   listShopfloors()
     .then((r) => { shopfloors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadAllMeters() {
-  listMeters().then((r) => { meters.value = r.status === 200 ? r.data : []; }).catch(() => {});
-  listVirtualMeters().then((r) => { virtualmeters.value = r.status === 200 ? r.data : []; }).catch(() => {});
-  listOfflineMeters().then((r) => { offlinemeters.value = r.status === 200 ? r.data : []; }).catch(() => {});
+  listMeters().then((r) => { meters.value = r.status === 200 ? r.data : []; }).catch((err) => { notifyLoadError(err); });
+  listVirtualMeters().then((r) => { virtualmeters.value = r.status === 200 ? r.data : []; }).catch((err) => { notifyLoadError(err); });
+  listOfflineMeters().then((r) => { offlinemeters.value = r.status === 200 ? r.data : []; }).catch((err) => { notifyLoadError(err); });
 }
 
+let shopfloorMeterRequestSeq = 0;
+
 function loadShopfloorMeters(sid) {
+  const requestSeq = ++shopfloorMeterRequestSeq;
   const types = ['meters', 'virtualmeters', 'offlinemeters'];
   Promise.all(
     types.map((mt) =>
@@ -151,10 +155,18 @@ function loadShopfloorMeters(sid) {
           return (r.data || []).map((item) => ({ ...item, metertype: mt }));
         }
         return [];
-      }).catch(() => [])
+      }).catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      })
     )
   ).then((results) => {
+    if (requestSeq !== shopfloorMeterRequestSeq || !currentShopfloor.value || currentShopfloor.value.id !== sid) {
+      return;
+    }
     shopfloormeters.value = [].concat(...results);
+  }).catch(() => {
+    // Keep the previous bound rows when any meter type fails to load.
   });
 }
 
@@ -196,9 +208,13 @@ function onPair(meterId) {
         performBinding(shopfloorId, meterId, metertype);
       }
     })
-    .catch(() => {
-      // If check fails, proceed with binding (legacy behavior)
-      performBinding(shopfloorId, meterId, metertype);
+    .catch((err) => {
+      toaster.pop({
+        type: 'error',
+        title: t((err && err.title) || 'API.ERROR'),
+        body: t((err && err.description) || 'API.ERROR'),
+        showCloseButton: true
+      });
     });
 }
 

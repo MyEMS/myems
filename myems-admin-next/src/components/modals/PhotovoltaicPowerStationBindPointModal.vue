@@ -137,6 +137,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import trashcanSrc from '@/assets/img/trashcan.png';
@@ -194,8 +195,8 @@ function loadBoundPoints() {
     .then((response) => {
       boundpoints.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      boundpoints.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -206,8 +207,8 @@ function onDataSourceChange(event) {
     .then((response) => {
       points.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      points.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

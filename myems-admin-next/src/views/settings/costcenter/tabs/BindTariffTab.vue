@@ -32,6 +32,7 @@ import {
   bindCostCenterTariff,
   unbindCostCenterTariff
 } from '@/api/costcenter';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // Bind tariff tab, a port of costcenter.html (second uib-tab) +
 // CostCenterTariffController. The bound rows come from
@@ -51,6 +52,7 @@ const toaster = useToaster();
 const settings = useSettingsStore();
 
 const bound = ref([]);
+let boundRequestSeq = 0;
 
 const boundTitle = computed(() =>
   props.currentCostCenter ? props.currentCostCenter.name + t('SETTING.N_S_TARIFF') : ''
@@ -62,11 +64,26 @@ const source = computed(() => {
 });
 
 async function loadBound(costCenterId) {
+  const requestSeq = ++boundRequestSeq;
   try {
     const response = await listCostCenterTariffs(costCenterId);
+    if (
+      requestSeq !== boundRequestSeq ||
+      !props.currentCostCenter ||
+      String(props.currentCostCenter.id) !== String(costCenterId)
+    ) {
+      return;
+    }
     bound.value = response.status === 200 ? response.data : [];
-  } catch {
-    bound.value = [];
+  } catch (err) {
+    if (
+      requestSeq !== boundRequestSeq ||
+      !props.currentCostCenter ||
+      String(props.currentCostCenter.id) !== String(costCenterId)
+    ) {
+      return;
+    }
+    notifyLoadError(err);
   }
   // legacy getTariffsByCostCenterID always refreshes the full source list
   settings.loadTariffs();

@@ -51,6 +51,7 @@
                  once an equipment has been selected. -->
             <a
               v-show="is_show_add_parameter"
+              v-write
               class="btn btn-primary btn-rounded btn-outline"
               href="#"
               @click.prevent="addParameter"
@@ -79,11 +80,13 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editParameter(row)"
                 >{{ t('SETTING.EDIT') }}</a>
                 <a
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   style="margin-left: 4px"
@@ -119,6 +122,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -190,8 +194,8 @@ function loadEquipments() {
         }
       }
     })
-    .catch(() => {
-      equipments.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -209,7 +213,10 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {}),
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      }),
     listOfflineMeters()
       .then((response) => {
         if (response.status === 200) {
@@ -218,7 +225,10 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {}),
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      }),
     listVirtualMeters()
       .then((response) => {
         if (response.status === 200) {
@@ -227,9 +237,14 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      })
   ]).then(() => {
     mergedMeters.value = merged;
+  }).catch(() => {
+    // Keep the previous merged meter list when any source fails to load.
   });
 }
 
@@ -239,8 +254,8 @@ function loadParameters(equipmentId) {
     .then((response) => {
       equipmentparameters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      equipmentparameters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -286,8 +301,8 @@ function addParameter() {
         modal.value = { operation: 'add', parameter: null, points: response.data };
       }
     })
-    .catch(() => {
-      // legacy promise rejection keeps the dialog closed
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -303,7 +318,9 @@ function editParameter(row) {
         modal.value = { operation: 'edit', parameter: row, points: response.data };
       }
     })
-    .catch(() => {});
+    .catch((err) => {
+      notifyLoadError(err);
+    });
 }
 
 // Legacy uib-modal closes before the request is sent (ok() dismisses).

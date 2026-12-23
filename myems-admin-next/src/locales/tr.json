@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Rüzgar çiftliği adı zaten kullanılıyor",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Çalışma takvimi adı zaten kullanımda",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "Ağ hatası",
+    "REQUEST_TIMEOUT": "İstek zaman aşımına uğradı"
   },
   "COMMON": {
     "EXPLAIN": "İş açıklaması",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Takvim",
     "SCHEDULE_START_TIME": "Bitiş zamanı",
     "SCHEDULE_END_TIME": "Başlangıç ​​zamanı",
-    "SCHEDULE_POWER": "Güç"
+    "SCHEDULE_POWER": "Güç",
+    "EDIT_TENANT": "Kiracıyı Düzenle",
+    "EDIT_TENANT_TYPE": "Kiracı Türünü Düzenle",
+    "INVALID_INPUT_HINT": "Girilen değer 0 ile 999999 arasında yanlış.",
+    "CLICK_OR_DROP_FILES": "Dosya eklemek için tıklayın (veya bırakın)",
+    "FILE_TYPE_NOT_ALLOWED": "Dosya türüne izin verilmiyor",
+    "FILE_TOO_LARGE": "Dosya çok büyük"
   }
 }

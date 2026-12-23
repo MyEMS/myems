@@ -103,7 +103,7 @@
               <!-- contact (optional) -->
               <div class="form-group">
                 <label class="col-sm-3 control-label">
-                  {{ t('COMMON.CONTACT') }} ({{ t('SETTING.OPTIONAL') }})
+                  {{ t('SETTING.CONTACT') }} ({{ t('SETTING.OPTIONAL') }})
                 </label>
                 <div class="col-sm-9">
                   <select
@@ -145,7 +145,7 @@
                       :key="tz.id"
                       :value="tz.id"
                     >
-                      {{ t('TIMEZONE.' + tz.name) }}
+                      {{ translateFlatKey('TIMEZONE', tz.name) }}
                     </option>
                   </select>
                 </div>
@@ -274,6 +274,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"
@@ -292,6 +293,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
+import { translateFlatKey } from '@/utils/i18nLookup';
 
 const props = defineProps({
   operation: { type: String, required: true }, // 'add' | 'edit'

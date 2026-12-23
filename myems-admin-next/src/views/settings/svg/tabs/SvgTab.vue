@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addSvg"
@@ -15,6 +16,7 @@
           {{ t('SVG.ADD_SVG') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -39,11 +41,13 @@
     >
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editSvg(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -56,6 +60,7 @@
           @click.prevent="exportSvgRow(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -101,6 +106,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -162,13 +168,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadSvgsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchDebounce();
+    return;
+  }
+  loadSvgs();
+}
+
 function loadSvgs() {
+  const requestSeq = listGate.next();
   listSvgs()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       svgs.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      svgs.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -178,15 +202,22 @@ function searchDebounce() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadSvgs();
+      reloadSvgsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchSvgs(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         svgs.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        svgs.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -232,7 +263,7 @@ function onModalSave(svg) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSvgs();
+      reloadSvgsList();
       emit('changed');
     })
     .catch((err) => {
@@ -261,7 +292,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadSvgs();
+      reloadSvgsList();
       emit('changed');
     })
     .catch((err) => {
@@ -279,8 +310,9 @@ function exportSvgRow(row) {
     .then((response) => {
       exportData.value = response.status === 200 ? JSON.stringify(response.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -295,7 +327,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSvgs();
+      reloadSvgsList();
       emit('changed');
     })
     .catch((err) => {
@@ -318,7 +350,7 @@ function cloneSvgRow(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSvgs();
+      reloadSvgsList();
       emit('changed');
     })
     .catch((err) => {

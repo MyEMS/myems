@@ -70,6 +70,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"
@@ -85,6 +86,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SpaceTree from '@/components/SpaceTree.vue';
@@ -150,8 +152,8 @@ function loadSpaces() {
     .then((response) => {
       spaces.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      spaces.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

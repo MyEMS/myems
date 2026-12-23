@@ -1,6 +1,7 @@
 <template>
   <div class="panel-body">
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addApiKey"
@@ -17,6 +18,7 @@
       <template #cell-token="{ row }">
         <span style="word-wrap: break-word;">{{ row.token }}</span>
         <button
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           style="margin-left:6px"
           @click="copyToClipboard(row)"
@@ -26,11 +28,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editApiKey(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -60,6 +64,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -99,8 +104,8 @@ function loadApiKeys() {
     .then((response) => {
       apiKeys.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      apiKeys.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

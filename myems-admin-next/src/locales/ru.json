@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Название ветропарка уже используется",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Название производственного календаря уже используется",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "Ошибка сети",
+    "REQUEST_TIMEOUT": "Тайм-аут запроса"
   },
   "COMMON": {
     "EXPLAIN": "Описание деятельности",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Расписание",
     "SCHEDULE_START_TIME": "Время окончания",
     "SCHEDULE_END_TIME": "Время начала",
-    "SCHEDULE_POWER": "власть"
+    "SCHEDULE_POWER": "власть",
+    "EDIT_TENANT": "Изменение клиента",
+    "EDIT_TENANT_TYPE": "Редактировать тип арендатора",
+    "INVALID_INPUT_HINT": "Введите неправильные значения, диапазон значений от 0 до 999999",
+    "CLICK_OR_DROP_FILES": "Нажмите (или перетащите), чтобы добавить файлы",
+    "FILE_TYPE_NOT_ALLOWED": "Тип файла не разрешен",
+    "FILE_TOO_LARGE": "Файл слишком большой"
   }
 }

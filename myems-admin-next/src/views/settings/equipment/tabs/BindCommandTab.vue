@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -96,8 +97,8 @@ function loadEquipments() {
         loadEquipmentCommands(selectedId);
       }
     })
-    .catch(() => {
-      equipments.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -106,8 +107,8 @@ function loadCommands() {
     .then((response) => {
       commands.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      commands.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -116,8 +117,8 @@ function loadEquipmentCommands(equipmentId) {
     .then((response) => {
       equipmentcommands.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      equipmentcommands.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

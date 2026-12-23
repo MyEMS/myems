@@ -86,7 +86,7 @@
             class="btn btn-rounded btn-block"
             :class="item.buttonClass || 'btn-primary'"
             :title="item.title || ''"
-            draggable="true"
+            :draggable="canWrite"
             @dragstart="onDragStart(item.id, false, $event)"
             @dragend="onDragEnd"
           >
@@ -133,7 +133,7 @@
             class="source btn btn-rounded btn-block"
             :class="item.buttonClass || ('btn-' + sourceButtonClass)"
             :title="item.title || ''"
-            draggable="true"
+            :draggable="canWrite"
             @dragstart="onDragStart(item.id, true, $event)"
             @dragend="onDragEnd"
           >
@@ -150,6 +150,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import trashcanSrc from '@/assets/img/trashcan.png';
 import { useDragDrop } from '@/composables/useDragDrop';
+import { useUserStore } from '@/stores/user';
 
 const props = defineProps({
   // entity select (legacy ui-select bound to currentMeter / currentSensor /
@@ -182,8 +183,10 @@ const props = defineProps({
 const emit = defineEmits(['meter-change', 'pair', 'unbind', 'blocked']);
 
 const { t } = useI18n();
+const userStore = useUserStore();
+const canWrite = computed(() => !userStore.isReadOnly);
 
-const enabledRef = computed(() => props.enabled);
+const enabledRef = computed(() => props.enabled && canWrite.value);
 
 const {
   dragging,

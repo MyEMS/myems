@@ -43,6 +43,7 @@
           <div class="panel-body">
             <a
               v-if="showAdd"
+              v-write
               class="btn btn-primary btn-rounded btn-outline"
               href="#"
               @click.prevent="addDevice"
@@ -63,17 +64,20 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editDevice(row)"
                 >{{ t('SETTING.EDIT') }}</a>
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   style="margin-left: 4px"
                   @click.prevent="bindPoint(row)"
                 >{{ t('SETTING.BIND_POINT') }}</a>
                 <a
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   style="margin-left: 4px"
@@ -120,6 +124,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -189,8 +194,8 @@ function loadMicrogrids() {
     .then((response) => {
       microgrids.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      microgrids.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -199,8 +204,8 @@ function loadMeters() {
     .then((response) => {
       meters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      meters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -209,8 +214,8 @@ function loadDevices() {
     .then((response) => {
       devices.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      devices.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -219,8 +224,8 @@ function loadDataSources() {
     .then((response) => {
       datasources.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      datasources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -229,8 +234,8 @@ function loadDataSourcePoints() {
     .then((response) => {
       points.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      points.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

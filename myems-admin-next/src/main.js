@@ -3,6 +3,7 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import router from './router';
 import { setupI18n } from './locales';
+import { writeDirective } from '@/directives/write';
 
 // Inspinia/Bootstrap theme migrated from myems-admin (milestones M1/M3).
 // Import order matches myems-admin/index.html <link> order;
@@ -21,6 +22,7 @@ async function bootstrap() {
   app.use(createPinia());
   await setupI18n(app);
   app.use(router);
+  app.directive('write', writeDirective);
 
   app.mount('#app');
 }

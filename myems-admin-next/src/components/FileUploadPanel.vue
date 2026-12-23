@@ -18,7 +18,7 @@
     @drop.prevent="onDrop"
   >
     <div class="dz-default dz-message">
-      <span>Click(or Drop) to add files</span>
+      <span>{{ t('SETTING.CLICK_OR_DROP_FILES') }}</span>
     </div>
     <input
       ref="fileInput"
@@ -32,6 +32,8 @@
 
 <script setup>
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { useToaster } from '@/composables/useToaster';
 
 const props = defineProps({
   accept: { type: String, default: '.xlsx' },
@@ -40,6 +42,8 @@ const props = defineProps({
 
 const emit = defineEmits(['select']);
 
+const { t } = useI18n();
+const toaster = useToaster();
 const fileInput = ref(null);
 const dragOver = ref(false);
 
@@ -75,9 +79,21 @@ function acceptFile(file) {
     .filter(Boolean);
   const lowerName = file.name.toLowerCase();
   if (extensions.length && !extensions.some((ext) => lowerName.endsWith(ext))) {
+    toaster.pop({
+      type: 'error',
+      title: t('API.ERROR'),
+      body: t('SETTING.FILE_TYPE_NOT_ALLOWED'),
+      showCloseButton: true
+    });
     return;
   }
   if (file.size > props.maxSizeMb * 1024 * 1024) {
+    toaster.pop({
+      type: 'error',
+      title: t('API.ERROR'),
+      body: t('SETTING.FILE_TOO_LARGE'),
+      showCloseButton: true
+    });
     return;
   }
   emit('select', file);

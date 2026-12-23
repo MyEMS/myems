@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "風電廠名稱已使用",
     "WIND_FARM_NOT_FOUND": "未找到風場",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "工作日曆名稱已使用",
-    "WORKING_CALENDAR_NOT_FOUND": "工作日曆不存在"
+    "WORKING_CALENDAR_NOT_FOUND": "工作日曆不存在",
+    "NETWORK_ERROR": "網路錯誤",
+    "REQUEST_TIMEOUT": "請求超時"
   },
   "COMMON": {
     "EXPLAIN": "業務說明",
@@ -1522,8 +1524,8 @@
     "INPUT_POSTAL_CODE": "輸入郵編",
     "INPUT_CAPACITY": "輸入容量",
     "INPUT_NOMINAL_VOLTAGE": "輸入標稱電壓",
-    "INPUT_LATITUDE": "輸入經度",
-    "INPUT_LONGITUDE": "輸入維度",
+    "INPUT_LATITUDE": "輸入緯度",
+    "INPUT_LONGITUDE": "輸入經度",
     "INPUT_SERIAL_NUMBER": "輸入序列號",
     "INPUT_SVG": "輸入SVG",
     "BATTERY_STATE_POINT": "電池狀態數據點",
@@ -1617,8 +1619,8 @@
     "IS_COST_DATA_DISPLAYED": "是否顯示成本數據",
     "INPUT_ADDRESS": "輸入地址",
     "INPUT_CAPACITY": "輸入容量",
-    "INPUT_LATITUDE": "輸入經度",
-    "INPUT_LONGITUDE": "輸入維度",
+    "INPUT_LATITUDE": "輸入緯度",
+    "INPUT_LONGITUDE": "輸入經度",
     "INPUT_SVG": "輸入SVG",
     "BIND_USER": "綁定用戶",
     "PHASE_OF_LIFECYCLE": "階段",
@@ -1636,8 +1638,8 @@
     "SVG": "SVG",
     "INPUT_ADDRESS": "輸入地址",
     "INPUT_RATED_POWER": "輸入額定功率",
-    "INPUT_LATITUDE": "輸入經度",
-    "INPUT_LONGITUDE": "輸入維度",
+    "INPUT_LATITUDE": "輸入緯度",
+    "INPUT_LONGITUDE": "輸入經度",
     "INPUT_SVG": "輸入SVG"
   },
   "ADVANCED_REPORT": {
@@ -1666,8 +1668,8 @@
     "IS_COST_DATA_DISPLAYED": "是否顯示成本數據",
     "INPUT_ADDRESS": "輸入地址",
     "INPUT_CAPACITY": "輸入容量",
-    "INPUT_LATITUDE": "輸入經度",
-    "INPUT_LONGITUDE": "輸入維度",
+    "INPUT_LATITUDE": "輸入緯度",
+    "INPUT_LONGITUDE": "輸入經度",
     "INPUT_STATION_CODE": "輸入電站代碼",
     "INPUT_RATED_POWER": "輸入額定功率",
     "INPUT_SVG": "輸入SVG",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "調度策略",
     "SCHEDULE_START_TIME": "調度開始時間",
     "SCHEDULE_END_TIME": "調度結束時間",
-    "SCHEDULE_POWER": "調度功率"
+    "SCHEDULE_POWER": "調度功率",
+    "EDIT_TENANT": "編輯租戶",
+    "EDIT_TENANT_TYPE": "編輯租戶類型",
+    "INVALID_INPUT_HINT": "輸入的數值不正確，數值範圍為0到999999",
+    "CLICK_OR_DROP_FILES": "點擊（或拖放）添加文件",
+    "FILE_TYPE_NOT_ALLOWED": "不允許的文件類型",
+    "FILE_TOO_LARGE": "文件過大"
   }
 }

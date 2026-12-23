@@ -1,6 +1,7 @@
 <template>
   <div class="panel-body">
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addControlMode"
@@ -9,6 +10,7 @@
       {{ t('SETTING.ADD_CONTROL_MODE') }}
     </a>
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       style="margin-left: 4px"
@@ -28,11 +30,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editControlMode(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -45,6 +49,7 @@
           @click.prevent="exportControlMode(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -88,6 +93,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -150,8 +156,8 @@ function loadControlModes() {
     .then((response) => {
       controlmodes.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      controlmodes.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -227,8 +233,9 @@ function exportControlMode(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 

@@ -9,7 +9,7 @@
       :selected-space-id="selectedSpaceId"
       :enabled="isSpaceSelected"
       :bound-title="boundTitle"
-      :source-title="t('SENSOR.SENSOR')"
+      :source-title="t('COMMON.SENSOR')"
       bound-body-class="maxheight"
       source-panel-class="primary"
       source-button-class="info"

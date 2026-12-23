@@ -157,6 +157,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"
@@ -217,7 +218,10 @@ const canSave = computed(
   () =>
     Boolean(model.name) &&
     Boolean(model.display_name) &&
-    EMAIL_RE.test(String(model.email).toLowerCase())
+    EMAIL_RE.test(String(model.email).toLowerCase()) &&
+    Boolean(model.account_expiration_datetime) &&
+    Boolean(model.password_expiration_datetime) &&
+    (model.is_admin || (model.privilege_id !== null && model.privilege_id !== ''))
 );
 
 function ok() {

@@ -54,6 +54,7 @@
             <!-- legacy ng-show="is_show_add_node": only after a diagram is picked -->
             <a
               v-if="currentDiagram"
+              v-write
               class="btn btn-primary btn-rounded btn-outline"
               href="#"
               @click.prevent="addNode"
@@ -67,11 +68,13 @@
             >
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editNode(row)"
                 >{{ t('SETTING.EDIT') }}</a>
                 <a
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   style="margin-left:4px"
@@ -105,6 +108,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -154,8 +158,8 @@ function loadDiagrams() {
     .then((response) => {
       diagrams.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      diagrams.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -164,8 +168,8 @@ function loadNodes(diagramId) {
     .then((response) => {
       nodes.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      nodes.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

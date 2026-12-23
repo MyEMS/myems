@@ -1,4 +1,7 @@
 import { getUser, removeUser } from '@/utils/storage';
+import { isCompleteAdminSession } from '@/utils/adminSession';
+
+export { isCompleteAdminSession };
 
 /**
  * Global navigation guards, ported from the legacy $transitions.onStart /
@@ -6,12 +9,17 @@ import { getUser, removeUser } from '@/utils/storage';
  */
 export function setupGuards(router) {
   router.beforeEach((to) => {
+    const user = getUser();
     if (to.meta && to.meta.requiresAuth === false) {
+      // A live admin session should not sit on the login page: leaving the
+      // admin layout used to drop the idle cookie and force a logout.
+      if (to.name === 'login' && isCompleteAdminSession(user)) {
+        return { path: '/settings/space' };
+      }
       return true;
     }
-    const user = getUser();
-    if (!user || user.is_admin === false) {
-      // Mirror the legacy behavior: drop invalid session and back to login
+    if (!isCompleteAdminSession(user)) {
+      // Drop incomplete or non-admin local sessions and return to login
       removeUser();
       return { name: 'login' };
     }

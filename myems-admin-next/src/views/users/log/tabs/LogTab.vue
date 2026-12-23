@@ -24,8 +24,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
-import { useToaster } from '@/composables/useToaster';
 import { listLogs } from '@/api/log';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // Operation logs tab, 1:1 against myems-admin views/users/log/log.html
 // (LogController + LogService): a single read-only table, no add/edit/delete,
@@ -36,7 +36,6 @@ defineProps({
 });
 
 const { t } = useI18n();
-const toaster = useToaster();
 
 const logs = ref([]);
 
@@ -56,17 +55,7 @@ function loadLogs() {
       logs.value = response.status === 200 && Array.isArray(response.data) ? response.data : [];
     })
     .catch((err) => {
-      logs.value = [];
-      if (err && err.description) {
-        toaster.pop({
-          type: 'error',
-          // legacy referenced TOASTER.ERROR_TITLE, which the bundle never
-          // defines; reuse the existing API.ERROR phrase as the title.
-          title: t('API.ERROR'),
-          body: t(err.description),
-          showCloseButton: true,
-        });
-      }
+      notifyLoadError(err);
     });
 }
 

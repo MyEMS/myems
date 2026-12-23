@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import MeterBindPanel from '@/components/MeterBindPanel.vue';
@@ -90,8 +91,8 @@ function loadStations() {
         loadBoundContainers(selectedId);
       }
     })
-    .catch(() => {
-      energystoragepowerstations.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -100,8 +101,8 @@ function loadContainers() {
     .then((response) => {
       energystoragecontainers.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      energystoragecontainers.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -110,8 +111,8 @@ function loadBoundContainers(stationId) {
     .then((response) => {
       stationcontainers.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      stationcontainers.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

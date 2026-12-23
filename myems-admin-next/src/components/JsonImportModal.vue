@@ -71,6 +71,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!data"
@@ -89,6 +90,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from './CollapseAlert.vue';
+import { isImportPayload } from '@/utils/jsonImport';
 
 const props = defineProps({
   description: { type: String, default: '' },
@@ -114,6 +116,10 @@ function ok() {
   try {
     parsed = JSON.parse(data.value);
   } catch {
+    error.value = t('SETTING.INVALID_FORMAT');
+    return;
+  }
+  if (!isImportPayload(parsed)) {
     error.value = t('SETTING.INVALID_FORMAT');
     return;
   }

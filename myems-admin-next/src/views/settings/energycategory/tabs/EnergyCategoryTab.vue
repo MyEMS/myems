@@ -5,6 +5,7 @@
       :more-text="t('SETTING.CATEGORY_DESCRIPTION_MORE')"
     />
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addCategory"
@@ -20,11 +21,13 @@
     >
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editCategory(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 6px"

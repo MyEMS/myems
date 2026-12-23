@@ -52,6 +52,7 @@
                  uses EQUIPMENT.ADD_PARAMETER like the legacy template. -->
             <a
               v-show="is_show_add_parameter"
+              v-write
               class="btn btn-primary btn-rounded btn-outline"
               href="#"
               @click.prevent="addParameter"
@@ -80,11 +81,13 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editParameter(row)"
                 >{{ t('SETTING.EDIT') }}</a>
                 <a
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   style="margin-left: 4px"
@@ -120,6 +123,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -196,8 +200,8 @@ function loadCombinedEquipments() {
         }
       }
     })
-    .catch(() => {
-      combinedequipments.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -215,7 +219,10 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {}),
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      }),
     listOfflineMeters()
       .then((response) => {
         if (response.status === 200) {
@@ -224,7 +231,10 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {}),
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      }),
     listVirtualMeters()
       .then((response) => {
         if (response.status === 200) {
@@ -233,9 +243,14 @@ function loadMergedMeters() {
           });
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        notifyLoadError(err);
+        throw err;
+      })
   ]).then(() => {
     mergedMeters.value = merged;
+  }).catch(() => {
+    // Keep the previous merged meter list when any source fails to load.
   });
 }
 
@@ -245,8 +260,8 @@ function loadParameters(combinedEquipmentId) {
     .then((response) => {
       combinedequipmentparameters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      combinedequipmentparameters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -292,7 +307,10 @@ function fetchPoints(combinedEquipmentId, shouldGetBoundPoints) {
       }
       return shouldGetBoundPoints ? getBoundPointsFromParameters() : [];
     })
-    .catch(() => (shouldGetBoundPoints ? getBoundPointsFromParameters() : []));
+    .catch((err) => {
+      notifyLoadError(err);
+      return shouldGetBoundPoints ? getBoundPointsFromParameters() : [];
+    });
 }
 
 function onCombinedEquipmentChange(event) {
@@ -304,7 +322,7 @@ function onCombinedEquipmentChange(event) {
     // legacy changeCombinedEquipment: getParametersByCombinedEquipmentID(id,
     // true) refreshes the datasource points after the parameters arrived
     loadParameters(combinedEquipment.id);
-    fetchPoints(combinedEquipment.id, false).catch(() => {});
+      fetchPoints(combinedEquipment.id, false);
   } else {
     is_show_add_parameter.value = false;
     combinedequipmentparameters.value = [];
@@ -437,11 +455,11 @@ function reloadParametersAndPoints() {
     .then((response) => {
       combinedequipmentparameters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      combinedequipmentparameters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     })
     .finally(() => {
-      fetchPoints(combinedEquipment.id, false).catch(() => {});
+      fetchPoints(combinedEquipment.id, false);
     });
 }
 
@@ -460,7 +478,7 @@ watch(
   () => props.datasourceVersion,
   () => {
     if (currentCombinedEquipment.value && currentCombinedEquipment.value.id) {
-      fetchPoints(currentCombinedEquipment.value.id, false).catch(() => {});
+      fetchPoints(currentCombinedEquipment.value.id, false);
     }
   }
 );

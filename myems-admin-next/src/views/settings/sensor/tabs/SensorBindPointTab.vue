@@ -58,6 +58,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -127,8 +128,8 @@ function loadSensors() {
         }
       }
     })
-    .catch(() => {
-      sensors.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -137,8 +138,8 @@ function loadSensorPoints(sensorId) {
     .then((response) => {
       sensorpoints.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      sensorpoints.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -151,8 +152,8 @@ function loadDataSources() {
         loadPoints(currentDataSourceId.value);
       }
     })
-    .catch(() => {
-      datasources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -161,8 +162,8 @@ function loadPoints(dataSourceId) {
     .then((response) => {
       allPoints.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      allPoints.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

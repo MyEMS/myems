@@ -57,6 +57,14 @@ export async function submitLogin(user, captcha, captchaText, refreshCaptcha) {
     const account = user && user.name ? user.name.trim() : '';
     const response = await authApi.login(account, user ? user.password : '');
     if (!response.data.is_admin) {
+      // myems-api writes tbl_sessions before the admin UI can reject the
+      // account. Drop that server session so a non-admin login does not
+      // leave a live token behind.
+      try {
+        await authApi.logoutWithCredentials(response.data.uuid, response.data.token);
+      } catch {
+        // Local rejection still stands if the logout call fails.
+      }
       errorToast(
         'TOASTER.LOGIN_FAILURE',
         'TOASTER.LOGIN_FAILED_WITHOUT_ADMINISTRATOR_PRIVILEGES'
@@ -84,7 +92,13 @@ export async function submitLogin(user, captcha, captchaText, refreshCaptcha) {
  * Logout, identical behavior on success and failure: the local session is always
  * cleared and the user lands on /login (legacy login.controller.js L89-117).
  */
+let loggingOut = false;
+
 export async function logout() {
+  if (loggingOut) {
+    return;
+  }
+  loggingOut = true;
   const userStore = useUserStore();
   try {
     await authApi.logout();
@@ -97,6 +111,7 @@ export async function logout() {
   } finally {
     userStore.signOut();
     removeLoginCookie();
+    loggingOut = false;
     router.push('/login');
   }
 }

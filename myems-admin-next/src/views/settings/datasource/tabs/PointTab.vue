@@ -37,6 +37,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addPoint"
@@ -45,9 +46,10 @@
           {{ t('SETTING.ADD_POINT') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
-          @click.prevent="importing = true"
+          @click.prevent="openImport"
         >
           <i class="fa fa-plus-circle" />
           {{ t('SETTING.IMPORT') }}
@@ -59,7 +61,7 @@
           type="text"
           class="form-control m-b-xs"
           :placeholder="t('SETTING.SEARCH')"
-          @keyup="searchPoints"
+          @input="searchPoints"
         >
       </div>
     </div>
@@ -134,11 +136,13 @@
           </td>
           <td class="text-center">
             <a
+              v-write
               class="btn btn-primary btn-rounded btn-xs"
               href="#"
               @click.prevent="editPoint(point)"
             >{{ t('SETTING.EDIT') }}</a>
             <a
+              v-write
               class="btn btn-danger btn-rounded btn-xs"
               href="#"
               style="margin-left: 4px"
@@ -151,6 +155,7 @@
               @click.prevent="exportPoint(point)"
             >{{ t('SETTING.EXPORT') }}</a>
             <a
+              v-write
               class="btn btn-danger btn-rounded btn-xs"
               href="#"
               style="margin-left: 4px"
@@ -255,6 +260,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -360,6 +366,17 @@ watch(totalPages, (total) => {
 
 // getAllDataSources: first load picks the first data source; later loads keep
 // the current selection when it still exists, otherwise reset.
+function reloadPointsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchPoints();
+    return;
+  }
+  if (currentDataSource.value) {
+    loadPointsByDataSource(currentDataSource.value);
+  }
+}
+
 function loadDataSources() {
   listDataSources()
     .then((response) => {
@@ -386,21 +403,29 @@ function loadDataSources() {
         dataSources.value = [];
       }
     })
-    .catch(() => {
-      dataSources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
 // getPointsByDataSourceID
+const pointsGate = createLatestGate();
+
 function loadPointsByDataSource(id) {
+  const requestSeq = pointsGate.next();
   listPointsByDataSource(id)
     .then((response) => {
+      if (!pointsGate.isCurrent(requestSeq)) {
+        return;
+      }
       points.value = response.status === 200 && Array.isArray(response.data) ? response.data : [];
       currentPage.value = 1;
     })
-    .catch(() => {
-      points.value = [];
-      currentPage.value = 1;
+    .catch((err) => {
+      if (!pointsGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -418,14 +443,20 @@ function searchPoints() {
       currentPage.value = 1;
       return;
     }
+    const requestSeq = pointsGate.next();
     searchPointsApi(keyword, currentDataSource.value)
       .then((response) => {
+        if (!pointsGate.isCurrent(requestSeq)) {
+          return;
+        }
         points.value = response.status === 200 ? response.data : [];
         currentPage.value = 1;
       })
-      .catch(() => {
-        points.value = [];
-        currentPage.value = 1;
+      .catch((err) => {
+        if (!pointsGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -447,8 +478,30 @@ function objectTypeLabel(type) {
   return type ? t('POINT.' + type) : '';
 }
 
+function requireDataSource() {
+  if (currentDataSource.value) {
+    return true;
+  }
+  toaster.pop({
+    type: 'warning',
+    body: t('DATA_SOURCE.SELECT_DATA_SOURCE'),
+    showCloseButton: true
+  });
+  return false;
+}
+
 function addPoint() {
+  if (!requireDataSource()) {
+    return;
+  }
   modal.value = { operation: 'add', point: null };
+}
+
+function openImport() {
+  if (!requireDataSource()) {
+    return;
+  }
+  importing.value = true;
 }
 
 function editPoint(row) {
@@ -457,6 +510,9 @@ function editPoint(row) {
 
 // Legacy ok(): the point is created/updated for the selected data source.
 function onModalSave(point) {
+  if (!requireDataSource()) {
+    return;
+  }
   const isEdit = modal.value.operation === 'edit';
   modal.value = null;
   point.data_source_id = currentDataSource.value;
@@ -470,7 +526,7 @@ function onModalSave(point) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadPointsByDataSource(currentDataSource.value);
+      reloadPointsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -498,7 +554,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadPointsByDataSource(currentDataSource.value);
+      reloadPointsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -520,8 +576,9 @@ function exportPoint(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -537,7 +594,9 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadPointsByDataSource(currentDataSource.value);
+      if (currentDataSource.value) {
+        reloadPointsList();
+      }
     })
     .catch((err) => {
       toaster.pop({
@@ -559,7 +618,7 @@ function clonePoint(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadPointsByDataSource(currentDataSource.value);
+      reloadPointsList();
     })
     .catch((err) => {
       toaster.pop({

@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "ชื่อฟาร์มลมถูกใช้แล้ว",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "ชื่อปฏิทินการทำงานถูกใช้แล้ว",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "ข้อผิดพลาดเครือข่าย",
+    "REQUEST_TIMEOUT": "คำขอหมดเวลา"
   },
   "COMMON": {
     "EXPLAIN": "คำอธิบายธุรกิจ",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "กำหนดการ",
     "SCHEDULE_START_TIME": "เวลาสิ้นสุด",
     "SCHEDULE_END_TIME": "เวลาเริ่มต้น",
-    "SCHEDULE_POWER": "พลัง"
+    "SCHEDULE_POWER": "พลัง",
+    "EDIT_TENANT": "แก้ไขผู้เช่า",
+    "EDIT_TENANT_TYPE": "แก้ไขประเภทผู้เช่า",
+    "INVALID_INPUT_HINT": "ตัวเลขที่ป้อนไม่ถูกต้องโดยมีค่าตั้งแต่ 0 ถึง 999,999",
+    "CLICK_OR_DROP_FILES": "คลิก (หรือวาง) เพื่อเพิ่มไฟล์",
+    "FILE_TYPE_NOT_ALLOWED": "ไม่อนุญาตประเภทไฟล์นี้",
+    "FILE_TOO_LARGE": "ไฟล์มีขนาดใหญ่เกินไป"
   }
 }

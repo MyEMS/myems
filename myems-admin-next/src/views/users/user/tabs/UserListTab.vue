@@ -3,6 +3,7 @@
     <div class="row">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addUser"
@@ -40,12 +41,14 @@
       <template #cell-action="{ row }">
         <a
           v-if="canManageUser(row)"
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editUser(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
           v-if="canManageUser(row) && row.name !== 'administrator'"
+          v-write
           class="btn btn-info btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -53,6 +56,7 @@
         >{{ t('USER.RESET_PASSWORD') }}</a>
         <a
           v-if="canManageUser(row) && row.name !== 'administrator'"
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -60,6 +64,7 @@
         >{{ t('SETTING.DELETE') }}</a>
         <a
           v-if="canManageUser(row) && row.is_locked"
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -107,13 +112,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
 import AppConfirm from '@/components/AppConfirm.vue';
 import UserModal from '@/components/modals/UserModal.vue';
 import ResetPasswordModal from '@/components/modals/ResetPasswordModal.vue';
 import { useToaster } from '@/composables/useToaster';
+import { createLatestGate, notifyLoadError, reloadKeepingSearch } from '@/utils/listLoad';
 import { useUserStore } from '@/stores/user';
 import {
   listUsers,
@@ -174,14 +180,44 @@ function canManageUser(row) {
   return !!cur && cur.id === 1;
 }
 
+const usersGate = createLatestGate();
+
 function loadUsers() {
+  const requestSeq = usersGate.next();
   listUsers()
     .then((response) => {
+      if (!usersGate.isCurrent(requestSeq)) {
+        return;
+      }
       users.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      users.value = [];
+    .catch((err) => {
+      if (!usersGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
+}
+
+function searchUsersNow(keyword) {
+  const requestSeq = usersGate.next();
+  searchUsers(keyword)
+    .then((response) => {
+      if (!usersGate.isCurrent(requestSeq)) {
+        return;
+      }
+      users.value = response.status === 200 ? response.data : [];
+    })
+    .catch((err) => {
+      if (!usersGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
+    });
+}
+
+function reloadUserList() {
+  reloadKeepingSearch(searchKeyword.value, loadUsers, searchUsersNow);
 }
 
 function loadPrivileges() {
@@ -189,8 +225,8 @@ function loadPrivileges() {
     .then((response) => {
       privileges.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      privileges.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -202,13 +238,7 @@ function onSearchInput() {
       loadUsers();
       return;
     }
-    searchUsers(keyword)
-      .then((response) => {
-        users.value = response.status === 200 ? response.data : [];
-      })
-      .catch(() => {
-        users.value = [];
-      });
+    searchUsersNow(keyword);
   }, 300);
 }
 
@@ -222,18 +252,18 @@ function editUser(row) {
 
 function onModalSave(user) {
   const isEdit = modal.value.operation === 'edit';
-  modal.value = null;
   const template = t('SETTING.USER');
   const request = isEdit ? updateUser(user) : createUser(user);
   request
     .then(() => {
+      modal.value = null;
       toaster.pop({
         type: 'success',
         title: t('TOASTER.SUCCESS_TITLE'),
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadUsers();
+      reloadUserList();
     })
     .catch((err) => {
       toaster.pop({
@@ -250,17 +280,17 @@ function resetPasswordUser(row) {
 }
 
 function onResetSave(payload) {
-  resetting.value = null;
   const template = t('SETTING.USER');
   resetPassword(payload.name, payload.password)
     .then(() => {
+      resetting.value = null;
       toaster.pop({
         type: 'success',
         title: t('TOASTER.SUCCESS_TITLE'),
         body: t('TOASTER.SUCCESS_UPDATE_BODY', { template }),
         showCloseButton: true
       });
-      loadUsers();
+      reloadUserList();
     })
     .catch((err) => {
       toaster.pop({
@@ -288,7 +318,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadUsers();
+      reloadUserList();
     })
     .catch((err) => {
       toaster.pop({
@@ -316,7 +346,7 @@ function onUnlockConfirmed() {
         body: t('TOASTER.SUCCESS_UNLOCK_BODY', { template }),
         showCloseButton: true
       });
-      loadUsers();
+      reloadUserList();
     })
     .catch((err) => {
       toaster.pop({
@@ -330,11 +360,17 @@ function onUnlockConfirmed() {
 
 watch(
   () => props.version,
-  () => loadUsers()
+  () => reloadUserList()
 );
 
 onMounted(() => {
   loadUsers();
   loadPrivileges();
+});
+
+onBeforeUnmount(() => {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
 });
 </script>

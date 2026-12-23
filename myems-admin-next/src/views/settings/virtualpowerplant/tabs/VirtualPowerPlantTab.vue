@@ -1,6 +1,7 @@
 <template>
   <div class="panel-body">
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addVirtualPowerPlant"
@@ -9,6 +10,7 @@
       {{ t('SETTING.ADD_VIRTUAL_POWER_PLANT') }}
     </a>
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       style="margin-left: 4px"
@@ -31,11 +33,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editVirtualPowerPlant(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -48,6 +52,7 @@
           @click.prevent="exportVirtualPowerPlant(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -94,6 +99,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -166,8 +172,8 @@ function loadVirtualPowerPlants() {
     .then((response) => {
       virtualpowerplants.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      virtualpowerplants.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -176,8 +182,8 @@ function loadCostCenters() {
     .then((response) => {
       costcenters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      costcenters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -186,8 +192,8 @@ function loadPoints() {
     .then((response) => {
       points.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      points.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -196,8 +202,8 @@ function loadSVGs() {
     .then((response) => {
       svgs.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      svgs.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -278,8 +284,9 @@ function exportVirtualPowerPlant(row) {
     .then((response) => {
       exportData.value = response.status === 200 ? JSON.stringify(response.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 

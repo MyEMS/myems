@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addOfflineMeter"
@@ -15,6 +16,7 @@
           {{ t('SETTING.ADD_OFFLINE_METER') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -57,11 +59,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editOfflineMeter(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -74,6 +78,7 @@
           @click.prevent="exportOfflineMeter(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -122,6 +127,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -202,13 +208,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadOfflineMetersList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchOfflineMeters();
+    return;
+  }
+  loadOfflineMeters();
+}
+
 function loadOfflineMeters() {
+  const requestSeq = listGate.next();
   listOfflineMeters()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       offlinemeters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      offlinemeters.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -217,8 +241,8 @@ function loadEnergyItems() {
     .then((response) => {
       energyItems.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      energyItems.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -233,12 +257,19 @@ function searchOfflineMeters() {
       loadOfflineMeters();
       return;
     }
+    const requestSeq = listGate.next();
     searchOfflineMetersApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         offlinemeters.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        offlinemeters.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -265,7 +296,7 @@ function onModalSave(offlineMeter) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadOfflineMeters();
+      reloadOfflineMetersList();
       emit('changed');
     })
     .catch((err) => {
@@ -294,7 +325,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadOfflineMeters();
+      reloadOfflineMetersList();
       emit('changed');
     })
     .catch((err) => {
@@ -317,8 +348,9 @@ function exportOfflineMeter(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -334,7 +366,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadOfflineMeters();
+      reloadOfflineMetersList();
       emit('changed');
     })
     .catch((err) => {
@@ -357,7 +389,7 @@ function cloneOfflineMeter(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadOfflineMeters();
+      reloadOfflineMetersList();
       emit('changed');
     })
     .catch((err) => {

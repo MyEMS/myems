@@ -30,6 +30,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -119,8 +120,8 @@ function loadCombinedEquipments() {
         loadCombinedEquipmentDataSources(selectedId);
       }
     })
-    .catch(() => {
-      combinedequipments.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -129,8 +130,8 @@ function loadDataSources() {
     .then((response) => {
       datasources.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      datasources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -139,8 +140,8 @@ function loadCombinedEquipmentDataSources(combinedEquipmentId) {
     .then((response) => {
       combinedequipmentdatasources.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      combinedequipmentdatasources.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

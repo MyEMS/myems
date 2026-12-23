@@ -72,6 +72,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import WechatMessageTab from './tabs/WechatMessageTab.vue';
 import { listWechatMessages } from '@/api/wechatmessage';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // "WeChat Alarms" page (menu item /fdd/wechatmessage), a port of
 // views/fdd/wechatmessage.html + WechatMessageMaster/Option/Message
@@ -119,9 +120,8 @@ function execute() {
     .then((response) => {
       rows.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      // legacy only broadcasts data on HTTP 200; failures leave it empty
-      rows.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
