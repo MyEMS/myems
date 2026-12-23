@@ -275,6 +275,7 @@
                       </td>
                       <td class="text-center sm">
                         <a
+                          v-write
                           class="btn btn-primary btn-rounded btn-xs"
                           href="#"
                           @click.prevent="addVariable"
@@ -301,6 +302,7 @@
                       </td>
                       <td class="text-center sm">
                         <a
+                          v-write
                           class="btn btn-danger btn-rounded btn-xs"
                           href="#"
                           @click.prevent="deleteVariable(index)"
@@ -321,6 +323,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"

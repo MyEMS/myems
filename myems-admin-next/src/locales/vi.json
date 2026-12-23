@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Tên trang trại gió đã được sử dụng",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Tên lịch làm việc đã được sử dụng",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "Lỗi mạng",
+    "REQUEST_TIMEOUT": "Hết thời gian yêu cầu"
   },
   "COMMON": {
     "EXPLAIN": "Giải thích nghiệp vụ",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Lịch trình",
     "SCHEDULE_START_TIME": "Thời gian kết thúc",
     "SCHEDULE_END_TIME": "Thời gian bắt đầu",
-    "SCHEDULE_POWER": "Quyền lực"
+    "SCHEDULE_POWER": "Quyền lực",
+    "EDIT_TENANT": "Chỉnh sửa đối tượng thuê",
+    "EDIT_TENANT_TYPE": "Sửa loại người thuê",
+    "INVALID_INPUT_HINT": "Giá trị đầu vào không chính xác, phạm vi từ 0 đến 999999",
+    "CLICK_OR_DROP_FILES": "Nhấp (hoặc thả) để thêm tệp",
+    "FILE_TYPE_NOT_ALLOWED": "Loại tệp không được phép",
+    "FILE_TOO_LARGE": "Tệp quá lớn"
   }
 }

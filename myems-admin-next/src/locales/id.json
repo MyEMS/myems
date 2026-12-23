@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Nama pembangkit angin sudah digunakan",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Nama kalender kerja sudah digunakan",
-    "WORKING_CALENDAR_NOT_FOUND": "Kalender kerja tidak ada"
+    "WORKING_CALENDAR_NOT_FOUND": "Kalender kerja tidak ada",
+    "NETWORK_ERROR": "Kesalahan jaringan",
+    "REQUEST_TIMEOUT": "Permintaan habis waktu"
   },
   "COMMON": {
     "EXPLAIN": "Penjelasan Bisnis",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Jadwal",
     "SCHEDULE_START_TIME": "Akhir waktu",
     "SCHEDULE_END_TIME": "Waktu mulai",
-    "SCHEDULE_POWER": "Kekuatan"
+    "SCHEDULE_POWER": "Kekuatan",
+    "EDIT_TENANT": "Edit Penyewa",
+    "EDIT_TENANT_TYPE": "Edit Jenis Penyewa",
+    "INVALID_INPUT_HINT": "Nilai yang dimasukkan tidak benar, berkisar dari 0 hingga 999999",
+    "CLICK_OR_DROP_FILES": "Klik (atau jatuhkan) untuk menambahkan file",
+    "FILE_TYPE_NOT_ALLOWED": "Jenis file tidak diizinkan",
+    "FILE_TOO_LARGE": "File terlalu besar"
   }
 }

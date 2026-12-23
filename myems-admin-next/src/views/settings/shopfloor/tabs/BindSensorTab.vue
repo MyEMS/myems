@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -79,19 +80,19 @@ const source = computed(() =>
 function loadShopfloors() {
   listShopfloors()
     .then((r) => { shopfloors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadSensors() {
   listSensors()
     .then((r) => { sensors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { sensors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadShopfloorSensors(sid) {
   listShopfloorSensors(sid)
     .then((r) => { shopfloorsensors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloorsensors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onShopfloorChange(shopfloor) {

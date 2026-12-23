@@ -224,6 +224,7 @@
               {{ t('SETTING.CANCEL') }}
             </button>
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               :disabled="!canSave"
@@ -300,12 +301,16 @@ const dirty = reactive({ name: false, display_name: false, email: false });
 
 const emailValid = computed(() => EMAIL_RE.test(String(model.email).toLowerCase()));
 
-// legacy isSaveDisabled: a privilege is required unless the account is admin
+// a privilege is required unless the account is admin; add also requires a
+// password and both expiration timestamps (the API rejects empty values)
 const canSave = computed(
   () =>
     Boolean(model.name) &&
     Boolean(model.display_name) &&
     emailValid.value &&
+    Boolean(model.account_expiration_datetime) &&
+    Boolean(model.password_expiration_datetime) &&
+    (props.operation !== 'add' || Boolean(model.password)) &&
     (model.is_admin || model.privilege_id !== null)
 );
 

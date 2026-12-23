@@ -13,6 +13,7 @@ export const useUserStore = defineStore('user', {
   getters: {
     isLoggedIn: (state) => !!(state.currentUser && state.currentUser.uuid && state.currentUser.token),
     isAdmin: (state) => !!(state.currentUser && state.currentUser.is_admin),
+    isReadOnly: (state) => !!(state.currentUser && state.currentUser.is_read_only),
     uuid: (state) => (state.currentUser ? state.currentUser.uuid : null),
     token: (state) => (state.currentUser ? state.currentUser.token : null),
     displayName: (state) =>

@@ -27,6 +27,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -76,19 +77,19 @@ const source = computed(() =>
 function loadShopfloors() {
   listShopfloors()
     .then((r) => { shopfloors.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloors.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadWorkingCalendars() {
   listAllWorkingCalendars()
     .then((r) => { workingCalendars.value = r.status === 200 ? r.data : []; })
-    .catch(() => { workingCalendars.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadShopfloorWC(sid) {
   listShopfloorWorkingCalendars(sid)
     .then((r) => { shopfloorwcs.value = r.status === 200 ? r.data : []; })
-    .catch(() => { shopfloorwcs.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onShopfloorChange(shopfloor) {

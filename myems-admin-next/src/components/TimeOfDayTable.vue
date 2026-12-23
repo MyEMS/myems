@@ -104,6 +104,7 @@
         </td>
         <td class="text-center sm">
           <a
+            v-write
             class="btn btn-primary btn-rounded btn-xs"
             href="#"
             @click.prevent="onAdd"
@@ -133,6 +134,7 @@
         </td>
         <td class="text-center sm">
           <a
+            v-write
             class="btn btn-danger btn-rounded btn-xs"
             href="#"
             @click.prevent="$emit('remove', index)"

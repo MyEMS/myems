@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "اسم مزرعة الرياح مستخدم بالفعل",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "اسم تقويم العمل قيد الاستخدام بالفعل",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "خطأ في الشبكة",
+    "REQUEST_TIMEOUT": "انتهت مهلة الطلب"
   },
   "COMMON": {
     "EXPLAIN": "وصف العمل",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "جدول",
     "SCHEDULE_START_TIME": "وقت النهاية",
     "SCHEDULE_END_TIME": "وقت البدء",
-    "SCHEDULE_POWER": "قوة"
+    "SCHEDULE_POWER": "قوة",
+    "EDIT_TENANT": "تحرير المستأجر",
+    "EDIT_TENANT_TYPE": "تحرير نوع المستأجر",
+    "INVALID_INPUT_HINT": "القيمة المدخلة غير صحيحة ، مجموعة من 0 إلى 999999",
+    "CLICK_OR_DROP_FILES": "انقر (أو أفلت) لإضافة ملفات",
+    "FILE_TYPE_NOT_ALLOWED": "نوع الملف غير مسموح به",
+    "FILE_TOO_LARGE": "الملف كبير جدًا"
   }
 }

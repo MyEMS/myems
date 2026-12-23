@@ -18,6 +18,7 @@
                 <div class="row">
                   <div class="col-md-3">
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-outline"
                       href="#"
                       @click.prevent="addContact"
@@ -45,11 +46,13 @@
                   </template>
                   <template #cell-action="{ row }">
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-xs"
                       href="#"
                       @click.prevent="editContact(row)"
                     >{{ t('SETTING.EDIT') }}</a>
                     <a
+                      v-write
                       class="btn btn-danger btn-rounded btn-xs"
                       href="#"
                       style="margin-left: 4px"
@@ -85,6 +88,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -123,13 +127,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadContactsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchContacts();
+    return;
+  }
+  loadContacts();
+}
+
 function loadContacts() {
+  const requestSeq = listGate.next();
   listContacts()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       contacts.value = response.data;
     })
-    .catch(() => {
-      contacts.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -141,15 +163,22 @@ function searchContacts() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadContacts();
+      reloadContactsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchContactsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         contacts.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        contacts.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -176,7 +205,7 @@ function onModalSave(contact) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadContacts();
+      reloadContactsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -204,7 +233,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadContacts();
+      reloadContactsList();
     })
     .catch((err) => {
       toaster.pop({

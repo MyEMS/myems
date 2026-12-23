@@ -902,7 +902,9 @@
     "WIND_FARM_NOT_FOUND": "Windpark nicht gefunden",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Der Name des Arbeitskalenders ist bereits in Verwendung",
     "WORKING_CALENDAR_NOT_FOUND": "Arbeitskalender nicht gefunden",
-    "INVALID_REPORT_NAME": "Ungültiger Berichtsname"
+    "INVALID_REPORT_NAME": "Ungültiger Berichtsname",
+    "NETWORK_ERROR": "Netzwerkfehler",
+    "REQUEST_TIMEOUT": "Zeitüberschreitung der Anfrage"
   },
   "COMMON": {
     "EXPLAIN": "Geschäftliche Beschreibung",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Zeitplan",
     "SCHEDULE_START_TIME": "Endzeit",
     "SCHEDULE_END_TIME": "Anfangszeit",
-    "SCHEDULE_POWER": "Leistung"
+    "SCHEDULE_POWER": "Leistung",
+    "EDIT_TENANT": "Mieter bearbeiten",
+    "EDIT_TENANT_TYPE": "Mandantenart bearbeiten",
+    "INVALID_INPUT_HINT": "Der eingegebene Wert ist falsch und liegt im Bereich von 0 bis 999999.",
+    "CLICK_OR_DROP_FILES": "Klicken (oder ablegen), um Dateien hinzuzufügen",
+    "FILE_TYPE_NOT_ALLOWED": "Dateityp ist nicht zulässig",
+    "FILE_TOO_LARGE": "Datei ist zu groß"
   }
 }

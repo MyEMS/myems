@@ -72,6 +72,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TextMessageTab from './tabs/TextMessageTab.vue';
 import { listTextMessages } from '@/api/textmessage';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // "SMS Alarms" page (menu item /fdd/textmessage), a port of
 // views/fdd/textmessage.html + TextMessageMaster/Option/Message controllers:
@@ -118,9 +119,8 @@ function execute() {
     .then((response) => {
       rows.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      // legacy only broadcasts data on HTTP 200; failures leave it empty
-      rows.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

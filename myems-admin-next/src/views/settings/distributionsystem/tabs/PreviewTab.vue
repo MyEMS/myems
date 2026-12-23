@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { nextTick, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -101,8 +102,8 @@ function loadSystems() {
         nextTick(render);
       }
     })
-    .catch(() => {
-      systems.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

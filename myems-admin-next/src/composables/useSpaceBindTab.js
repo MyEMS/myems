@@ -2,6 +2,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToaster } from '@/composables/useToaster';
 import { listSpaces, listSpaceBound, bindSpaceEntity, unbindSpaceEntity } from '@/api/space';
+import { notifyLoadError } from '@/utils/listLoad';
 
 /**
  * Shared composable for the 14 simple space binding tabs (all binding tabs
@@ -29,6 +30,7 @@ export function useSpaceBindTab(config, props) {
   const selectedSpaceId = ref(null);
   const entities = ref([]);
   const boundItems = ref([]);
+  let boundRequestSeq = 0;
 
   const isSpaceSelected = computed(() => selectedSpaceId.value != null);
 
@@ -49,13 +51,21 @@ export function useSpaceBindTab(config, props) {
       .map((item) => ({ id: item.id, name: item.name }));
   });
 
+  function spaceStillExists(spaceId) {
+    return spaces.value.some((space) => String(space.id) === String(spaceId));
+  }
+
   function loadSpaces() {
     listSpaces()
       .then((res) => {
         spaces.value = res.status === 200 ? res.data : [];
+        if (selectedSpaceId.value != null && !spaceStillExists(selectedSpaceId.value)) {
+          selectedSpaceId.value = null;
+          boundItems.value = [];
+        }
       })
-      .catch(() => {
-        spaces.value = [];
+      .catch((err) => {
+        notifyLoadError(err);
       });
   }
 
@@ -64,18 +74,25 @@ export function useSpaceBindTab(config, props) {
       .then((res) => {
         entities.value = res.status === 200 ? res.data : [];
       })
-      .catch(() => {
-        entities.value = [];
+      .catch((err) => {
+        notifyLoadError(err);
       });
   }
 
   function loadBound(spaceId) {
+    const requestSeq = ++boundRequestSeq;
     listSpaceBound(spaceId, config.entityType)
       .then((res) => {
+        if (requestSeq !== boundRequestSeq || String(selectedSpaceId.value) !== String(spaceId)) {
+          return;
+        }
         boundItems.value = res.status === 200 ? res.data : [];
       })
-      .catch(() => {
-        boundItems.value = [];
+      .catch((err) => {
+        if (requestSeq !== boundRequestSeq || String(selectedSpaceId.value) !== String(spaceId)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }
 

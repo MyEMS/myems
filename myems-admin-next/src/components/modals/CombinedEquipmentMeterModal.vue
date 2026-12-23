@@ -49,6 +49,7 @@
           </div>
           <div class="modal-footer">
             <button
+              v-write
               type="button"
               class="btn btn-primary"
               @click="ok"

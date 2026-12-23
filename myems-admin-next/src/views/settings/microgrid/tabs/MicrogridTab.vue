@@ -2,6 +2,7 @@
   <div class="panel-body">
     <div class="col-md-3">
       <a
+        v-write
         class="btn btn-primary btn-rounded btn-outline"
         href="#"
         @click.prevent="addMicrogrid"
@@ -10,6 +11,7 @@
         {{ t('SETTING.ADD_MICROGRID') }}
       </a>
       <a
+        v-write
         class="btn btn-primary btn-rounded btn-outline"
         href="#"
         style="margin-left: 4px"
@@ -25,7 +27,7 @@
         type="text"
         class="form-control m-b-xs"
         :placeholder="t('SETTING.SEARCH')"
-        @keyup="searchMicrogrids"
+        @input="searchMicrogrids"
       >
     </div>
     <br>
@@ -42,11 +44,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editMicrogrid(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -59,6 +63,7 @@
           @click.prevent="exportMicrogrid(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -105,7 +110,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
 import AppConfirm from '@/components/AppConfirm.vue';
@@ -192,13 +198,31 @@ const columns = computed(() => [
 
 let searchTimer = null;
 
+const listGate = createLatestGate();
+
+function reloadMicrogridsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchMicrogrids();
+    return;
+  }
+  loadMicrogrids();
+}
+
 function loadMicrogrids() {
+  const requestSeq = listGate.next();
   listMicrogrids()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       microgrids.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      microgrids.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -207,8 +231,8 @@ function loadContacts() {
     .then((response) => {
       contacts.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      contacts.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -217,8 +241,8 @@ function loadCostCenters() {
     .then((response) => {
       costcenters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      costcenters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -227,8 +251,8 @@ function loadSVGs() {
     .then((response) => {
       svgs.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      svgs.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -240,15 +264,22 @@ function searchMicrogrids() {
   searchTimer = setTimeout(() => {
     const keyword = searchKeyword.value.trim();
     if (!keyword) {
-      loadMicrogrids();
+      reloadMicrogridsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchMicrogridsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         microgrids.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        microgrids.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -286,7 +317,7 @@ function onModalSave(microgrid) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMicrogrids();
+      reloadMicrogridsList();
       emit('changed');
     })
     .catch((err) => {
@@ -315,7 +346,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadMicrogrids();
+      reloadMicrogridsList();
       emit('changed');
     })
     .catch((err) => {
@@ -333,8 +364,9 @@ function exportMicrogrid(row) {
     .then((response) => {
       exportData.value = response.status === 200 ? JSON.stringify(response.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -348,7 +380,7 @@ function cloneMicrogrid(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMicrogrids();
+      reloadMicrogridsList();
       emit('changed');
     })
     .catch((err) => {
@@ -376,7 +408,7 @@ function onImportSubmit(importdata) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMicrogrids();
+      reloadMicrogridsList();
       emit('changed');
     })
     .catch((err) => {
@@ -394,5 +426,11 @@ onMounted(() => {
   loadContacts();
   loadCostCenters();
   loadSVGs();
+});
+
+onBeforeUnmount(() => {
+  if (searchTimer) {
+    clearTimeout(searchTimer);
+  }
 });
 </script>

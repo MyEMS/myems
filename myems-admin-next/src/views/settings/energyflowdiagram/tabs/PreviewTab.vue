@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -112,8 +113,8 @@ function loadDiagrams() {
           diagrams.value.find((item) => item.id === selectedId) || null;
       }
     })
-    .catch(() => {
-      diagrams.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

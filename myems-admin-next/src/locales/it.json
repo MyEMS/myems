@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Il nome della centrale eolica è già in uso",
     "WIND_FARM_NOT_FOUND": "Parco Eolico non trovato",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Il nome del calendario lavorativo è già in uso",
-    "WORKING_CALENDAR_NOT_FOUND": "Calendario lavorativo non trovato"
+    "WORKING_CALENDAR_NOT_FOUND": "Calendario lavorativo non trovato",
+    "NETWORK_ERROR": "Errore di rete",
+    "REQUEST_TIMEOUT": "Timeout della richiesta"
   },
   "COMMON": {
     "EXPLAIN": "Descrizione del business",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Strategia di Pianificazione",
     "SCHEDULE_START_TIME": "Ora Inizio Pianificazione",
     "SCHEDULE_END_TIME": "Ora Fine Pianificazione",
-    "SCHEDULE_POWER": "Potenza Pianificata"
+    "SCHEDULE_POWER": "Potenza Pianificata",
+    "EDIT_TENANT": "Modifica Inquilino",
+    "EDIT_TENANT_TYPE": "Modifica Tipo Inquilino",
+    "INVALID_INPUT_HINT": "Il valore inserito non è corretto, l'intervallo deve essere da 0 a 999999",
+    "CLICK_OR_DROP_FILES": "Fai clic (o rilascia) per aggiungere file",
+    "FILE_TYPE_NOT_ALLOWED": "Tipo di file non consentito",
+    "FILE_TOO_LARGE": "Il file è troppo grande"
   }
 }

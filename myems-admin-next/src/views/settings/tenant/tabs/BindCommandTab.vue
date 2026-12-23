@@ -28,6 +28,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -72,19 +73,19 @@ const source = computed(() =>
 function loadTenants() {
   listTenants()
     .then((r) => { tenants.value = r.status === 200 ? r.data : []; })
-    .catch(() => { tenants.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadCommands() {
   listCommands()
     .then((r) => { commands.value = r.status === 200 ? r.data : []; })
-    .catch(() => { commands.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadTenantCommands(tid) {
   listTenantCommands(tid)
     .then((r) => { tenantcommands.value = r.status === 200 ? r.data : []; })
-    .catch(() => { tenantcommands.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onTenantChange(tenant) {

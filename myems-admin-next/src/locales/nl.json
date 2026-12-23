@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Windpark naam is al in gebruik",
     "WIND_FARM_NOT_FOUND": "Windpark niet gevonden",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Werkkalender naam is al in gebruik",
-    "WORKING_CALENDAR_NOT_FOUND": "Werkagenda bestaat niet"
+    "WORKING_CALENDAR_NOT_FOUND": "Werkagenda bestaat niet",
+    "NETWORK_ERROR": "Netwerkfout",
+    "REQUEST_TIMEOUT": "Time-out van verzoek"
   },
   "COMMON": {
     "EXPLAIN": "Zakelijke beschrijving",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Schedulestrategie",
     "SCHEDULE_START_TIME": "Schedulestarttijd",
     "SCHEDULE_END_TIME": "Schedule-eindtijd",
-    "SCHEDULE_POWER": "Schedule-vermogen"
+    "SCHEDULE_POWER": "Schedule-vermogen",
+    "EDIT_TENANT": "Huurder bewerken",
+    "EDIT_TENANT_TYPE": "Huurderstype bewerken",
+    "INVALID_INPUT_HINT": "Ingevoerde waarde ongeldig, bereik: 0 tot 999999",
+    "CLICK_OR_DROP_FILES": "Klik (of sleep) om bestanden toe te voegen",
+    "FILE_TYPE_NOT_ALLOWED": "Bestandstype is niet toegestaan",
+    "FILE_TOO_LARGE": "Bestand is te groot"
   }
 }

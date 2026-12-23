@@ -1,19 +1,12 @@
-FROM node:latest AS build-stage
+FROM node:22.22.2-bookworm-slim AS build-stage
 WORKDIR /opt
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
-
-# use this for node v22 or above, note that the default command maybe slow at sometime
-RUN npm i
-
-# use this if above command is slow or unavialiable
-# RUN npm i --registry https://registry.npm.taobao.org
-
 RUN npm run build
 
 
-FROM nginx:latest AS production-stage
-
-# RUN apt update && apt install -y nano telnet
+FROM nginx:1.27.4 AS production-stage
 
 # remove the default config
 RUN rm /etc/nginx/conf.d/default.conf && rm /etc/nginx/nginx.conf

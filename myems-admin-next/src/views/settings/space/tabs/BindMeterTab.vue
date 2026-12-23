@@ -61,6 +61,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -149,32 +150,42 @@ function loadSpaces() {
   listSpaces()
     .then((res) => {
       spaces.value = res.status === 200 ? res.data : [];
+      if (
+        selectedSpaceId.value != null &&
+        !spaces.value.some((space) => String(space.id) === String(selectedSpaceId.value))
+      ) {
+        selectedSpaceId.value = null;
+        spacemeters.value = [];
+      }
     })
-    .catch(() => {
-      spaces.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
 function loadMeters() {
   listMeters()
     .then((res) => { meters.value = res.status === 200 ? res.data : []; })
-    .catch(() => { meters.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadVirtualMeters() {
   listVirtualMeters()
     .then((res) => { virtualmeters.value = res.status === 200 ? res.data : []; })
-    .catch(() => { virtualmeters.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadOfflineMeters() {
   listOfflineMeters()
     .then((res) => { offlinemeters.value = res.status === 200 ? res.data : []; })
-    .catch(() => { offlinemeters.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 // Load bound meters from all 3 types concurrently (legacy getMetersBySpaceID)
+let spaceMeterRequestSeq = 0;
+
 function loadSpaceMeters(spaceId) {
+  const requestSeq = ++spaceMeterRequestSeq;
   const metertypes = ['meters', 'virtualmeters', 'offlinemeters'];
   Promise.all(
     metertypes.map((metertype) =>
@@ -182,10 +193,18 @@ function loadSpaceMeters(spaceId) {
         .then((res) =>
           (res.status === 200 ? res.data : []).map((row) => ({ ...row, metertype }))
         )
-        .catch(() => [])
+        .catch((err) => {
+          notifyLoadError(err);
+          throw err;
+        })
     )
   ).then((groups) => {
+    if (requestSeq !== spaceMeterRequestSeq || String(selectedSpaceId.value) !== String(spaceId)) {
+      return;
+    }
     spacemeters.value = groups.reduce((all, group) => all.concat(group), []);
+  }).catch(() => {
+    // Keep the previous bound rows when any meter type fails to load.
   });
 }
 
@@ -216,8 +235,13 @@ function onPair(meterId) {
         performBinding(meterId, currentMeterType.value);
       }
     })
-    .catch(() => {
-      performBinding(meterId, currentMeterType.value);
+    .catch((err) => {
+      toaster.pop({
+        type: 'error',
+        title: t((err && err.title) || 'API.ERROR'),
+        body: t((err && err.description) || 'API.ERROR'),
+        showCloseButton: true
+      });
     });
 }
 

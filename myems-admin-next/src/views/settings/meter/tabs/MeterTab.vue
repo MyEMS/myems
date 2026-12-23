@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addMeter"
@@ -15,6 +16,7 @@
           {{ t('SETTING.ADD_METER') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -60,11 +62,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editMeter(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -77,6 +81,7 @@
           @click.prevent="exportMeter(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -92,7 +97,7 @@
       :categories="settings.categories"
       :cost-centers="settings.costcenters"
       :energy-items="energyItems"
-      :parent-meters="meters"
+      :parent-meters="parentMeters"
       @save="onModalSave"
       @cancel="modal = null"
     />
@@ -135,6 +140,7 @@ import JsonExportModal from '@/components/JsonExportModal.vue';
 import JsonImportModal from '@/components/JsonImportModal.vue';
 import MeterModal from '@/components/modals/MeterModal.vue';
 import { useToaster } from '@/composables/useToaster';
+import { createLatestGate, notifyLoadError, reloadKeepingSearch } from '@/utils/listLoad';
 import { useSettingsStore } from '@/stores/settings';
 import { listEnergyItems } from '@/api/energyitem';
 import {
@@ -160,6 +166,7 @@ const toaster = useToaster();
 const settings = useSettingsStore();
 
 const meters = ref([]);
+const parentMeters = ref([]);
 const energyItems = ref([]);
 const searchKeyword = ref('');
 
@@ -207,14 +214,54 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const metersGate = createLatestGate();
+
 function loadMeters() {
+  const requestSeq = metersGate.next();
   listMeters()
     .then((response) => {
+      if (!metersGate.isCurrent(requestSeq)) {
+        return;
+      }
       meters.value = response.status === 200 ? response.data : [];
+      parentMeters.value = meters.value;
     })
-    .catch(() => {
-      meters.value = [];
+    .catch((err) => {
+      if (!metersGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
+}
+
+function loadParentMeters() {
+  listMeters()
+    .then((response) => {
+      parentMeters.value = response.status === 200 ? response.data : [];
+    })
+    .catch((err) => {
+      notifyLoadError(err);
+    });
+}
+
+function reloadMeterList() {
+  reloadKeepingSearch(searchKeyword.value, loadMeters, (keyword) => {
+    const requestSeq = metersGate.next();
+    searchMetersApi(keyword)
+      .then((response) => {
+        if (!metersGate.isCurrent(requestSeq)) {
+          return;
+        }
+        meters.value = response.status === 200 ? response.data : [];
+      })
+      .catch((err) => {
+        if (!metersGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
+      });
+  });
+  loadParentMeters();
 }
 
 function loadEnergyItems() {
@@ -222,8 +269,8 @@ function loadEnergyItems() {
     .then((response) => {
       energyItems.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      energyItems.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -238,12 +285,19 @@ function searchMeters() {
       loadMeters();
       return;
     }
+    const requestSeq = metersGate.next();
     searchMetersApi(keyword)
       .then((response) => {
+        if (!metersGate.isCurrent(requestSeq)) {
+          return;
+        }
         meters.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        meters.value = [];
+      .catch((err) => {
+        if (!metersGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -270,7 +324,7 @@ function onModalSave(meter) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMeters();
+      reloadMeterList();
       emit('changed');
     })
     .catch((err) => {
@@ -299,7 +353,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadMeters();
+      reloadMeterList();
       emit('changed');
     })
     .catch((err) => {
@@ -322,8 +376,9 @@ function exportMeter(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -339,7 +394,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMeters();
+      reloadMeterList();
       emit('changed');
     })
     .catch((err) => {
@@ -362,7 +417,7 @@ function cloneMeter(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadMeters();
+      reloadMeterList();
       emit('changed');
     })
     .catch((err) => {

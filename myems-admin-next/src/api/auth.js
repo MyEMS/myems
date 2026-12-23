@@ -28,6 +28,25 @@ export function logout() {
 }
 
 /**
+ * Logout a session that was never stored locally, used when a non-admin
+ * account authenticates and the admin UI must discard the new token.
+ */
+export function logoutWithCredentials(uuid, token) {
+  return http.put(
+    'users/logout',
+    { data: null },
+    {
+      skipAuth: true,
+      skipSessionExpire: true,
+      headers: {
+        'User-UUID': uuid,
+        Token: token
+      }
+    }
+  );
+}
+
+/**
  * Change the password of the current user. Endpoint: PUT /users/changepassword
  */
 export function changePassword(oldPassword, newPassword) {

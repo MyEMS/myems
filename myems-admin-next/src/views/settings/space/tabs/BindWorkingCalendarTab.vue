@@ -9,7 +9,7 @@
       :selected-space-id="selectedSpaceId"
       :enabled="isSpaceSelected"
       :bound-title="boundTitle"
-      :source-title="t('WORKING_CALENDAR.WORKING_CALENDAR')"
+      :source-title="t('COMMON.WORKING_CALENDAR')"
       bound-body-class="maxheight"
       source-panel-class="primary"
       source-button-class="primary"

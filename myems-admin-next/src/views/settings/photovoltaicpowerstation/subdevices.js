@@ -125,13 +125,13 @@ export const subDeviceTypes = {
         key: 'model',
         type: 'text',
         labelKey: 'PHOTOVOLTAIC_POWER_STATION.MODEL',
-        errKey: 'PHOTOVOLTAIC_POWER_STATION.INPUT_MODEL'
+        errKey: 'SETTING.INPUT_NAME'
       },
       {
         key: 'serial_number',
         type: 'text',
         labelKey: 'PHOTOVOLTAIC_POWER_STATION.SERIAL_NUMBER',
-        errKey: 'PHOTOVOLTAIC_POWER_STATION.INPUT_SERIAL_NUMBER'
+        errKey: 'MICROGRID.INPUT_SERIAL_NUMBER'
       },
       {
         key: 'invertor_state_point',
@@ -151,7 +151,7 @@ export const subDeviceTypes = {
       {
         key: 'generation_meter',
         type: 'meter',
-        labelKey: 'PHOTOVOLTAIC_POWER_STATION.GENERATION_METER'
+        labelKey: 'SETTING.METER'
       },
       ...invertorMeasurePoints,
       ...invertorUibPoints,

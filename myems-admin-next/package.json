@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "node --test src/utils/*.test.js src/router/*.test.js",
     "lint:fix": "eslint . --fix",
     "locales:extract": "node scripts/extract-locales.js",
     "format": "prettier --write \"src/**/*.{js,vue,css,json}\""

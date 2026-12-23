@@ -51,6 +51,7 @@
                 <td>{{ currentSpace.description }}</td>
                 <td>
                   <a
+                    v-write
                     class="btn btn-primary btn-rounded btn-xs"
                     href="#"
                     @click.prevent="editSpace(currentSpace)"
@@ -73,6 +74,7 @@
           <strong>{{ t('SPACE.CHILD_SPACES') }}</strong>
           <span style="margin-left: 12px;">
             <a
+              v-write
               class="btn btn-primary btn-rounded btn-xs"
               href="#"
               @click.prevent="addSpace"
@@ -81,6 +83,7 @@
               {{ t('SETTING.ADD_SPACE') }}
             </a>
             <a
+              v-write
               class="btn btn-primary btn-rounded btn-xs"
               href="#"
               style="margin-left: 6px;"
@@ -107,11 +110,13 @@
             </template>
             <template #cell-action="{ row }">
               <a
+                v-write
                 class="btn btn-primary btn-rounded btn-xs"
                 href="#"
                 @click.prevent="editSpace(row)"
               >{{ t('SETTING.EDIT') }}</a>
               <a
+                v-write
                 class="btn btn-danger btn-rounded btn-xs"
                 href="#"
                 style="margin-left: 4px"
@@ -124,6 +129,7 @@
                 @click.prevent="exportSpace(row)"
               >{{ t('SETTING.EXPORT') }}</a>
               <a
+                v-write
                 class="btn btn-success btn-rounded btn-xs"
                 href="#"
                 style="margin-left: 4px"
@@ -177,6 +183,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -265,8 +272,8 @@ function loadSpaces() {
         onSpaceSelect(root.id);
       }
     })
-    .catch(() => {
-      spaces.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -288,9 +295,8 @@ function onSpaceSelect(spaceId) {
         childSpaces.value = [];
       }
     })
-    .catch(() => {
-      currentSpace.value = null;
-      childSpaces.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -310,8 +316,8 @@ function loadTimezones() {
         timezones.value = [];
       }
     })
-    .catch(() => {
-      timezones.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -320,8 +326,8 @@ function loadContacts() {
     .then((res) => {
       contacts.value = res.status === 200 ? res.data : [];
     })
-    .catch(() => {
-      contacts.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -393,8 +399,9 @@ function exportSpace(row) {
     .then((res) => {
       exportData.value = res.status === 200 ? JSON.stringify(res.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 

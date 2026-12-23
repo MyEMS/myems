@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addCombinedEquipment"
@@ -15,6 +16,7 @@
           {{ t('COMBINED_EQUIPMENT.ADD_COMBINED_EQUIPMENT') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -51,11 +53,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editCombinedEquipment(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -68,6 +72,7 @@
           @click.prevent="exportCombinedEquipment(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -115,6 +120,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -199,13 +205,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadCombinedEquipmentsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchCombinedEquipments();
+    return;
+  }
+  loadCombinedEquipments();
+}
+
 function loadCombinedEquipments() {
+  const requestSeq = listGate.next();
   listCombinedEquipments()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       combinedequipments.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      combinedequipments.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -214,8 +238,8 @@ function loadSvgs() {
     .then((response) => {
       svgs.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      svgs.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -227,15 +251,22 @@ function searchCombinedEquipments() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadCombinedEquipments();
+      reloadCombinedEquipmentsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchCombinedEquipmentsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         combinedequipments.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        combinedequipments.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -264,7 +295,7 @@ function onModalSave(combinedEquipment) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCombinedEquipments();
+      reloadCombinedEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -293,7 +324,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadCombinedEquipments();
+      reloadCombinedEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -317,8 +348,9 @@ function exportCombinedEquipment(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -334,7 +366,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCombinedEquipments();
+      reloadCombinedEquipmentsList();
       emit('changed');
     })
     .catch((err) => {
@@ -357,7 +389,7 @@ function cloneCombinedEquipment(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCombinedEquipments();
+      reloadCombinedEquipmentsList();
       emit('changed');
     })
     .catch((err) => {

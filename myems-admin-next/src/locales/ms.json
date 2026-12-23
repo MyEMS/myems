@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Nama ladang angin sudah digunakan",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Nama kalendar kerja sudah digunakan",
-    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found"
+    "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
+    "NETWORK_ERROR": "Ralat rangkaian",
+    "REQUEST_TIMEOUT": "Permintaan tamat masa"
   },
   "COMMON": {
     "EXPLAIN": "Penerangan Perniagaan",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Jadual",
     "SCHEDULE_START_TIME": "Masa tamat",
     "SCHEDULE_END_TIME": "Masa mula",
-    "SCHEDULE_POWER": "Kuasa"
+    "SCHEDULE_POWER": "Kuasa",
+    "EDIT_TENANT": "Edit Penyewa",
+    "EDIT_TENANT_TYPE": "Edit Jenis Penyewa",
+    "INVALID_INPUT_HINT": "Nilai yang dimasukkan tidak betul, dalam julat 0 hingga 999999",
+    "CLICK_OR_DROP_FILES": "Klik (atau lepaskan) untuk menambah fail",
+    "FILE_TYPE_NOT_ALLOWED": "Jenis fail tidak dibenarkan",
+    "FILE_TOO_LARGE": "Fail terlalu besar"
   }
 }

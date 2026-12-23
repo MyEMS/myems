@@ -48,6 +48,7 @@ import { useI18n } from 'vue-i18n';
 import EnergyCategoryTab from './tabs/EnergyCategoryTab.vue';
 import EnergyItemTab from './tabs/EnergyItemTab.vue';
 import { listCategories } from '@/api/category';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // "Energy Category" page (menu item /settings/energycategory), a port of
 // views/settings/category/category.html + EnergyCategoryMasterController.
@@ -68,9 +69,8 @@ function loadCategories() {
     .then((response) => {
       categories.value = response.data;
     })
-    .catch(() => {
-      // legacy drops the list to empty on any error
-      categories.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

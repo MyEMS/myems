@@ -3,6 +3,7 @@ import { listCategories } from '@/api/category';
 import { listTariffs } from '@/api/tariff';
 import { listEmissionFactors } from '@/api/emissionfactor';
 import { listCostCenters } from '@/api/costcenter';
+import { notifyLoadError } from '@/utils/listLoad';
 
 /**
  * Shared settings lists (plan section 13.2): replaces the legacy per-page
@@ -24,32 +25,32 @@ export const useSettingsStore = defineStore('settings', {
       try {
         const response = await listCategories();
         this.categories = response.status === 200 ? response.data : [];
-      } catch {
-        this.categories = [];
+      } catch (err) {
+        notifyLoadError(err);
       }
     },
     async loadTariffs() {
       try {
         const response = await listTariffs();
         this.tariffs = response.status === 200 ? response.data : [];
-      } catch {
-        this.tariffs = [];
+      } catch (err) {
+        notifyLoadError(err);
       }
     },
     async loadEmissionFactors() {
       try {
         const response = await listEmissionFactors();
         this.emissionfactors = response.status === 200 ? response.data : [];
-      } catch {
-        this.emissionfactors = [];
+      } catch (err) {
+        notifyLoadError(err);
       }
     },
     async loadCostCenters() {
       try {
         const response = await listCostCenters();
         this.costcenters = response.status === 200 ? response.data : [];
-      } catch {
-        this.costcenters = [];
+      } catch (err) {
+        notifyLoadError(err);
       }
     }
   }

@@ -3,6 +3,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addCommand"
@@ -11,6 +12,7 @@
           {{ t('SETTING.ADD_COMMAND') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="openImport"
@@ -35,11 +37,13 @@
     >
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editCommand(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -58,6 +62,7 @@
           @click.prevent="exportCommand(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -101,6 +106,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -160,13 +166,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadCommandsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchCommands();
+    return;
+  }
+  loadCommands();
+}
+
 function loadCommands() {
+  const requestSeq = listGate.next();
   listCommands()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       commands.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      commands.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -178,15 +202,22 @@ function searchCommands() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadCommands();
+      reloadCommandsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchCommandsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         commands.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        commands.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -212,7 +243,7 @@ function onModalSave(command) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCommands();
+      reloadCommandsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -240,7 +271,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadCommands();
+      reloadCommandsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -264,7 +295,7 @@ function sendCommand(row) {
         body: t('COMMAND.SEND_SUCCESS'),
         showCloseButton: true
       });
-      loadCommands();
+      reloadCommandsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -286,8 +317,9 @@ function exportCommand(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -307,7 +339,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCommands();
+      reloadCommandsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -329,7 +361,7 @@ function cloneCommand(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadCommands();
+      reloadCommandsList();
     })
     .catch((err) => {
       toaster.pop({

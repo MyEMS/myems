@@ -1,6 +1,7 @@
 <template>
   <div class="panel-body">
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addRule"
@@ -9,6 +10,7 @@
       {{ t('FDD.ADD_RULE') }}
     </a>
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       style="margin-left: 4px"
@@ -31,11 +33,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editRule(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -48,6 +52,7 @@
           @click.prevent="exportRule(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -97,6 +102,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DataTable from '@/components/DataTable.vue';
@@ -167,8 +173,8 @@ function loadRules() {
     .then((response) => {
       rules.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      rules.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -263,8 +269,9 @@ function exportRule(row) {
     .then((response) => {
       exportData.value = response.status === 200 ? JSON.stringify(response.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 

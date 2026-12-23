@@ -6,6 +6,7 @@
     />
     <div class="mb-3">
       <a
+        v-write
         class="btn btn-primary btn-rounded btn-outline"
         href="#"
         @click.prevent="addCalendar"
@@ -14,6 +15,7 @@
         {{ t('WORKING_CALENDAR.ADD_WORKING_CALENDAR') }}
       </a>
       <a
+        v-write
         class="btn btn-primary btn-rounded btn-outline"
         href="#"
         style="margin-left:4px"
@@ -29,11 +31,13 @@
     >
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editCalendar(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -46,6 +50,7 @@
           @click.prevent="exportCalendarRow(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left:4px"
@@ -91,6 +96,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -158,8 +164,8 @@ function loadCalendars() {
     .then((response) => {
       calendars.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      calendars.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -231,8 +237,9 @@ function exportCalendarRow(row) {
     .then((response) => {
       exportData.value = response.status === 200 ? JSON.stringify(response.data) : null;
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 

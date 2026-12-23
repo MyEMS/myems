@@ -72,6 +72,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import EmailMessageTab from './tabs/EmailMessageTab.vue';
 import { listEmailMessages } from '@/api/emailmessage';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // "Email Alarms" page (menu item /fdd/emailmessage), a port of
 // views/fdd/emailmessage.html + EmailMessageMaster/Option/Message
@@ -119,9 +120,8 @@ function execute() {
     .then((response) => {
       rows.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      // legacy only broadcasts data on HTTP 200; failures leave it empty
-      rows.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

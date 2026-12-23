@@ -34,7 +34,7 @@ export const subDeviceTypes = {
         key: 'name',
         type: 'text',
         labelKey: 'SETTING.NAME',
-        errKey: 'MICROGRID.INPUT_MICROGRID_POWER_CONVERSION_SYSTEM'
+        errKey: 'SETTING.INPUT_NAME'
       },
       { key: 'run_state_point', type: 'point', labelKey: 'MICROGRID.RUN_STATE_POINT' },
       {

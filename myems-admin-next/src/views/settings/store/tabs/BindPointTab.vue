@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -93,7 +94,7 @@ const source = computed(() =>
 function loadStores() {
   listStores()
     .then((r) => { stores.value = r.status === 200 ? r.data : []; })
-    .catch(() => { stores.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadDataSources() {
@@ -107,7 +108,7 @@ function loadDataSources() {
         }
       }
     })
-    .catch(() => { datasources.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadPoints() {
@@ -117,13 +118,13 @@ function loadPoints() {
   }
   listPointsByDataSource(currentDataSourceId.value)
     .then((r) => { points.value = r.status === 200 ? r.data : []; })
-    .catch(() => { points.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadStorePoints(sid) {
   listStorePoints(sid)
     .then((r) => { storepoints.value = r.status === 200 ? r.data : []; })
-    .catch(() => { storepoints.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onStoreChange(store) {

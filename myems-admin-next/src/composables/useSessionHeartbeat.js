@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue';
-import { getLoginCookie, removeLoginCookie, setLoginCookie } from '@/utils/storage';
+import { getLoginCookie, setLoginCookie } from '@/utils/storage';
 
 // Session heartbeat ported from myems-admin/app/controllers/login/login.controller.js
 // (L259-304), active only while the admin layout is mounted (legacy skipped the
@@ -37,8 +37,8 @@ export function useSessionHeartbeat(onExpired) {
       clearInterval(checker);
       checker = null;
     }
-    // Legacy $destroy removes the cookie when leaving the authenticated area
-    removeLoginCookie();
+    // Keep the idle cookie until an explicit logout. Removing it here made a
+    // visit to /login look like an expired session when the user came back.
   });
 
   return { renew };

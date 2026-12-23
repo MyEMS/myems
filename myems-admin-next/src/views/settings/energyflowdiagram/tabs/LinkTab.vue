@@ -50,6 +50,7 @@
           <div class="panel-body">
             <a
               v-if="currentDiagram"
+              v-write
               class="btn btn-primary btn-rounded btn-outline"
               href="#"
               @click.prevent="addLink"
@@ -72,11 +73,13 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editLink(row)"
                 >{{ t('SETTING.EDIT') }}</a>
                 <a
+                  v-write
                   class="btn btn-danger btn-rounded btn-xs"
                   href="#"
                   style="margin-left:4px"
@@ -112,6 +115,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -177,8 +181,8 @@ function loadDiagrams() {
     .then((response) => {
       diagrams.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      diagrams.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -187,8 +191,8 @@ function loadLinks(diagramId) {
     .then((response) => {
       links.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      links.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -197,8 +201,8 @@ function loadNodes(diagramId) {
     .then((response) => {
       nodes.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      nodes.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -211,14 +215,25 @@ function collect(list, prefix, bucket) {
 function loadMergedMeters() {
   const bucket = [];
   Promise.all([
-    listMeters().then((r) => (r.status === 200 ? r.data : [])).catch(() => []),
-    listOfflineMeters().then((r) => (r.status === 200 ? r.data : [])).catch(() => []),
-    listVirtualMeters().then((r) => (r.status === 200 ? r.data : [])).catch(() => [])
+    listMeters().then((r) => (r.status === 200 ? r.data : [])).catch((err) => {
+      notifyLoadError(err);
+      throw err;
+    }),
+    listOfflineMeters().then((r) => (r.status === 200 ? r.data : [])).catch((err) => {
+      notifyLoadError(err);
+      throw err;
+    }),
+    listVirtualMeters().then((r) => (r.status === 200 ? r.data : [])).catch((err) => {
+      notifyLoadError(err);
+      throw err;
+    })
   ]).then(([meters, offlinemeters, virtualmeters]) => {
     collect(meters, 'meter/', bucket);
     collect(offlinemeters, 'offlinemeter/', bucket);
     collect(virtualmeters, 'virtualmeter/', bucket);
     mergedmeters.value = bucket;
+  }).catch(() => {
+    // Keep the previous merged meter list when any source fails to load.
   });
 }
 

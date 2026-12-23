@@ -7,6 +7,7 @@
     <div class="row mb-3">
       <div class="col-md-3">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="addSensor"
@@ -15,6 +16,7 @@
           {{ t('SENSOR.ADD_SENSOR') }}
         </a>
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-outline"
           href="#"
           @click.prevent="importing = true"
@@ -42,11 +44,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editSensor(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -59,6 +63,7 @@
           @click.prevent="exportSensor(row)"
         >{{ t('SETTING.EXPORT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 4px"
@@ -104,6 +109,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -161,13 +167,31 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadSensorsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchSensors();
+    return;
+  }
+  loadSensors();
+}
+
 function loadSensors() {
+  const requestSeq = listGate.next();
   listSensors()
     .then((response) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
       sensors.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      sensors.value = [];
+    .catch((err) => {
+      if (!listGate.isCurrent(requestSeq)) {
+        return;
+      }
+      notifyLoadError(err);
     });
 }
 
@@ -179,15 +203,22 @@ function searchSensors() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadSensors();
+      reloadSensorsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchSensorsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         sensors.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        sensors.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -214,7 +245,7 @@ function onModalSave(sensor) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSensors();
+      reloadSensorsList();
       emit('changed');
     })
     .catch((err) => {
@@ -243,7 +274,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadSensors();
+      reloadSensorsList();
       emit('changed');
     })
     .catch((err) => {
@@ -266,8 +297,9 @@ function exportSensor(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -283,7 +315,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSensors();
+      reloadSensorsList();
       emit('changed');
     })
     .catch((err) => {
@@ -306,7 +338,7 @@ function cloneSensor(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadSensors();
+      reloadSensorsList();
       emit('changed');
     })
     .catch((err) => {

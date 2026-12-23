@@ -18,6 +18,7 @@
                 <div class="row">
                   <div class="col-md-3">
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-outline"
                       href="#"
                       @click.prevent="addEmissionFactor"
@@ -26,6 +27,7 @@
                       {{ t('SETTING.ADD_EMISSION_FACTOR') }}
                     </a>
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-outline"
                       href="#"
                       @click.prevent="openImport"
@@ -56,11 +58,13 @@
                   </template>
                   <template #cell-action="{ row }">
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-xs"
                       href="#"
                       @click.prevent="editEmissionFactor(row)"
                     >{{ t('SETTING.EDIT') }}</a>
                     <a
+                      v-write
                       class="btn btn-danger btn-rounded btn-xs"
                       href="#"
                       style="margin-left: 4px"
@@ -73,6 +77,7 @@
                       @click.prevent="exportEmissionFactor(row)"
                     >{{ t('SETTING.EXPORT') }}</a>
                     <a
+                      v-write
                       class="btn btn-danger btn-rounded btn-xs"
                       href="#"
                       style="margin-left: 4px"
@@ -135,6 +140,7 @@
 </template>
 
 <script setup>
+import { createLatestGate, notifyLoadError } from '@/utils/listLoad';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -209,7 +215,19 @@ const columns = computed(() => [
   { key: 'action', label: t('SETTING.ACTION'), sortable: false }
 ]);
 
+const listGate = createLatestGate();
+
+function reloadEmissionFactorsList() {
+  const keyword = (searchKeyword.value || '').trim();
+  if (keyword) {
+    searchEmissionFactors();
+    return;
+  }
+  loadEmissionFactors();
+}
+
 function loadEmissionFactors() {
+  listGate.next();
   searchResults.value = null;
   settings.loadEmissionFactors();
 }
@@ -222,15 +240,22 @@ function searchEmissionFactors() {
   const keyword = (searchKeyword.value || '').trim();
   searchTimer = setTimeout(() => {
     if (!keyword) {
-      loadEmissionFactors();
+      reloadEmissionFactorsList();
       return;
     }
+    const requestSeq = listGate.next();
     searchEmissionFactorsApi(keyword)
       .then((response) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
         searchResults.value = response.status === 200 ? response.data : [];
       })
-      .catch(() => {
-        searchResults.value = [];
+      .catch((err) => {
+        if (!listGate.isCurrent(requestSeq)) {
+          return;
+        }
+        notifyLoadError(err);
       });
   }, 300);
 }
@@ -257,7 +282,7 @@ function onModalSave(emissionFactor) {
         body: t(isEdit ? 'TOASTER.SUCCESS_UPDATE_BODY' : 'TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEmissionFactors();
+      reloadEmissionFactorsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -285,7 +310,7 @@ function onDeleteConfirmed() {
         body: t('TOASTER.SUCCESS_DELETE_BODY', { template }),
         showCloseButton: true
       });
-      loadEmissionFactors();
+      reloadEmissionFactorsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -307,8 +332,9 @@ function exportEmissionFactor(row) {
         exportData.value = null;
       }
     })
-    .catch(() => {
+    .catch((err) => {
       exportData.value = null;
+      notifyLoadError(err);
     });
 }
 
@@ -328,7 +354,7 @@ function onImportSubmit(parsed) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEmissionFactors();
+      reloadEmissionFactorsList();
     })
     .catch((err) => {
       toaster.pop({
@@ -350,7 +376,7 @@ function cloneEmissionFactor(row) {
         body: t('TOASTER.SUCCESS_ADD_BODY', { template }),
         showCloseButton: true
       });
-      loadEmissionFactors();
+      reloadEmissionFactorsList();
     })
     .catch((err) => {
       toaster.pop({

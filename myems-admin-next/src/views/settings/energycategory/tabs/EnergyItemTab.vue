@@ -5,6 +5,7 @@
       :more-text="t('SETTING.ENERGY_ITEM_DESCRIPTION_MORE')"
     />
     <a
+      v-write
       class="btn btn-primary btn-rounded btn-outline"
       href="#"
       @click.prevent="addEnergyItem"
@@ -23,11 +24,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="editEnergyItem(row)"
         >{{ t('SETTING.EDIT') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           style="margin-left: 6px"
@@ -66,6 +69,7 @@ import AppConfirm from '@/components/AppConfirm.vue';
 import EnergyItemModal from '@/components/modals/EnergyItemModal.vue';
 import { useToaster } from '@/composables/useToaster';
 import { listEnergyItems, createEnergyItem, updateEnergyItem, deleteEnergyItem } from '@/api/energyitem';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // Energy Item tab, a port of EnergyItemController in
 // app/controllers/settings/category/energyitem.controller.js.
@@ -96,9 +100,8 @@ function loadEnergyItems() {
     .then((response) => {
       energyItems.value = response.data;
     })
-    .catch(() => {
-      // legacy drops the list to empty on any error and only toasts on CRUD
-      energyItems.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

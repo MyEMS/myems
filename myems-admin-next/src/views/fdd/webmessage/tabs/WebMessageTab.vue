@@ -25,11 +25,13 @@
       </template>
       <template #cell-action="{ row }">
         <a
+          v-write
           class="btn btn-primary btn-rounded btn-xs"
           href="#"
           @click.prevent="openAcknowledge(row)"
         >{{ t('FDD.ACKNOWLEDGE') }}</a>
         <a
+          v-write
           class="btn btn-danger btn-rounded btn-xs"
           href="#"
           @click.prevent="confirmDelete(row)"

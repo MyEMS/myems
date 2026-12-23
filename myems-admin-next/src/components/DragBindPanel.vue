@@ -53,7 +53,7 @@
             v-for="item in bound"
             :key="item.id"
             class="btn btn-primary btn-rounded btn-block"
-            draggable="true"
+            :draggable="canWrite"
             @dragstart="onDragStart(item.id, false, $event)"
             @dragend="onDragEnd"
           >
@@ -94,7 +94,7 @@
             v-for="item in source"
             :key="item.id"
             class="source btn btn-info btn-rounded btn-block"
-            draggable="true"
+            :draggable="canWrite"
             @dragstart="onDragStart(item.id, true, $event)"
             @dragend="onDragEnd"
           >
@@ -107,9 +107,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import trashcanSrc from '@/assets/img/trashcan.png';
+import { useUserStore } from '@/stores/user';
 
 defineProps({
   // radio list + shared selection
@@ -128,6 +129,8 @@ defineProps({
 const emit = defineEmits(['update:currentCostCenter', 'pair', 'unbind']);
 
 const { t } = useI18n();
+const userStore = useUserStore();
+const canWrite = computed(() => !userStore.isReadOnly);
 
 const dragId = ref(null);
 const dragFromSource = ref(false);
@@ -135,6 +138,10 @@ const dragging = ref(false);
 const overZone = ref('');
 
 function onDragStart(id, fromSource, event) {
+  if (!canWrite.value) {
+    event.preventDefault();
+    return;
+  }
   dragId.value = id;
   dragFromSource.value = fromSource;
   dragging.value = true;
@@ -168,6 +175,9 @@ function onDropBound() {
   const id = dragId.value;
   const fromSource = dragFromSource.value;
   onDragEnd();
+  if (!canWrite.value) {
+    return;
+  }
   if (id != null && fromSource) {
     emit('pair', id);
   }
@@ -179,6 +189,9 @@ function onDropTrash() {
   const fromSource = dragFromSource.value;
   onDragEnd();
   // legacy deletePair: rows carrying the "source" class are ignored
+  if (!canWrite.value) {
+    return;
+  }
   if (id != null && !fromSource) {
     emit('unbind', id);
   }

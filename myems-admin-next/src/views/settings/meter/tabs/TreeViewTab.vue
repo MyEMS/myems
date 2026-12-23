@@ -67,6 +67,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -133,8 +134,8 @@ function loadSubmeters(meterId) {
     .then((response) => {
       submeters.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      submeters.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -155,9 +156,8 @@ function loadMeters() {
         }
       }
     })
-    .catch(() => {
-      meters.value = [];
-      tree.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

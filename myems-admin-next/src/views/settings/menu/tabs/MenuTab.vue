@@ -39,6 +39,7 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editMenu(row._raw)"
@@ -61,6 +62,7 @@
               </template>
               <template #cell-action="{ row }">
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-xs"
                   href="#"
                   @click.prevent="editMenu(row._raw)"
@@ -82,6 +84,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -149,9 +152,8 @@ function loadChildren(menuId) {
         currentMenuChildren.value = [];
       }
     })
-    .catch(() => {
-      currentMenu.value = null;
-      currentMenuChildren.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
@@ -179,8 +181,8 @@ function loadMenus() {
         currentMenuChildren.value = [];
       }
     })
-    .catch(() => {
-      menus.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

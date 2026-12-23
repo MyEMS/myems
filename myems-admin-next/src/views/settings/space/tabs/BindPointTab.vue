@@ -52,6 +52,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -105,13 +106,13 @@ const sourceItems = computed(() => {
 function loadSpaces() {
   listSpaces()
     .then((res) => { spaces.value = res.status === 200 ? res.data : []; })
-    .catch(() => { spaces.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadDataSources() {
   listDataSources()
     .then((res) => { datasources.value = res.status === 200 ? res.data : []; })
-    .catch(() => { datasources.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadPoints(dsId) {
@@ -121,13 +122,13 @@ function loadPoints(dsId) {
   }
   listDataSourcePoints(dsId)
     .then((res) => { points.value = res.status === 200 ? res.data : []; })
-    .catch(() => { points.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function loadBound(spaceId) {
   listSpaceBound(spaceId, 'points')
     .then((res) => { boundItems.value = res.status === 200 ? res.data : []; })
-    .catch(() => { boundItems.value = []; });
+    .catch((err) => { notifyLoadError(err); });
 }
 
 function onSpaceSelect(spaceId) {

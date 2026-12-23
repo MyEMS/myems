@@ -902,7 +902,9 @@
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Working Calendar Name Is Already In Use",
     "WORKING_CALENDAR_NOT_FOUND": "Working Calendar Not Found",
-    "INVALID_PHASE_OF_LIFECYCLE": "Invalid Phase of Lifecycle"
+    "INVALID_PHASE_OF_LIFECYCLE": "Invalid Phase of Lifecycle",
+    "NETWORK_ERROR": "Network Error",
+    "REQUEST_TIMEOUT": "Request Timeout"
   },
   "COMMON": {
     "EXPLAIN": "Business Description",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Schedule",
     "SCHEDULE_START_TIME": "Schedule Start Time",
     "SCHEDULE_END_TIME": "Schedule End Time",
-    "SCHEDULE_POWER": "Schedule Power"
+    "SCHEDULE_POWER": "Schedule Power",
+    "EDIT_TENANT": "Edit Tenant",
+    "EDIT_TENANT_TYPE": "Edit Tenant Type",
+    "INVALID_INPUT_HINT": "The entered value is incorrect, with a range of 0 to 999999",
+    "CLICK_OR_DROP_FILES": "Click (or Drop) to add files",
+    "FILE_TYPE_NOT_ALLOWED": "File type is not allowed",
+    "FILE_TOO_LARGE": "File is too large"
   }
 }

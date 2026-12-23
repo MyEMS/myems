@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "نام مزرعه بادی قبلاً استفاده شده است",
     "WIND_FARM_NOT_FOUND": "مزرعه بادی یافت نشد",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "نام تقویم کاری قبلاً استفاده شده است",
-    "WORKING_CALENDAR_NOT_FOUND": "تقویم کاری یافت نشد"
+    "WORKING_CALENDAR_NOT_FOUND": "تقویم کاری یافت نشد",
+    "NETWORK_ERROR": "خطای شبکه",
+    "REQUEST_TIMEOUT": "مهلت درخواست به پایان رسید"
   },
   "COMMON": {
     "EXPLAIN": "توضیح کسب و کار",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "استراتژی زمان‌بندی",
     "SCHEDULE_START_TIME": "زمان شروع زمان‌بندی",
     "SCHEDULE_END_TIME": "زمان پایان زمان‌بندی",
-    "SCHEDULE_POWER": "توان زمان‌بندی شده"
+    "SCHEDULE_POWER": "توان زمان‌بندی شده",
+    "EDIT_TENANT": "ویرایش مستاجر",
+    "EDIT_TENANT_TYPE": "ویرایش نوع مستاجر",
+    "INVALID_INPUT_HINT": "مقدار وارد شده صحیح نیست، محدوده مقدار ۰ تا ۹۹۹۹۹۹ است",
+    "CLICK_OR_DROP_FILES": "برای افزودن فایل کلیک کنید (یا رها کنید)",
+    "FILE_TYPE_NOT_ALLOWED": "نوع فایل مجاز نیست",
+    "FILE_TOO_LARGE": "حجم فایل بیش از حد مجاز است"
   }
 }

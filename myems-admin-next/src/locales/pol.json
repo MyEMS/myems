@@ -902,7 +902,9 @@
     "WIND_FARM_NAME_IS_ALREADY_IN_USE": "Nazwa farmy wiatrowej jest już w użyciu",
     "WIND_FARM_NOT_FOUND": "Wind Farm Not Found",
     "WORKING_CALENDAR_NAME_IS_ALREADY_IN_USE": "Nazwa kalendarza roboczego jest już w użyciu",
-    "WORKING_CALENDAR_NOT_FOUND": "Kalendarz roboczy nie istnieje"
+    "WORKING_CALENDAR_NOT_FOUND": "Kalendarz roboczy nie istnieje",
+    "NETWORK_ERROR": "Błąd sieci",
+    "REQUEST_TIMEOUT": "Przekroczono limit czasu żądania"
   },
   "COMMON": {
     "EXPLAIN": "Opis działalności",
@@ -2589,6 +2591,12 @@
     "SCHEDULE": "Strategia harmonogramowania",
     "SCHEDULE_START_TIME": "Czas rozpoczęcia harmonogramu",
     "SCHEDULE_END_TIME": "Czas zakończenia harmonogramu",
-    "SCHEDULE_POWER": "Moc harmonogramowana"
+    "SCHEDULE_POWER": "Moc harmonogramowana",
+    "EDIT_TENANT": "Edytuj najemcę",
+    "EDIT_TENANT_TYPE": "Edytuj typ najemcy",
+    "INVALID_INPUT_HINT": "Wprowadzona wartość jest nieprawidłowa, zakres wartości to od 0 do 999999",
+    "CLICK_OR_DROP_FILES": "Kliknij (lub upuść), aby dodać pliki",
+    "FILE_TYPE_NOT_ALLOWED": "Niedozwolony typ pliku",
+    "FILE_TOO_LARGE": "Plik jest za duży"
   }
 }

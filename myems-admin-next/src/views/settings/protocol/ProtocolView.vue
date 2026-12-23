@@ -16,6 +16,7 @@
                   :more-text="t('SETTING.PROTOCOL_DESCRIPTION_MORE')"
                 />
                 <a
+                  v-write
                   class="btn btn-primary btn-rounded btn-outline"
                   href="#"
                   @click.prevent="addProtocol"
@@ -32,11 +33,13 @@
                 >
                   <template #cell-action="{ row }">
                     <a
+                      v-write
                       class="btn btn-primary btn-rounded btn-xs"
                       href="#"
                       @click.prevent="editProtocol(row)"
                     >{{ t('SETTING.EDIT') }}</a>
                     <a
+                      v-write
                       class="btn btn-danger btn-rounded btn-xs"
                       href="#"
                       style="margin-left: 4px"
@@ -72,6 +75,7 @@
 </template>
 
 <script setup>
+import { notifyLoadError } from '@/utils/listLoad';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CollapseAlert from '@/components/CollapseAlert.vue';
@@ -111,8 +115,8 @@ function loadProtocols() {
     .then((response) => {
       protocols.value = response.data;
     })
-    .catch(() => {
-      protocols.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 

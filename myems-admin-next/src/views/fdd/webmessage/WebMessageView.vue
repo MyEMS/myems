@@ -117,6 +117,7 @@ import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import WebMessageTab from './tabs/WebMessageTab.vue';
 import { listWebMessages, markAllWebMessageAsRead } from '@/api/webmessage';
+import { notifyLoadError } from '@/utils/listLoad';
 
 // "Web Alarms" page (menu item /fdd/webmessage), a port of
 // views/fdd/webmessage.html + WebMessageMaster/Option/Message controllers: a
@@ -188,9 +189,8 @@ function execute() {
     .then((response) => {
       rows.value = response.status === 200 ? response.data : [];
     })
-    .catch(() => {
-      // legacy only broadcasts data on HTTP 200; failures leave it empty
-      rows.value = [];
+    .catch((err) => {
+      notifyLoadError(err);
     });
 }
 
