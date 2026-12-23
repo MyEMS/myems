@@ -312,7 +312,7 @@ class SpaceCollection:
                                    description='API.INVALID_IS_OUTPUT_COUNTED_VALUE')
         is_output_counted = new_values['data']['is_output_counted']
 
-        if 'contact_id' in new_values['data'].keys():
+        if 'contact_id' in new_values['data'].keys() and new_values['data']['contact_id'] is not None:
             if new_values['data']['contact_id'] <= 0:
                 raise falcon.HTTPError(status=falcon.HTTP_400, title='API.BAD_REQUEST',
                                        description='API.INVALID_CONTACT_ID')
