@@ -1,18 +1,20 @@
 # MyEMS MCP Server
 
-MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助手通过自然语言查询 MyEMS 的能源数据，无需手动调用 myems-api。
+Chinese version: [README_CN.md](README_CN.md)
 
-## 概述
+MCP (Model Context Protocol) server for the MyEMS energy management system. AI assistants can query MyEMS energy data in natural language, without calling myems-api by hand.
 
-- **173 个工具** 覆盖 myems-web 经典分析菜单的全部 22 个分析类型
-- **按实体组织**：9 个实体（space / equipment / meter / virtual_meter / offline_meter / tenant / store / shopfloor / combined_equipment），每个实体有自己的工具集，与 myems-web 导航一一对应
-- **HTTP 转发**：所有业务逻辑（聚合、费率、货币换算）集中在 myems-api，MCP 不复刻
-- **直连 DB 例外**：3 个历史点位工具直连 `myems_historical_db`（myems-api 没有公开的点位时序查询端点）
-- **只读分析**：全部工具都是只读查询，统一使用 API-KEY 鉴权，不执行任何写入操作
+## Overview
 
-支持所有兼容 MCP 的客户端：Trae、WorkBuddy、Cursor、Cline、Continue、Cherry Studio 等 AI 开发工具（国产工具接入方式见下文"集成到 AI 工具"）。
+- **173 tools** covering all 22 analysis types in the classic myems-web analysis menus
+- **Organized by entity**: 9 entities (space / equipment / meter / virtual_meter / offline_meter / tenant / store / shopfloor / combined_equipment), each with its own tool set that maps one-to-one to myems-web navigation
+- **HTTP forwarding**: all business logic (aggregation, tariffs, currency conversion) lives in myems-api; MCP does not reimplement it
+- **Direct DB exception**: 3 historical point tools connect directly to `myems_historical_db` (myems-api has no public endpoint for point time-series queries)
+- **Read-only analysis**: every tool is a read-only query, authenticated with a shared API-KEY, and performs no write operations
 
-## 架构
+Compatible with any MCP-capable client: Trae, WorkBuddy, Cursor, Cline, Continue, Cherry Studio, and other AI development tools (setup for Chinese-market tools is covered in "Integrating with AI Tools" below).
+
+## Architecture
 
 ```
 ┌─────────────────┐         stdio          ┌──────────────────┐    HTTP (API-KEY)  ┌────────────┐
@@ -20,148 +22,148 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
 │  (Trae/Cursor)  │                        │  (FastMCP, stdio) │                    │ (Falcon)   │
 └─────────────────┘                        └──────────────────┘                    └─────┬──────┘
                                                       │                                    │
-                                                      │ SQL (仅 3 个历史点位工具)         │ SQL
+                                                      │ SQL (3 historical point tools only)│ SQL
                                                       ▼                                    ▼
                                              ┌──────────────────┐                ┌────────────────┐
-                                             │ myems_historical │                │ MySQL 12 个 DB │
-                                             │ _db (直连)       │                └────────────────┘
+                                             │ myems_historical │                │ MySQL 12 DBs   │
+                                             │ _db (direct)     │                └────────────────┘
                                              └──────────────────┘
 ```
 
 
 
-## 功能特性
+## Features
 
-工具按 9 个实体分组，每个实体有自己的工具集（与 myems-web 导航对应）。此外还有跨实体的主数据查询和历史点位工具。
-
-
-| 类别                      | 工具数 | 说明                                                   |
-| ----------------------- | --- | ---------------------------------------------------- |
-| 空间 Space                | 21  | 总览、能耗分类/分项、碳排放、费用、产出/收入/能效、负荷/统计、节约/计划/预测、对比、生产、环境监控 |
-| 设备 Equipment            | 20  | 总览、能耗分类/分项、碳排放、费用、产出/收入/能效、负荷/统计、节约/计划/预测、批量、跟踪、对比   |
-| 计量表 Meter               | 14  | 总览、能耗分类、碳排放、费用、节约/计划/预测、批量、对比、跟踪、实时、趋势、电能质量、子表平衡     |
-| 虚拟表 Virtual Meter       | 8   | 能耗分类、碳排放、费用、节约/计划/预测、批量、对比                           |
-| 离线表 Offline Meter       | 7   | 能耗分类、碳排放、费用、节约/计划/预测、批量                              |
-| 租户 Tenant               | 17  | 总览、能耗分类/分项、碳排放、费用、负荷/统计、节约/计划/预测、批量、对比、账单            |
-| 门店 Store                | 16  | 总览、能耗分类/分项、碳排放、费用、负荷/统计、节约/计划/预测、批量、对比               |
-| 车间 Shopfloor            | 16  | 同 Store                                              |
-| 组合设备 Combined Equipment | 19  | 总览、能耗分类/分项、碳排放、费用、产出/收入/能效、负荷/统计、节约/计划/预测、批量、对比      |
-| 主数据查询                   | 31  | 空间、计量表、设备、租户、能耗分类、费率、排放因子等                            |
-| 历史点位（直连 DB）             | 3   | 点位历史值和最新值查询                                          |
-| 实时点位监控                | 1   | 所有点位最新值查询                                            |
+Tools are grouped by 9 entities, each with its own tool set (aligned with myems-web navigation). There are also cross-entity master-data queries and historical point tools.
 
 
-**总计 173 个工具。**
+| Category                    | Tools | Description                                                                                          |
+| --------------------------- | ----- | ---------------------------------------------------------------------------------------------------- |
+| Space                       | 21    | Dashboard, energy category/item, carbon, cost, output/income/efficiency, load/statistics, saving/plan/prediction, comparison, production, environment monitor |
+| Equipment                   | 20    | Dashboard, energy category/item, carbon, cost, output/income/efficiency, load/statistics, saving/plan/prediction, batch, tracking, comparison |
+| Meter                       | 14    | Dashboard, energy category, carbon, cost, saving/plan/prediction, batch, comparison, tracking, realtime, trend, power quality, submeters balance |
+| Virtual Meter               | 8     | Energy category, carbon, cost, saving/plan/prediction, batch, comparison                             |
+| Offline Meter               | 7     | Energy category, carbon, cost, saving/plan/prediction, batch                                         |
+| Tenant                      | 17    | Dashboard, energy category/item, carbon, cost, load/statistics, saving/plan/prediction, batch, comparison, bill |
+| Store                       | 16    | Dashboard, energy category/item, carbon, cost, load/statistics, saving/plan/prediction, batch, comparison |
+| Shopfloor                   | 16    | Same as Store                                                                                        |
+| Combined Equipment          | 19    | Dashboard, energy category/item, carbon, cost, output/income/efficiency, load/statistics, saving/plan/prediction, batch, comparison |
+| Master data queries         | 31    | Spaces, meters, equipment, tenants, energy categories, tariffs, emission factors, and more           |
+| Historical points (direct DB) | 3   | Historical and latest point values                                                                   |
+| Realtime point monitor      | 1     | Latest values for all points                                                                         |
 
-## 环境要求
 
-- Python 3.10+
-- 运行中的 myems-api（默认监听 127.0.0.1:8000，源码在同仓库的 `myems-api` 目录）
-- MySQL 8.0+（仅 `myems_system_db` 和 `myems_historical_db` 直连，其他由 myems-api 访问）
-- myems-admin 中创建的 API 密钥（所有工具统一用它鉴权，默认 1 年有效期）
+**173 tools in total.**
+
+## Requirements
+
+- Python 3.11+
+- A running myems-api (listens on 127.0.0.1:8000 by default; source is in the `myems-api` directory of the same repository)
+- MySQL 8.0+ (direct connections only to `myems_system_db` and `myems_historical_db`; myems-api accesses the rest)
+- An API key created in myems-admin (used by every tool for authentication; default validity is 1 year)
 
 
 
-## 项目结构
+## Project Structure
 
 ```
 myems-mcp/
-├── .env                       # API + DB 连接配置（自行配置）
-├── .env.example               # 配置模板
-├── pyproject.toml             # 项目元数据
-├── requirements.txt           # Python 依赖
-├── README.md                  # 说明文档
+├── .env                       # API + DB connection config (create locally)
+├── .env.example               # Config template
+├── pyproject.toml             # Project metadata
+├── requirements.txt           # Python dependencies
+├── README.md                  # Documentation
 │
-├── main.py                    # 入口（注册 25 个模块共 173 个工具）
-├── config.py                  # 配置读取
-├── db.py                      # MySQL 直连（仅 system_db + historical_db）
-├── api_client.py              # HTTP 客户端（API-KEY 鉴权 + useruuid 注入）
-├── exceptions.py              # MyEMS 异常类型
+├── main.py                    # Entry point (registers 25 modules, 173 tools)
+├── config.py                  # Config loading
+├── db.py                      # Direct MySQL access (system_db + historical_db only)
+├── api_client.py              # HTTP client (API-KEY auth + useruuid injection)
+├── exceptions.py              # MyEMS exception types
 │
-├── tools/                     # MCP 工具实现
-│   ├── _analysis_helpers.py   # 通用辅助：6 种响应形状
-│   ├── master_data.py         # 主数据查询（31）
-│   ├── historical.py          # 历史点位（3，直连 DB）
-│   ├── energy_category.py     # 能耗分类（15）
-│   ├── energy_item.py         # 能耗分项（12）
-│   ├── carbon.py              # 碳排放（15）
-│   ├── cost.py                # 费用（15）
-│   ├── dashboard.py           # 总览（7）
-│   ├── output.py              # 产出（3）
-│   ├── income.py              # 收入（3）
-│   ├── efficiency.py          # 能效（3）
-│   ├── load.py                # 负荷（6）
-│   ├── statistics.py          # 统计（6）
-│   ├── saving.py              # 节约（9）
-│   ├── plan.py                # 计划（9）
-│   ├── prediction.py          # 预测（9）
-│   ├── batch.py               # 批量分析（8）
-│   ├── comparison.py          # 对比分析（8）
-│   ├── tracking.py            # 跟踪（2）
-│   ├── realtime_monitor.py    # 实时监控（2）
-│   ├── trend.py               # 趋势（1）
-│   ├── power_quality.py       # 电能质量（1）
-│   ├── submeters_balance.py   # 子表平衡（1）
-│   ├── bill.py                # 租户账单（1）
-│   ├── production.py          # 生产（2）
-│   └── environment_monitor.py # 环境监控（1）
+├── tools/                     # MCP tool implementations
+│   ├── _analysis_helpers.py   # Shared helpers: 6 response shapes
+│   ├── master_data.py         # Master data queries (31)
+│   ├── historical.py          # Historical points (3, direct DB)
+│   ├── energy_category.py     # Energy category (15)
+│   ├── energy_item.py         # Energy item (12)
+│   ├── carbon.py              # Carbon (15)
+│   ├── cost.py                # Cost (15)
+│   ├── dashboard.py           # Dashboard (7)
+│   ├── output.py              # Output (3)
+│   ├── income.py              # Income (3)
+│   ├── efficiency.py          # Efficiency (3)
+│   ├── load.py                # Load (6)
+│   ├── statistics.py          # Statistics (6)
+│   ├── saving.py              # Saving (9)
+│   ├── plan.py                # Plan (9)
+│   ├── prediction.py          # Prediction (9)
+│   ├── batch.py               # Batch analysis (8)
+│   ├── comparison.py          # Comparison (8)
+│   ├── tracking.py            # Tracking (2)
+│   ├── realtime_monitor.py    # Realtime monitor (2)
+│   ├── trend.py               # Trend (1)
+│   ├── power_quality.py       # Power quality (1)
+│   ├── submeters_balance.py   # Submeters balance (1)
+│   ├── bill.py                # Tenant bill (1)
+│   ├── production.py          # Production (2)
+│   └── environment_monitor.py # Environment monitor (1)
 │
 └── utils/
-    ├── time_utils.py          # 时区转换、period_type 校验
-    └── serialization.py       # JSON 序列化
+    ├── time_utils.py          # Timezone conversion, period_type validation
+    └── serialization.py       # JSON serialization
 ```
 
-> `myems-mcp` 位于 MyEMS 仓库根目录。运行时在该目录下执行，入口为 `main.py`。
+> `myems-mcp` lives at the MyEMS repository root. Run it from that directory; the entry point is `main.py`.
 
-> 源码模块按 22 个分析类型组织（每个分析类型一个文件），方便维护。下文 "可用工具" 章节则按实体分组展示，方便查阅。
-
-
-
-## 快速开始
+> Source modules are organized by the 22 analysis types (one file per analysis type) for maintainability. The "Available Tools" section below is grouped by entity for easier lookup.
 
 
 
-### 1. 安装依赖
+## Quick Start
+
+
+
+### 1. Install dependencies
 
 ```bash
-cd myems-mcp            # 本目录
+cd myems-mcp            # this directory
 pip install -r requirements.txt
 ```
 
-> **MCP SDK 版本**：项目固定 `mcp>=1.6.0,<2.0.0`。SDK 2.0 是破坏性重构，移除了本项目使用的 `FastMCP` 编程接口。推荐用 venv 隔离：
+> **MCP SDK version**: this project pins `mcp>=1.6.0,<2.0.0`. SDK 2.0 is a breaking rewrite that removed the `FastMCP` programming interface used here. Isolate with a venv:
 >
 > ```bash
 > python -m venv .venv --system-site-packages
 > .venv\Scripts\pip install "mcp>=1.6.0,<2.0.0"
 > ```
 >
-> 集成到 AI 工具时，将 `command` 指向该 venv 的 python（如 `/path/to/myems/myems-mcp/.venv/Scripts/python.exe`）。
+> When integrating with an AI tool, point `command` at that venv's Python (for example `/path/to/myems/myems-mcp/.venv/Scripts/python.exe`).
 
 
 
-### 2. 创建 API 密钥（一次性）
+### 2. Create an API key (one-time)
 
-1. 浏览器登录 `myems-admin`（默认 `http://127.0.0.1:8080`）
-2. 进入 **用户管理 → API 密钥**
-3. 点击 **创建**，默认有效期 1 年
-4. 复制生成的 token，填入 `.env` 的 `MYEMS_API_KEY`
+1. Sign in to `myems-admin` in a browser (default `http://127.0.0.1:8080`)
+2. Go to **User Management → API Keys**
+3. Click **Create**; the default validity is 1 year
+4. Copy the generated token into `MYEMS_API_KEY` in `.env`
 
-所有工具（master_data、22 个分析类型模块和历史点位模块）都通过这个 API-KEY 头部鉴权。少数 dashboard 端点（equipment/tenant/store/shopfloor/combined_equipment）额外需要 `useruuid` 查询参数，从 `.env` 的 `MYEMS_USER_UUID` 读取。
+Every tool (master_data, the 22 analysis-type modules, and the historical point module) authenticates with this API-KEY header. A few dashboard endpoints (equipment/tenant/store/shopfloor/combined_equipment) also need a `useruuid` query parameter, read from `MYEMS_USER_UUID` in `.env`.
 
-### 3. 配置 .env
+### 3. Configure .env
 
 ```bash
 cp .env.example .env
 ```
 
 ```ini
-# myems-api 连接
+# myems-api connection
 MYEMS_API_BASE_URL=http://127.0.0.1:8000
-MYEMS_API_KEY=<上面复制的 token>
-MYEMS_USER_UUID=<用户 UUID，仅 5 个 useruuid 类 dashboard 需要>
+MYEMS_API_KEY=<token copied above>
+MYEMS_USER_UUID=<user UUID; needed only by the 5 useruuid dashboards>
 MYEMS_API_TIMEOUT=30.0
 
-# 直连 MySQL（仅 3 个历史工具用）
+# Direct MySQL (used only by the 3 historical tools)
 MYEMS_SYSTEM_DB_HOST=127.0.0.1
 MYEMS_SYSTEM_DB_PORT=3306
 MYEMS_SYSTEM_DB_DATABASE=myems_system_db
@@ -174,24 +176,24 @@ MYEMS_HISTORICAL_DB_DATABASE=myems_historical_db
 MYEMS_HISTORICAL_DB_USER=root
 MYEMS_HISTORICAL_DB_PASSWORD=your_password
 
-# 通用
+# General
 UTC_OFFSET=+08:00
 CURRENCY_UNIT=CNY
 ```
 
-> `.env` 固定从 `myems-mcp` 目录读取，与客户端拉起进程时的工作目录无关。`MYEMS_USER_UUID` 可在 myems-admin 的 **用户管理 → 用户列表** 中查看。不填写时，仅这 5 个 dashboard 工具不可用，其他工具不受影响。
+> `.env` is always loaded from the `myems-mcp` directory, independent of the working directory the client uses to start the process. You can find `MYEMS_USER_UUID` in myems-admin under **User Management → User List**. If it is left empty, only those 5 dashboard tools are unavailable; the rest keep working.
 
 
 
-### 4. 启动 myems-api
+### 4. Start myems-api
 
 ```bash
 cd myems-api
 python app.py
-# 监听 127.0.0.1:8000
+# listens on 127.0.0.1:8000
 ```
 
-验证 API 可达：
+Verify the API is reachable:
 
 ```bash
 curl -H "API-KEY: <token>" http://127.0.0.1:8000/spaces
@@ -199,14 +201,14 @@ curl -H "API-KEY: <token>" http://127.0.0.1:8000/spaces
 
 
 
-### 5. 启动 MCP 服务器
+### 5. Start the MCP server
 
 ```bash
 cd myems-mcp
 python main.py
 ```
 
-输出：
+Output:
 
 ```
 Starting MyEMS MCP Server...
@@ -219,9 +221,9 @@ Server ready. Use stdio transport to communicate.
 
 
 
-## 集成到 AI 工具
+## Integrating with AI Tools
 
-本项目是标准的 stdio MCP 服务器，任何兼容 MCP 的客户端都可以接入。通用配置格式如下（把路径换成自己的实际路径）：
+This project is a standard stdio MCP server and works with any MCP-capable client. The generic config format is below (replace the paths with your own):
 
 ```json
 {
@@ -237,11 +239,11 @@ Server ready. Use stdio transport to communicate.
 
 ### Trae
 
-在 Trae 中打开 **设置 → MCP → 添加服务器**，选择手动配置，粘贴上面的 JSON；或直接编辑项目下的 `.trae/mcp.json` 写入同样的 `mcpServers` 配置。
+In Trae, open **Settings → MCP → Add Server**, choose manual configuration, and paste the JSON above; or edit `.trae/mcp.json` in the project and write the same `mcpServers` config.
 
 ### WorkBuddy
 
-打开 **设置 → MCP 服务器 → 添加**（选择 stdio），或直接编辑用户目录下的 `~/.workbuddy/mcp.json`，加入：
+Open **Settings → MCP Servers → Add** (choose stdio), or edit `~/.workbuddy/mcp.json` in the user directory and add:
 
 ```json
 {
@@ -258,96 +260,97 @@ Server ready. Use stdio transport to communicate.
 }
 ```
 
-保存后重载 WorkBuddy（或在 MCP 面板中重新连接）。`type` 为 `stdio` 时 WorkBuddy 会以子进程方式拉起 `main.py`，入口脚本所在目录会自动加入模块搜索路径，因此不需要额外设置 `cwd` 或 `PYTHONPATH`。
+Save, then reload WorkBuddy (or reconnect from the MCP panel). When `type` is `stdio`, WorkBuddy launches `main.py` as a child process. The directory of the entry script is added to the module search path automatically, so `cwd` and `PYTHONPATH` do not need to be set.
 
 ### Cursor
 
-在项目根目录创建 `.cursor/mcp.json`（或编辑全局 `~/.cursor/mcp.json`），写入上面的 `mcpServers` 配置，然后在 **Settings → MCP** 中确认 `myems` 已启用。
+Create `.cursor/mcp.json` in the project root (or edit the global `~/.cursor/mcp.json`), write the `mcpServers` config above, then confirm that `myems` is enabled under **Settings → MCP**.
 
-### Cline / Continue（VS Code）
+### Cline / Continue (VS Code)
 
-- **Cline**：打开 Cline 面板 → **MCP Servers** → **Configure MCP Servers**，在 `cline_mcp_settings.json` 中粘贴同样的 `mcpServers` 配置。
-- **Continue**：在 `config.json` 的 `mcpServers` 节点中加入 `myems`，保存后重载窗口。
+- **Cline**: open the Cline panel → **MCP Servers** → **Configure MCP Servers**, and paste the same `mcpServers` config into `cline_mcp_settings.json`.
+- **Continue**: add `myems` under the `mcpServers` node in `config.json`, save, and reload the window.
 
 ### Cherry Studio
 
-**设置 → MCP 服务器 → 添加**，类型选 `stdio`，命令填 `python`，参数填 `/path/to/myems/myems-mcp/main.py`，工作目录填 `/path/to/myems/myems-mcp`。
+**Settings → MCP Servers → Add**, set the type to `stdio`, the command to `python`, the arguments to `/path/to/myems/myems-mcp/main.py`, and the working directory to `/path/to/myems/myems-mcp`.
 
-> Windows 下若 `python` 不在 PATH，请把 `command` 写成 python 的绝对路径（如 `C:/Python311/python.exe`），或指向 `.venv/Scripts/python.exe`。
-
-
-
-## 使用示例
-
-直接用自然语言描述需求，AI 会自动选择合适的工具。
-
-**空间 Space：**
-
-> "查询总部上个月的用电量，按能耗分类拆分"
-> "1号空间 7 月份的统计摘要"
-> "总部的碳排放数据"
-> "1号空间下所有产品的产量"
-> "1号传感器最近 1 小时的环境数据"
-
-**设备 Equipment：**
-
-> "1号设备的总览仪表板"
-> "1号设备 7 月份的能效分析"
-> "1号空间下所有设备的跟踪记录"
-> "对比 1 号和 2 号设备的用电量"
-
-**计量表 Meter：**
-
-> "1号计量表的实时读数"
-> "1号计量表最近一周的趋势"
-> "1号计量表的电能质量数据"
-> "1号计量表与其子表的平衡分析"
-> "1号空间下所有计量表的批量分析"
-
-**租户 Tenant：**
-
-> "1号租户 7 月份的电费账单"
-> "1号租户的碳排放数据"
-> "1号租户的节约分析"
-
-**主数据：**
-
-> "列出所有空间"
-> "1号空间的详细信息"
-> "空间树结构"
+> On Windows, if `python` is not on PATH, set `command` to the absolute path of Python (for example `C:/Python311/python.exe`), or point it at `.venv/Scripts/python.exe`.
 
 
 
-## 输出形状
+## Usage Examples
 
-### 用户看到的 vs 工具返回的
+Describe the request in natural language; the AI selects the right tools automatically.
 
-最终用户在和 AI 对话时看到的是 **自然语言**，不是 JSON。MCP 工具返回的 JSON 是给 AI 看的中间数据，AI 会基于这些数据生成可读的自然语言回答。
+**Space:**
 
-链路示意：
+> "Query last month's electricity consumption for headquarters, broken down by energy category"
+> "July statistics summary for Space 1"
+> "Carbon emission data for headquarters"
+> "Production output of all products under Space 1"
+> "Environment data from Sensor 1 for the last hour"
+
+**Equipment:**
+
+> "Dashboard overview for Equipment 1"
+> "Efficiency analysis for Equipment 1 in July"
+> "Tracking records for all equipment under Space 1"
+> "Compare electricity consumption of Equipment 1 and Equipment 2"
+
+**Meter:**
+
+> "Realtime reading of Meter 1"
+> "Trend of Meter 1 over the last week"
+> "Power quality data for Meter 1"
+> "Balance analysis between Meter 1 and its submeters"
+> "Batch analysis of all meters under Space 1"
+
+**Tenant:**
+
+> "Electricity bill for Tenant 1 in July"
+> "Carbon emission data for Tenant 1"
+> "Saving analysis for Tenant 1"
+
+**Master data:**
+
+> "List all spaces"
+> "Details of Space 1"
+> "Space tree structure"
+
+
+
+## Output Shape
+
+### What the user sees vs. what the tool returns
+
+The end user chatting with the AI sees **natural language**, not JSON. The JSON returned by MCP tools is intermediate data for the AI, which then produces a readable natural-language answer from it.
+
+Flow:
 
 ```
-用户："1号计量表上个月用电多少？"
+User: "How much electricity did Meter 1 use last month?"
    ↓
-AI 选择工具 meter_energy_category(meter_id=1, period_type=monthly, ...)
+AI selects tool meter_energy_category(meter_id=1, period_type=monthly, ...)
    ↓
-MCP 工具返回 JSON：
+MCP tool returns JSON:
    {
      "meter_id": 1,
      "total": 1234.56,
      "data": [{"start_datetime_utc": "2026-07-01T00:00:00", "actual_value": 78.9}, ...]
    }
    ↓
-AI 读 JSON 后用自然语言回复用户：
-   "1 号计量表上个月总用电量为 1234.56 度。从数据看，7 月 1 日用电最少（78.9 度），
-    7 月 15 日达到峰值（85.3 度），整体波动不大，日均约 39.8 度。"
+AI reads the JSON and replies in natural language:
+   "Meter 1 used 1234.56 kWh in total last month. Consumption was lowest on
+    July 1 (78.9 kWh) and peaked on July 15 (85.3 kWh). Overall variation was
+    modest, with a daily average of about 39.8 kWh."
 ```
 
-下面的 "工具返回形状" 说明是写给开发者看的（用于排查问题、扩展工具或理解内部结构），最终用户无需关心。
+The "tool return shape" notes below are for developers (troubleshooting, extending tools, or understanding internal structure). End users do not need them.
 
-### 工具返回形状（开发者参考）
+### Tool return shape (developer reference)
 
-时序类工具（energy/carbon/cost/saving/plan/prediction 等）默认返回简化形状：
+Time-series tools (energy/carbon/cost/saving/plan/prediction, and similar) return a simplified shape by default:
 
 ```json
 {
@@ -363,423 +366,423 @@ AI 读 JSON 后用自然语言回复用户：
 }
 ```
 
-多分类实体返回 `{energy_categories: {<cat_id>: {...}}}` 字典；能耗分项返回 `{energy_items: {<item_id>: {...}}}` 字典；扁平列表类（tracking/batch）返回 `{meters: [...]}` 或 `{equipments: [...]}`；实时类返回 `{meter_name, data, parameters}`。
+Multi-category entities return a `{energy_categories: {<cat_id>: {...}}}` dictionary; energy items return a `{energy_items: {<item_id>: {...}}}` dictionary; flat-list tools (tracking/batch) return `{meters: [...]}` or `{equipments: [...]}`; realtime tools return `{meter_name, data, parameters}`.
 
-调用时传 `return_raw=true` 可拿到 myems-api 原始响应（包含 `base_period`、`reporting_period`、`parameters` 等字段，不含 `excel_bytes_base64` 因为请求带 `quickmode=true`）。主数据工具的输出本身就是 API 原始 JSON，无 `return_raw` 参数。
+Pass `return_raw=true` to get the original myems-api response (including fields such as `base_period`, `reporting_period`, and `parameters`; `excel_bytes_base64` is omitted because the request sends `quickmode=true`). Master-data tools already return the original API JSON and have no `return_raw` parameter.
 
-## 配置项说明
-
-
-| 配置项                                 | 说明                                | 默认值                     |
-| ----------------------------------- | --------------------------------- | ----------------------- |
-| `MYEMS_API_BASE_URL`                | myems-api 根 URL                   | `http://127.0.0.1:8000` |
-| `MYEMS_API_KEY`                     | API 密钥（所有工具鉴权，1 年有效）              | 空                       |
-| `MYEMS_USER_UUID`                   | 用户 UUID，5 个 useruuid 类 dashboard 使用 | 空                       |
-| `MYEMS_API_TIMEOUT`                 | HTTP 调用超时（秒）                      | `30.0`                  |
-| `MYEMS_SYSTEM_DB_HOST/PORT/...`     | 系统库直连（点位元数据）                      | 本地默认                    |
-| `MYEMS_HISTORICAL_DB_HOST/PORT/...` | 历史库直连（点位时序数据）                     | 本地默认                    |
-| `UTC_OFFSET`                        | 站点时区偏移                            | `+08:00`                |
-| `CURRENCY_UNIT`                     | 费用结果的字段命名/描述（金额与币种来自 myems-api 配置，需保持一致） | `CNY`                   |
+## Configuration
 
 
-
-
-## 可用工具
-
-> 工具由 AI 根据自然语言描述自动调用，无需手动指定工具名。下文按 9 个实体分组，每组列出该实体可用的所有工具，与 myems-web 导航结构一致。每个工具的"myems-web 对应"列指明该工具对应 myems-web 哪个导航菜单或功能页面，方便熟悉 myems-web 的用户快速对应。
-
-通用参数说明：
-
-- `{entity}_id` — 实体 ID（如 `space_id`、`meter_id`）
-- `start_datetime` **/** `end_datetime` — ISO 格式时间范围（`2026-07-01T00:00:00`，date-only 也可，MCP 自动补全）
-- `period_type` — 聚合粒度：`hourly` / `daily` / `weekly` / `monthly` / `yearly`
-- `return_raw` — 可选 bool，默认 `false`，传 `true` 返回 API 原始响应
-
-**与 myems-web 的对应关系**：
-
-- **分析类工具**：与 myems-web 各实体的导航菜单**一一对应**。例如 `space_energy_category` 对应 myems-web 的 "空间数据 → 能耗分类数据" 页面。
-- **`_by_id` 变体**：myems-web 的"能耗分类数据"页面里可以选具体分类或查看全部。MCP 拆成两个工具（如 `space_energy_category` 查全部、`space_energy_category_by_id` 查指定分类），让 AI 调用更精确。功能完全相同，只是接口粒度更细。
-- **主数据查询**：对应 myems-admin 的列表页（"用户管理 → 空间"等），让 AI 能查到实体 ID 后再调分析工具。
-- **历史点位**：myems-web/myems-admin 都没有直接的"按点位 ID 查历史值"页面，myems-api 也没有公开端点。这 3 个工具直连 `myems_historical_db`，填补了这个空白。
-
----
+| Setting                             | Description                                                                                          | Default                 |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------- |
+| `MYEMS_API_BASE_URL`                | myems-api base URL                                                                                   | `http://127.0.0.1:8000` |
+| `MYEMS_API_KEY`                     | API key (authenticates all tools; valid for 1 year)                                                  | empty                   |
+| `MYEMS_USER_UUID`                   | User UUID, used by the 5 useruuid dashboards                                                         | empty                   |
+| `MYEMS_API_TIMEOUT`                 | HTTP call timeout (seconds)                                                                          | `30.0`                  |
+| `MYEMS_SYSTEM_DB_HOST/PORT/...`     | Direct system DB connection (point metadata)                                                         | local defaults          |
+| `MYEMS_HISTORICAL_DB_HOST/PORT/...` | Direct historical DB connection (point time-series)                                                  | local defaults          |
+| `UTC_OFFSET`                        | Site timezone offset                                                                                 | `+08:00`                |
+| `CURRENCY_UNIT`                     | Field naming/description for cost results (amounts and currency come from myems-api; keep them aligned) | `CNY`                   |
 
 
 
 
+## Available Tools
 
-### 空间 Space（21 个工具）
+> The AI calls tools automatically from natural-language requests; you do not need to name a tool. The sections below are grouped by the 9 entities. Each group lists every tool for that entity, matching the myems-web navigation structure. The "myems-web equivalent" column names the myems-web menu or page that the tool corresponds to, so users familiar with myems-web can map quickly.
 
-空间是 MyEMS 的核心实体，支持最全面的分析类型。除了常规的能耗/碳排放/费用分析，还独占 **产出、收入、能效、生产、环境监控** 等专项分析。对应 myems-web 的"空间数据（Space Data）"菜单。
+Common parameters:
 
+- `{entity}_id` — entity ID (for example `space_id`, `meter_id`)
+- `start_datetime` **/** `end_datetime` — ISO time range (`2026-07-01T00:00:00`; date-only values also work and are completed by MCP)
+- `period_type` — aggregation granularity: `hourly` / `daily` / `weekly` / `monthly` / `yearly`
+- `return_raw` — optional bool, default `false`; pass `true` to return the original API response
 
-| 工具                            | myems-web 对应菜单                    | 参数（除通用外）                                       | 端点                                 |
-| ----------------------------- | -------------------------------- | ---------------------------------------------- | ---------------------------------- |
-| `space_dashboard`             | 空间数据 → Dashboard（总览）            | —                                              | `/reports/spacedashboard`          |
-| `space_energy_category`       | 空间数据 → Energy Category Data（能耗分类） | —                                              | `/reports/spaceenergycategory`     |
-| `space_energy_category_by_id` | 同上（按指定分类过滤）                     | `energy_category_id`                           | `/reports/spaceenergycategory`     |
-| `space_energy_item`           | 空间数据 → Energy Item Data（能耗分项）   | —                                              | `/reports/spaceenergyitem`         |
-| `space_energy_item_by_id`     | 同上（按指定分项过滤）                     | `energy_category_id`                           | `/reports/spaceenergyitem`         |
-| `space_carbon`                | 空间数据 → Carbon（碳排放）              | —                                              | `/reports/spacecarbon`             |
-| `space_carbon_by_id`          | 同上（按指定分类过滤）                     | `energy_category_id`                           | `/reports/spacecarbon`             |
-| `space_cost`                  | 空间数据 → Cost（费用）                 | —                                              | `/reports/spacecost`               |
-| `space_cost_by_id`            | 同上（按指定分类过滤）                     | `energy_category_id`                           | `/reports/spacecost`               |
-| `space_output`                | 空间数据 → Output（产出）               | —                                              | `/reports/spaceoutput`             |
-| `space_income`                | 空间数据 → Income（收入）               | —                                              | `/reports/spaceincome`             |
-| `space_efficiency`            | 空间数据 → Efficiency（能效）           | —                                              | `/reports/spaceefficiency`         |
-| `space_load`                  | 空间数据 → Load（负荷）                 | —                                              | `/reports/spaceload`               |
-| `space_statistics`            | 空间数据 → Statistics（统计）           | —                                              | `/reports/spacestatistics`         |
-| `space_saving`                | 空间数据 → Saving（节约）               | —                                              | `/reports/spacesaving`             |
-| `space_plan`                  | 空间数据 → Plan（计划）                 | —                                              | `/reports/spaceplan`               |
-| `space_prediction`            | 空间数据 → Prediction（预测）           | —                                              | `/reports/spaceprediction`         |
-| `space_comparison`            | 空间数据 → Space Comparison（空间对比）    | `space_id_1`、`space_id_2`、`energy_category_id` | `/reports/spacecomparison`         |
-| `space_production`            | 空间数据 → Space Production（空间产量分析） | `product_id`、`base_start`、`base_end`（可选）       | `/reports/spaceproduction`         |
-| `enter_production`            | 空间数据 → Enter Production（录入日产量查询） | `product_id`（无 period_type）                    | `/reports/enterproduction`         |
-| `space_environment_monitor`   | 空间数据 → Environment Monitor（环境监控） | `sensor_id`、`time_range`（'1h' / '24h'）         | `/reports/spaceenvironmentmonitor` |
+**Mapping to myems-web**:
 
-
-> 注意：`space_environment_monitor` 接受 **sensor_id**（不是 space_id），需先 `list_sensors` 找到 ID。`enter_production` 只查询已录入的日产量记录（myems-web 的录入页面 POST 写入部分未封装为 MCP 工具）。
+- **Analysis tools**: map **one-to-one** to each entity's navigation menu in myems-web. For example, `space_energy_category` corresponds to the myems-web "Space Data → Energy Category Data" page.
+- **`_by_id` variants**: the myems-web "Energy Category Data" page can select a specific category or show all. MCP splits this into two tools (for example `space_energy_category` for all categories, `space_energy_category_by_id` for a specified category) so the AI can call more precisely. The functionality is the same; only the interface granularity is finer.
+- **Master data queries**: correspond to myems-admin list pages ("User Management → Spaces", and so on), so the AI can look up entity IDs before calling analysis tools.
+- **Historical points**: neither myems-web nor myems-admin has a page that queries historical values by point ID, and myems-api has no public endpoint. These 3 tools connect directly to `myems_historical_db` to fill that gap.
 
 ---
 
 
 
-### 设备 Equipment（20 个工具）
-
-设备是空间下的能耗单元，支持能耗、产出、跟踪等分析。**equipment_tracking** 用于追踪设备在一段时间内的能耗变化。对应 myems-web 的"设备数据（Equipment Data）"菜单。
 
 
-| 工具                                | myems-web 对应菜单                      | 参数（除通用外）                                               | 端点                                 |
-| --------------------------------- | ---------------------------------- | ------------------------------------------------------ | ---------------------------------- |
-| `equipment_dashboard`             | 设备数据 → Dashboard（总览）              | 仅时间范围（useruuid 取自 MYEMS_USER_UUID，返回该用户所有设备总览）                      | `/reports/equipmentdashboard`      |
-| `equipment_energy_category`       | 设备数据 → Energy Category Data（能耗分类） | —                                                      | `/reports/equipmentenergycategory` |
-| `equipment_energy_category_by_id` | 同上（按指定分类过滤）                       | `energy_category_id`                                   | `/reports/equipmentenergycategory` |
-| `equipment_energy_item`           | 设备数据 → Energy Item Data（能耗分项）     | —                                                      | `/reports/equipmentenergyitem`     |
-| `equipment_energy_item_by_id`     | 同上（按指定分项过滤）                       | `energy_category_id`                                   | `/reports/equipmentenergyitem`     |
-| `equipment_carbon`                | 设备数据 → Carbon（碳排放）                | —                                                      | `/reports/equipmentcarbon`         |
-| `equipment_carbon_by_id`          | 同上（按指定分类过滤）                       | `energy_category_id`                                   | `/reports/equipmentcarbon`         |
-| `equipment_cost`                  | 设备数据 → Cost（费用）                   | —                                                      | `/reports/equipmentcost`           |
-| `equipment_cost_by_id`            | 同上（按指定分类过滤）                       | `energy_category_id`                                   | `/reports/equipmentcost`           |
-| `equipment_output`                | 设备数据 → Output（产出）                 | —                                                      | `/reports/equipmentoutput`         |
-| `equipment_income`                | 设备数据 → Income（收入）                 | —                                                      | `/reports/equipmentincome`         |
-| `equipment_efficiency`            | 设备数据 → Efficiency（能效）             | —                                                      | `/reports/equipmentefficiency`     |
-| `equipment_load`                  | 设备数据 → Load（负荷）                   | —                                                      | `/reports/equipmentload`           |
-| `equipment_statistics`            | 设备数据 → Statistics（统计）             | —                                                      | `/reports/equipmentstatistics`     |
-| `equipment_saving`                | 设备数据 → Saving（节约）                 | —                                                      | `/reports/equipmentsaving`         |
-| `equipment_plan`                  | 设备数据 → Plan（计划）                   | —                                                      | `/reports/equipmentplan`           |
-| `equipment_prediction`            | 设备数据 → Prediction（预测）             | —                                                      | `/reports/equipmentprediction`     |
-| `equipment_batch`                 | 设备数据 → Batch Analysis（批量分析）       | `space_id`（**不是 equipment_id**）、无 period_type          | `/reports/equipmentbatch`          |
-| `equipment_tracking`              | 设备数据 → Equipment Tracking（设备跟踪）   | `space_id`（仅此一个参数，无时间范围）                               | `/reports/equipmenttracking`       |
-| `equipment_comparison`            | 设备数据 → Equipment Comparison（设备对比） | `equipment_id_1`、`equipment_id_2`、`energy_category_id` | `/reports/equipmentcomparison`     |
+### Space (21 tools)
+
+Space is the core MyEMS entity and supports the most complete set of analysis types. In addition to the usual energy/carbon/cost analysis, it uniquely includes **output, income, efficiency, production, and environment monitor**. Corresponds to the myems-web "Space Data" menu.
 
 
----
+| Tool                          | myems-web equivalent                    | Extra parameters (beyond the common set)           | Endpoint                           |
+| ----------------------------- | --------------------------------------- | -------------------------------------------------- | ---------------------------------- |
+| `space_dashboard`             | Space Data → Dashboard                  | —                                                  | `/reports/spacedashboard`          |
+| `space_energy_category`       | Space Data → Energy Category Data       | —                                                  | `/reports/spaceenergycategory`     |
+| `space_energy_category_by_id` | Same (filter by a specified category)   | `energy_category_id`                               | `/reports/spaceenergycategory`     |
+| `space_energy_item`           | Space Data → Energy Item Data           | —                                                  | `/reports/spaceenergyitem`         |
+| `space_energy_item_by_id`     | Same (filter by a specified item)       | `energy_category_id`                               | `/reports/spaceenergyitem`         |
+| `space_carbon`                | Space Data → Carbon                     | —                                                  | `/reports/spacecarbon`             |
+| `space_carbon_by_id`          | Same (filter by a specified category)   | `energy_category_id`                               | `/reports/spacecarbon`             |
+| `space_cost`                  | Space Data → Cost                       | —                                                  | `/reports/spacecost`               |
+| `space_cost_by_id`            | Same (filter by a specified category)   | `energy_category_id`                               | `/reports/spacecost`               |
+| `space_output`                | Space Data → Output                     | —                                                  | `/reports/spaceoutput`             |
+| `space_income`                | Space Data → Income                     | —                                                  | `/reports/spaceincome`             |
+| `space_efficiency`            | Space Data → Efficiency                 | —                                                  | `/reports/spaceefficiency`         |
+| `space_load`                  | Space Data → Load                       | —                                                  | `/reports/spaceload`               |
+| `space_statistics`            | Space Data → Statistics                 | —                                                  | `/reports/spacestatistics`         |
+| `space_saving`                | Space Data → Saving                     | —                                                  | `/reports/spacesaving`             |
+| `space_plan`                  | Space Data → Plan                       | —                                                  | `/reports/spaceplan`               |
+| `space_prediction`            | Space Data → Prediction                 | —                                                  | `/reports/spaceprediction`         |
+| `space_comparison`            | Space Data → Space Comparison           | `space_id_1`, `space_id_2`, `energy_category_id`   | `/reports/spacecomparison`         |
+| `space_production`            | Space Data → Space Production           | `product_id`, `base_start`, `base_end` (optional)  | `/reports/spaceproduction`         |
+| `enter_production`            | Space Data → Enter Production (query)   | `product_id` (no period_type)                      | `/reports/enterproduction`         |
+| `space_environment_monitor`   | Space Data → Environment Monitor        | `sensor_id`, `time_range` ('1h' / '24h')           | `/reports/spaceenvironmentmonitor` |
 
 
-
-### 计量表 Meter（14 个工具）
-
-计量表是物理计量设备，绑定单一能耗分类。独占 **实时监控、趋势分析、电能质量、子表平衡** 4 项专项分析。**meter_dashboard** 虽然在 dashboard 类目下，但实际参数是 `space_id`（按空间聚合所有计量表，类似 tracking）。对应 myems-web 的"计量表数据（Meter Data）"菜单下的 "Meter" 子菜单。
-
-
-| 工具                        | myems-web 对应菜单                          | 参数（除通用外）                                         | 端点                               |
-| ------------------------- | --------------------------------------- | ------------------------------------------------ | -------------------------------- |
-| `meter_dashboard`         | 计量表数据 → Meter Dashboard（计量表总览，按空间聚合）     | `space_id`、`energy_category`（'all' 或分类 ID）       | `/reports/meterdashboard`        |
-| `meter_energy_category`   | 计量表数据 → Meter Energy（计量表能耗）              | —                                                | `/reports/meterenergy`           |
-| `meter_carbon`            | 计量表数据 → Meter Carbon（计量表碳排放）             | —                                                | `/reports/metercarbon`           |
-| `meter_cost`              | 计量表数据 → Meter Cost（计量表费用）                | —                                                | `/reports/metercost`             |
-| `meter_saving`            | 计量表数据 → Meter Saving（计量表节约）              | —                                                | `/reports/metersaving`           |
-| `meter_plan`              | 计量表数据 → Meter Plan（计量表计划）                | —                                                | `/reports/meterplan`             |
-| `meter_prediction`        | 计量表数据 → Meter Prediction（计量表预测）          | —                                                | `/reports/meterprediction`       |
-| `meter_batch`             | 计量表数据 → Meter Batch Analysis（计量表批量分析）    | `space_id`（**不是 meter_id**）、无 period_type        | `/reports/meterbatch`            |
-| `meter_comparison`        | 计量表数据 → Meter Comparison（计量表对比）          | `meter_id_1`、`meter_id_2`（无需 energy_category_id） | `/reports/metercomparison`       |
-| `meter_tracking`          | 计量表数据 → Meter Tracking（计量表跟踪）            | `space_id`、`energy_category`（'all' 或分类 ID）       | `/reports/metertracking`         |
-| `meter_realtime`          | 计量表数据 → Meter Realtime（计量表实时监控）          | 仅 `meter_id`（无 period_type、无时间范围）                | `/reports/meterrealtime`         |
-| `meter_trend`             | 计量表数据 → Meter Trend（计量表趋势）               | 无 period_type                                    | `/reports/metertrend`            |
-| `meter_power_quality`     | 计量表数据 → Power Quality（电能质量）             | 无 period_type                                    | `/reports/powerquality`          |
-| `meter_submeters_balance` | 计量表数据 → Master Meter Submeters Balance（子表平衡） | —                                                | `/reports/metersubmetersbalance` |
-
-
-> 注意：`meter_power_quality` 端点路径是 `/reports/powerquality`（无 entity 前缀），是所有 reports 端点中唯一的特例。
+> Note: `space_environment_monitor` takes **sensor_id** (not space_id); call `list_sensors` first to find the ID. `enter_production` only queries daily production records that have already been entered (the POST write path on the myems-web entry page is not wrapped as an MCP tool).
 
 ---
 
 
 
-### 虚拟表 Virtual Meter（8 个工具）
+### Equipment (20 tools)
 
-虚拟表是多个物理表的聚合视图。功能比物理表少，**没有实时监控、趋势、电能质量、子表平衡、跟踪**。对应 myems-web 的"表数据（Meter Data）"菜单下的 "Virtual Meter" 子菜单。
+Equipment is an energy-consuming unit under a space, and supports energy, output, tracking, and related analysis. **equipment_tracking** tracks how equipment energy use changes over a period. Corresponds to the myems-web "Equipment Data" menu.
 
 
-| 工具                              | myems-web 对应菜单                              | 参数（除通用外）                                  | 端点                                |
-| ------------------------------- | ------------------------------------------- | ----------------------------------------- | --------------------------------- |
-| `virtual_meter_energy_category` | 表数据 → Virtual Meter Energy（虚拟表能耗）        | —                                         | `/reports/virtualmeterenergy`     |
-| `virtual_meter_carbon`          | 表数据 → Virtual Meter Carbon（虚拟表碳排放）       | —                                         | `/reports/virtualmetercarbon`     |
-| `virtual_meter_cost`            | 表数据 → Virtual Meter Cost（虚拟表费用）          | —                                         | `/reports/virtualmetercost`       |
-| `virtual_meter_saving`          | 表数据 → Virtual Meter Saving（虚拟表节约）        | —                                         | `/reports/virtualmetersaving`     |
-| `virtual_meter_plan`            | 表数据 → Virtual Meter Plan（虚拟表计划）          | —                                         | `/reports/virtualmeterplan`       |
-| `virtual_meter_prediction`      | 表数据 → Virtual Meter Prediction（虚拟表预测）    | —                                         | `/reports/virtualmeterprediction` |
-| `virtual_meter_batch`           | 表数据 → Virtual Meter Batch Analysis（批量分析） | `space_id`、无 period_type                  | `/reports/virtualmeterbatch`      |
-| `virtual_meter_comparison`      | 表数据 → Virtual Meter Comparison（虚拟表对比）   | `virtual_meter_id_1`、`virtual_meter_id_2` | `/reports/virtualmetercomparison` |
+| Tool                              | myems-web equivalent                      | Extra parameters (beyond the common set)                                     | Endpoint                           |
+| --------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------- |
+| `equipment_dashboard`             | Equipment Data → Dashboard                | Time range only (useruuid comes from MYEMS_USER_UUID; returns the dashboard for all equipment of that user) | `/reports/equipmentdashboard`      |
+| `equipment_energy_category`       | Equipment Data → Energy Category Data     | —                                                                            | `/reports/equipmentenergycategory` |
+| `equipment_energy_category_by_id` | Same (filter by a specified category)     | `energy_category_id`                                                         | `/reports/equipmentenergycategory` |
+| `equipment_energy_item`           | Equipment Data → Energy Item Data         | —                                                                            | `/reports/equipmentenergyitem`     |
+| `equipment_energy_item_by_id`     | Same (filter by a specified item)         | `energy_category_id`                                                         | `/reports/equipmentenergyitem`     |
+| `equipment_carbon`                | Equipment Data → Carbon                   | —                                                                            | `/reports/equipmentcarbon`         |
+| `equipment_carbon_by_id`          | Same (filter by a specified category)     | `energy_category_id`                                                         | `/reports/equipmentcarbon`         |
+| `equipment_cost`                  | Equipment Data → Cost                     | —                                                                            | `/reports/equipmentcost`           |
+| `equipment_cost_by_id`            | Same (filter by a specified category)     | `energy_category_id`                                                         | `/reports/equipmentcost`           |
+| `equipment_output`                | Equipment Data → Output                   | —                                                                            | `/reports/equipmentoutput`         |
+| `equipment_income`                | Equipment Data → Income                   | —                                                                            | `/reports/equipmentincome`         |
+| `equipment_efficiency`            | Equipment Data → Efficiency               | —                                                                            | `/reports/equipmentefficiency`     |
+| `equipment_load`                  | Equipment Data → Load                     | —                                                                            | `/reports/equipmentload`           |
+| `equipment_statistics`            | Equipment Data → Statistics               | —                                                                            | `/reports/equipmentstatistics`     |
+| `equipment_saving`                | Equipment Data → Saving                   | —                                                                            | `/reports/equipmentsaving`         |
+| `equipment_plan`                  | Equipment Data → Plan                     | —                                                                            | `/reports/equipmentplan`           |
+| `equipment_prediction`            | Equipment Data → Prediction               | —                                                                            | `/reports/equipmentprediction`     |
+| `equipment_batch`                 | Equipment Data → Batch Analysis           | `space_id` (**not equipment_id**), no period_type                            | `/reports/equipmentbatch`          |
+| `equipment_tracking`              | Equipment Data → Equipment Tracking       | `space_id` (this parameter only; no time range)                              | `/reports/equipmenttracking`       |
+| `equipment_comparison`            | Equipment Data → Equipment Comparison     | `equipment_id_1`, `equipment_id_2`, `energy_category_id`                     | `/reports/equipmentcomparison`     |
 
 
 ---
 
 
 
-### 离线表 Offline Meter（7 个工具）
+### Meter (14 tools)
 
-离线表是手动录入的计量设备。功能最少，**没有对比分析**（API 未提供）。对应 myems-web 的"表数据（Meter Data）"菜单下的 "Offline Meter" 子菜单。
-
-
-| 工具                              | myems-web 对应菜单                              | 参数（除通用外）                 | 端点                                |
-| ------------------------------- | ------------------------------------------- | ------------------------ | --------------------------------- |
-| `offline_meter_energy_category` | 表数据 → Offline Meter Energy（离线表能耗）        | —                        | `/reports/offlinemeterenergy`     |
-| `offline_meter_carbon`          | 表数据 → Offline Meter Carbon（离线表碳排放）       | —                        | `/reports/offlinemetercarbon`     |
-| `offline_meter_cost`            | 表数据 → Offline Meter Cost（离线表费用）          | —                        | `/reports/offlinemetercost`       |
-| `offline_meter_saving`          | 表数据 → Offline Meter Saving（离线表节约）        | —                        | `/reports/offlinemetersaving`     |
-| `offline_meter_plan`            | 表数据 → Offline Meter Plan（离线表计划）          | —                        | `/reports/offlinemeterplan`       |
-| `offline_meter_prediction`      | 表数据 → Offline Meter Prediction（离线表预测）    | —                        | `/reports/offlinemeterprediction` |
-| `offline_meter_batch`           | 表数据 → Offline Meter Batch Analysis（批量分析） | `space_id`、无 period_type | `/reports/offlinemeterbatch`      |
+A meter is a physical metering device bound to a single energy category. It uniquely includes **realtime monitor, trend analysis, power quality, and submeters balance**. **meter_dashboard** sits in the dashboard category, but its actual parameter is `space_id` (it aggregates all meters in a space, similar to tracking). Corresponds to the "Meter" submenu under the myems-web "Meter Data" menu.
 
 
-> 离线表的手动录入对应 myems-web 的 "Offline Meter Input" 页面，是 POST 写入端点。本 MCP 只做只读分析，未封装该功能。
+| Tool                      | myems-web equivalent                              | Extra parameters (beyond the common set)                    | Endpoint                         |
+| ------------------------- | ------------------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| `meter_dashboard`         | Meter Data → Meter Dashboard (aggregated by space)| `space_id`, `energy_category` ('all' or a category ID)      | `/reports/meterdashboard`        |
+| `meter_energy_category`   | Meter Data → Meter Energy                         | —                                                           | `/reports/meterenergy`           |
+| `meter_carbon`            | Meter Data → Meter Carbon                         | —                                                           | `/reports/metercarbon`           |
+| `meter_cost`              | Meter Data → Meter Cost                           | —                                                           | `/reports/metercost`             |
+| `meter_saving`            | Meter Data → Meter Saving                         | —                                                           | `/reports/metersaving`           |
+| `meter_plan`              | Meter Data → Meter Plan                           | —                                                           | `/reports/meterplan`             |
+| `meter_prediction`        | Meter Data → Meter Prediction                     | —                                                           | `/reports/meterprediction`       |
+| `meter_batch`             | Meter Data → Meter Batch Analysis                 | `space_id` (**not meter_id**), no period_type               | `/reports/meterbatch`            |
+| `meter_comparison`        | Meter Data → Meter Comparison                     | `meter_id_1`, `meter_id_2` (no energy_category_id needed)   | `/reports/metercomparison`       |
+| `meter_tracking`          | Meter Data → Meter Tracking                       | `space_id`, `energy_category` ('all' or a category ID)      | `/reports/metertracking`         |
+| `meter_realtime`          | Meter Data → Meter Realtime                       | `meter_id` only (no period_type, no time range)             | `/reports/meterrealtime`         |
+| `meter_trend`             | Meter Data → Meter Trend                          | no period_type                                              | `/reports/metertrend`            |
+| `meter_power_quality`     | Meter Data → Power Quality                        | no period_type                                              | `/reports/powerquality`          |
+| `meter_submeters_balance` | Meter Data → Master Meter Submeters Balance       | —                                                           | `/reports/metersubmetersbalance` |
 
----
 
-
-
-### 租户 Tenant（17 个工具）
-
-租户是空间内的独立计费单位，独占 **账单 bill** 分析。对应 myems-web 的"租户数据（Tenant Data）"菜单。
-
-
-| 工具                             | myems-web 对应菜单                       | 参数（除通用外）                                         | 端点                              |
-| ------------------------------ | ----------------------------------- | ------------------------------------------------ | ------------------------------- |
-| `tenant_dashboard`             | 租户数据 → Dashboard（总览）               | 仅时间范围（useruuid 取自 MYEMS_USER_UUID）                             | `/reports/tenantdashboard`      |
-| `tenant_energy_category`       | 租户数据 → Energy Category Data（能耗分类）  | —                                                | `/reports/tenantenergycategory` |
-| `tenant_energy_category_by_id` | 同上（按指定分类过滤）                        | `energy_category_id`                             | `/reports/tenantenergycategory` |
-| `tenant_energy_item`           | 租户数据 → Energy Item Data（能耗分项）      | —                                                | `/reports/tenantenergyitem`     |
-| `tenant_energy_item_by_id`     | 同上（按指定分项过滤）                        | `energy_category_id`                             | `/reports/tenantenergyitem`     |
-| `tenant_carbon`                | 租户数据 → Carbon（碳排放）                 | —                                                | `/reports/tenantcarbon`         |
-| `tenant_carbon_by_id`          | 同上（按指定分类过滤）                        | `energy_category_id`                             | `/reports/tenantcarbon`         |
-| `tenant_cost`                  | 租户数据 → Cost（费用）                    | —                                                | `/reports/tenantcost`           |
-| `tenant_cost_by_id`            | 同上（按指定分类过滤）                        | `energy_category_id`                             | `/reports/tenantcost`           |
-| `tenant_load`                  | 租户数据 → Load（负荷）                    | —                                                | `/reports/tenantload`           |
-| `tenant_statistics`            | 租户数据 → Statistics（统计）              | —                                                | `/reports/tenantstatistics`     |
-| `tenant_saving`                | 租户数据 → Saving（节约）                  | —                                                | `/reports/tenantsaving`         |
-| `tenant_plan`                  | 租户数据 → Plan（计划）                    | —                                                | `/reports/tenantplan`           |
-| `tenant_prediction`            | 租户数据 → Prediction（预测）              | —                                                | `/reports/tenantprediction`     |
-| `tenant_batch`                 | 租户数据 → Batch Analysis（批量分析）        | `space_id`、无 period_type                         | `/reports/tenantbatch`          |
-| `tenant_comparison`            | 租户数据 → Tenant Comparison（租户对比）     | `tenant_id_1`、`tenant_id_2`、`energy_category_id` | `/reports/tenantcomparison`     |
-| `tenant_bill`                  | 租户数据 → Tenant Bill（租户账单）           | `tenant_id`、时间范围（period_type API 内部硬编码为 daily）   | `/reports/tenantbill`           |
-
+> Note: the `meter_power_quality` endpoint path is `/reports/powerquality` (no entity prefix), the only exception among all reports endpoints.
 
 ---
 
 
 
-### 门店 Store（16 个工具）
+### Virtual Meter (8 tools)
 
-对应 myems-web 的"门店数据（Store Data）"菜单。
+A virtual meter is an aggregated view of multiple physical meters. It has fewer features than a physical meter: **no realtime monitor, trend, power quality, submeters balance, or tracking**. Corresponds to the "Virtual Meter" submenu under the myems-web "Meter Data" menu.
 
 
-| 工具                            | myems-web 对应菜单                      | 参数（除通用外）                                       | 端点                             |
-| ----------------------------- | ---------------------------------- | ---------------------------------------------- | ------------------------------ |
-| `store_dashboard`             | 门店数据 → Dashboard（总览）              | 仅时间范围（useruuid 取自 MYEMS_USER_UUID）                           | `/reports/storedashboard`      |
-| `store_energy_category`       | 门店数据 → Energy Category Data（能耗分类） | —                                              | `/reports/storeenergycategory` |
-| `store_energy_category_by_id` | 同上（按指定分类过滤）                       | `energy_category_id`                           | `/reports/storeenergycategory` |
-| `store_energy_item`           | 门店数据 → Energy Item Data（能耗分项）     | —                                              | `/reports/storeenergyitem`     |
-| `store_energy_item_by_id`     | 同上（按指定分项过滤）                       | `energy_category_id`                           | `/reports/storeenergyitem`     |
-| `store_carbon`                | 门店数据 → Carbon（碳排放）                | —                                              | `/reports/storecarbon`         |
-| `store_carbon_by_id`          | 同上（按指定分类过滤）                       | `energy_category_id`                           | `/reports/storecarbon`         |
-| `store_cost`                  | 门店数据 → Cost（费用）                   | —                                              | `/reports/storecost`           |
-| `store_cost_by_id`            | 同上（按指定分类过滤）                       | `energy_category_id`                           | `/reports/storecost`           |
-| `store_load`                  | 门店数据 → Load（负荷）                   | —                                              | `/reports/storeload`           |
-| `store_statistics`            | 门店数据 → Statistics（统计）             | —                                              | `/reports/storestatistics`     |
-| `store_saving`                | 门店数据 → Saving（节约）                 | —                                              | `/reports/storesaving`         |
-| `store_plan`                  | 门店数据 → Plan（计划）                   | —                                              | `/reports/storeplan`           |
-| `store_prediction`            | 门店数据 → Prediction（预测）             | —                                              | `/reports/storeprediction`     |
-| `store_batch`                 | 门店数据 → Batch Analysis（批量分析）       | `space_id`、无 period_type                       | `/reports/storebatch`          |
-| `store_comparison`            | 门店数据 → Store Comparison（门店对比）     | `store_id_1`、`store_id_2`、`energy_category_id` | `/reports/storecomparison`     |
+| Tool                            | myems-web equivalent                          | Extra parameters (beyond the common set)  | Endpoint                          |
+| ------------------------------- | --------------------------------------------- | ----------------------------------------- | --------------------------------- |
+| `virtual_meter_energy_category` | Meter Data → Virtual Meter Energy             | —                                         | `/reports/virtualmeterenergy`     |
+| `virtual_meter_carbon`          | Meter Data → Virtual Meter Carbon             | —                                         | `/reports/virtualmetercarbon`     |
+| `virtual_meter_cost`            | Meter Data → Virtual Meter Cost               | —                                         | `/reports/virtualmetercost`       |
+| `virtual_meter_saving`          | Meter Data → Virtual Meter Saving             | —                                         | `/reports/virtualmetersaving`     |
+| `virtual_meter_plan`            | Meter Data → Virtual Meter Plan               | —                                         | `/reports/virtualmeterplan`       |
+| `virtual_meter_prediction`      | Meter Data → Virtual Meter Prediction         | —                                         | `/reports/virtualmeterprediction` |
+| `virtual_meter_batch`           | Meter Data → Virtual Meter Batch Analysis     | `space_id`, no period_type                | `/reports/virtualmeterbatch`      |
+| `virtual_meter_comparison`      | Meter Data → Virtual Meter Comparison         | `virtual_meter_id_1`, `virtual_meter_id_2`| `/reports/virtualmetercomparison` |
 
 
 ---
 
 
 
-### 车间 Shopfloor（16 个工具）
+### Offline Meter (7 tools)
 
-工具集与门店 Store 完全一致，只是实体类型不同。对应 myems-web 的"车间数据（Shopfloor Data）"菜单。
+An offline meter is a manually entered metering device. It has the fewest features: **no comparison analysis** (the API does not provide it). Corresponds to the "Offline Meter" submenu under the myems-web "Meter Data" menu.
 
 
-| 工具                                | myems-web 对应菜单                        | 参数（除通用外）                                               | 端点                                 |
-| --------------------------------- | ------------------------------------- | ------------------------------------------------------ | ---------------------------------- |
-| `shopfloor_dashboard`             | 车间数据 → Dashboard（总览）                 | 仅时间范围（useruuid 取自 MYEMS_USER_UUID）                                   | `/reports/shopfloordashboard`      |
-| `shopfloor_energy_category`       | 车间数据 → Energy Category Data（能耗分类）    | —                                                      | `/reports/shopfloorenergycategory` |
-| `shopfloor_energy_category_by_id` | 同上（按指定分类过滤）                          | `energy_category_id`                                   | `/reports/shopfloorenergycategory` |
-| `shopfloor_energy_item`           | 车间数据 → Energy Item Data（能耗分项）        | —                                                      | `/reports/shopfloorenergyitem`     |
-| `shopfloor_energy_item_by_id`     | 同上（按指定分项过滤）                          | `energy_category_id`                                   | `/reports/shopfloorenergyitem`     |
-| `shopfloor_carbon`                | 车间数据 → Carbon（碳排放）                   | —                                                      | `/reports/shopfloorcarbon`         |
-| `shopfloor_carbon_by_id`          | 同上（按指定分类过滤）                          | `energy_category_id`                                   | `/reports/shopfloorcarbon`         |
-| `shopfloor_cost`                  | 车间数据 → Cost（费用）                      | —                                                      | `/reports/shopfloorcost`           |
-| `shopfloor_cost_by_id`            | 同上（按指定分类过滤）                          | `energy_category_id`                                   | `/reports/shopfloorcost`           |
-| `shopfloor_load`                  | 车间数据 → Load（负荷）                      | —                                                      | `/reports/shopfloorload`           |
-| `shopfloor_statistics`            | 车间数据 → Statistics（统计）                | —                                                      | `/reports/shopfloorstatistics`     |
-| `shopfloor_saving`                | 车间数据 → Saving（节约）                    | —                                                      | `/reports/shopfloorsaving`         |
-| `shopfloor_plan`                  | 车间数据 → Plan（计划）                      | —                                                      | `/reports/shopfloorplan`           |
-| `shopfloor_prediction`            | 车间数据 → Prediction（预测）                | —                                                      | `/reports/shopfloorprediction`     |
-| `shopfloor_batch`                 | 车间数据 → Batch Analysis（批量分析）          | `space_id`、无 period_type                               | `/reports/shopfloorbatch`          |
-| `shopfloor_comparison`            | 车间数据 → Shopfloor Comparison（车间对比）    | `shopfloor_id_1`、`shopfloor_id_2`、`energy_category_id` | `/reports/shopfloorcomparison`     |
+| Tool                            | myems-web equivalent                          | Extra parameters (beyond the common set) | Endpoint                          |
+| ------------------------------- | --------------------------------------------- | ---------------------------------------- | --------------------------------- |
+| `offline_meter_energy_category` | Meter Data → Offline Meter Energy             | —                                        | `/reports/offlinemeterenergy`     |
+| `offline_meter_carbon`          | Meter Data → Offline Meter Carbon             | —                                        | `/reports/offlinemetercarbon`     |
+| `offline_meter_cost`            | Meter Data → Offline Meter Cost               | —                                        | `/reports/offlinemetercost`       |
+| `offline_meter_saving`          | Meter Data → Offline Meter Saving             | —                                        | `/reports/offlinemetersaving`     |
+| `offline_meter_plan`            | Meter Data → Offline Meter Plan               | —                                        | `/reports/offlinemeterplan`       |
+| `offline_meter_prediction`      | Meter Data → Offline Meter Prediction         | —                                        | `/reports/offlinemeterprediction` |
+| `offline_meter_batch`           | Meter Data → Offline Meter Batch Analysis     | `space_id`, no period_type               | `/reports/offlinemeterbatch`      |
+
+
+> Manual entry for offline meters corresponds to the myems-web "Offline Meter Input" page, which is a POST write endpoint. This MCP server is read-only analysis and does not wrap that feature.
+
+---
+
+
+
+### Tenant (17 tools)
+
+A tenant is an independent billing unit inside a space, and uniquely includes **bill** analysis. Corresponds to the myems-web "Tenant Data" menu.
+
+
+| Tool                           | myems-web equivalent                    | Extra parameters (beyond the common set)                           | Endpoint                        |
+| ------------------------------ | --------------------------------------- | ------------------------------------------------------------------ | ------------------------------- |
+| `tenant_dashboard`             | Tenant Data → Dashboard                 | Time range only (useruuid comes from MYEMS_USER_UUID)              | `/reports/tenantdashboard`      |
+| `tenant_energy_category`       | Tenant Data → Energy Category Data      | —                                                                  | `/reports/tenantenergycategory` |
+| `tenant_energy_category_by_id` | Same (filter by a specified category)   | `energy_category_id`                                               | `/reports/tenantenergycategory` |
+| `tenant_energy_item`           | Tenant Data → Energy Item Data          | —                                                                  | `/reports/tenantenergyitem`     |
+| `tenant_energy_item_by_id`     | Same (filter by a specified item)       | `energy_category_id`                                               | `/reports/tenantenergyitem`     |
+| `tenant_carbon`                | Tenant Data → Carbon                    | —                                                                  | `/reports/tenantcarbon`         |
+| `tenant_carbon_by_id`          | Same (filter by a specified category)   | `energy_category_id`                                               | `/reports/tenantcarbon`         |
+| `tenant_cost`                  | Tenant Data → Cost                      | —                                                                  | `/reports/tenantcost`           |
+| `tenant_cost_by_id`            | Same (filter by a specified category)   | `energy_category_id`                                               | `/reports/tenantcost`           |
+| `tenant_load`                  | Tenant Data → Load                      | —                                                                  | `/reports/tenantload`           |
+| `tenant_statistics`            | Tenant Data → Statistics                | —                                                                  | `/reports/tenantstatistics`     |
+| `tenant_saving`                | Tenant Data → Saving                    | —                                                                  | `/reports/tenantsaving`         |
+| `tenant_plan`                  | Tenant Data → Plan                      | —                                                                  | `/reports/tenantplan`           |
+| `tenant_prediction`            | Tenant Data → Prediction                | —                                                                  | `/reports/tenantprediction`     |
+| `tenant_batch`                 | Tenant Data → Batch Analysis            | `space_id`, no period_type                                         | `/reports/tenantbatch`          |
+| `tenant_comparison`            | Tenant Data → Tenant Comparison         | `tenant_id_1`, `tenant_id_2`, `energy_category_id`                 | `/reports/tenantcomparison`     |
+| `tenant_bill`                  | Tenant Data → Tenant Bill               | `tenant_id`, time range (period_type is hardcoded to daily in the API) | `/reports/tenantbill`           |
 
 
 ---
 
 
 
-### 组合设备 Combined Equipment（19 个工具）
+### Store (16 tools)
 
-组合设备是多个设备的聚合视图（如生产线）。比 equipment 多了 output / income / efficiency（与生产相关）。对应 myems-web 的"组合设备数据（Combined Equipment Data）"菜单。
+Corresponds to the myems-web "Store Data" menu.
 
 
-| 工具                                         | myems-web 对应菜单                              | 参数（除通用外）                                                                 | 端点                                         |
-| ------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------ |
-| `combined_equipment_dashboard`             | 组合设备数据 → Dashboard（总览）                      | 仅时间范围（useruuid 取自 MYEMS_USER_UUID）                                                     | `/reports/combinedequipmentdashboard`      |
-| `combined_equipment_energy_category`       | 组合设备数据 → Energy Category Data（能耗分类）        | —                                                                        | `/reports/combinedequipmentenergycategory` |
-| `combined_equipment_energy_category_by_id` | 同上（按指定分类过滤）                                 | `energy_category_id`                                                     | `/reports/combinedequipmentenergycategory` |
-| `combined_equipment_energy_item`           | 组合设备数据 → Energy Item Data（能耗分项）            | —                                                                        | `/reports/combinedequipmentenergyitem`     |
-| `combined_equipment_energy_item_by_id`     | 同上（按指定分项过滤）                                 | `energy_category_id`                                                     | `/reports/combinedequipmentenergyitem`     |
-| `combined_equipment_carbon`                | 组合设备数据 → Carbon（碳排放）                       | —                                                                        | `/reports/combinedequipmentcarbon`         |
-| `combined_equipment_carbon_by_id`          | 同上（按指定分类过滤）                                 | `energy_category_id`                                                     | `/reports/combinedequipmentcarbon`         |
-| `combined_equipment_cost`                  | 组合设备数据 → Cost（费用）                          | —                                                                        | `/reports/combinedequipmentcost`           |
-| `combined_equipment_cost_by_id`            | 同上（按指定分类过滤）                                 | `energy_category_id`                                                     | `/reports/combinedequipmentcost`           |
-| `combined_equipment_output`                | 组合设备数据 → Output（产出）                        | —                                                                        | `/reports/combinedequipmentoutput`         |
-| `combined_equipment_income`                | 组合设备数据 → Income（收入）                        | —                                                                        | `/reports/combinedequipmentincome`         |
-| `combined_equipment_efficiency`            | 组合设备数据 → Efficiency（能效）                    | —                                                                        | `/reports/combinedequipmentefficiency`     |
-| `combined_equipment_load`                  | 组合设备数据 → Load（负荷）                          | —                                                                        | `/reports/combinedequipmentload`           |
-| `combined_equipment_statistics`            | 组合设备数据 → Statistics（统计）                    | —                                                                        | `/reports/combinedequipmentstatistics`     |
-| `combined_equipment_saving`                | 组合设备数据 → Saving（节约）                        | —                                                                        | `/reports/combinedequipmentsaving`         |
-| `combined_equipment_plan`                  | 组合设备数据 → Plan（计划）                          | —                                                                        | `/reports/combinedequipmentplan`           |
-| `combined_equipment_prediction`            | 组合设备数据 → Prediction（预测）                    | —                                                                        | `/reports/combinedequipmentprediction`     |
-| `combined_equipment_batch`                 | 组合设备数据 → Batch Analysis（批量分析）              | `space_id`、无 period_type                                                 | `/reports/combinedequipmentbatch`          |
-| `combined_equipment_comparison`            | 组合设备数据 → Combined Equipment Comparison（对比） | `combined_equipment_id_1`、`combined_equipment_id_2`、`energy_category_id` | `/reports/combinedequipmentcomparison`     |
+| Tool                          | myems-web equivalent                    | Extra parameters (beyond the common set)         | Endpoint                       |
+| ----------------------------- | --------------------------------------- | ------------------------------------------------ | ------------------------------ |
+| `store_dashboard`             | Store Data → Dashboard                  | Time range only (useruuid comes from MYEMS_USER_UUID) | `/reports/storedashboard`      |
+| `store_energy_category`       | Store Data → Energy Category Data       | —                                                | `/reports/storeenergycategory` |
+| `store_energy_category_by_id` | Same (filter by a specified category)   | `energy_category_id`                             | `/reports/storeenergycategory` |
+| `store_energy_item`           | Store Data → Energy Item Data           | —                                                | `/reports/storeenergyitem`     |
+| `store_energy_item_by_id`     | Same (filter by a specified item)       | `energy_category_id`                             | `/reports/storeenergyitem`     |
+| `store_carbon`                | Store Data → Carbon                     | —                                                | `/reports/storecarbon`         |
+| `store_carbon_by_id`          | Same (filter by a specified category)   | `energy_category_id`                             | `/reports/storecarbon`         |
+| `store_cost`                  | Store Data → Cost                       | —                                                | `/reports/storecost`           |
+| `store_cost_by_id`            | Same (filter by a specified category)   | `energy_category_id`                             | `/reports/storecost`           |
+| `store_load`                  | Store Data → Load                       | —                                                | `/reports/storeload`           |
+| `store_statistics`            | Store Data → Statistics                 | —                                                | `/reports/storestatistics`     |
+| `store_saving`                | Store Data → Saving                     | —                                                | `/reports/storesaving`         |
+| `store_plan`                  | Store Data → Plan                       | —                                                | `/reports/storeplan`           |
+| `store_prediction`            | Store Data → Prediction                 | —                                                | `/reports/storeprediction`     |
+| `store_batch`                 | Store Data → Batch Analysis             | `space_id`, no period_type                       | `/reports/storebatch`          |
+| `store_comparison`            | Store Data → Store Comparison           | `store_id_1`, `store_id_2`, `energy_category_id` | `/reports/storecomparison`     |
 
 
 ---
 
 
 
-### 跨实体工具
+### Shopfloor (16 tools)
 
-以下工具不属于任何特定实体，是横切的：
-
-#### 实时点位监控（1 个）
-
-对应 myems-web 中没有独立页面——myems-web 的实时监控按表/传感器查，不按点位查。这个工具填补了"查询所有点位最新值"的空白。
+The tool set is identical to Store; only the entity type differs. Corresponds to the myems-web "Shopfloor Data" menu.
 
 
-| 工具               | 参数                       | 端点                       |
-| ---------------- | ------------------------ | ------------------------ |
-| `point_realtime` | 可选 `data_source_ids`（列表） | `/reports/pointrealtime` |
+| Tool                              | myems-web equivalent                      | Extra parameters (beyond the common set)                 | Endpoint                           |
+| --------------------------------- | ----------------------------------------- | -------------------------------------------------------- | ---------------------------------- |
+| `shopfloor_dashboard`             | Shopfloor Data → Dashboard                | Time range only (useruuid comes from MYEMS_USER_UUID)    | `/reports/shopfloordashboard`      |
+| `shopfloor_energy_category`       | Shopfloor Data → Energy Category Data     | —                                                        | `/reports/shopfloorenergycategory` |
+| `shopfloor_energy_category_by_id` | Same (filter by a specified category)     | `energy_category_id`                                     | `/reports/shopfloorenergycategory` |
+| `shopfloor_energy_item`           | Shopfloor Data → Energy Item Data         | —                                                        | `/reports/shopfloorenergyitem`     |
+| `shopfloor_energy_item_by_id`     | Same (filter by a specified item)         | `energy_category_id`                                     | `/reports/shopfloorenergyitem`     |
+| `shopfloor_carbon`                | Shopfloor Data → Carbon                   | —                                                        | `/reports/shopfloorcarbon`         |
+| `shopfloor_carbon_by_id`          | Same (filter by a specified category)     | `energy_category_id`                                     | `/reports/shopfloorcarbon`         |
+| `shopfloor_cost`                  | Shopfloor Data → Cost                     | —                                                        | `/reports/shopfloorcost`           |
+| `shopfloor_cost_by_id`            | Same (filter by a specified category)     | `energy_category_id`                                     | `/reports/shopfloorcost`           |
+| `shopfloor_load`                  | Shopfloor Data → Load                     | —                                                        | `/reports/shopfloorload`           |
+| `shopfloor_statistics`            | Shopfloor Data → Statistics               | —                                                        | `/reports/shopfloorstatistics`     |
+| `shopfloor_saving`                | Shopfloor Data → Saving                   | —                                                        | `/reports/shopfloorsaving`         |
+| `shopfloor_plan`                  | Shopfloor Data → Plan                     | —                                                        | `/reports/shopfloorplan`           |
+| `shopfloor_prediction`            | Shopfloor Data → Prediction               | —                                                        | `/reports/shopfloorprediction`     |
+| `shopfloor_batch`                 | Shopfloor Data → Batch Analysis           | `space_id`, no period_type                               | `/reports/shopfloorbatch`          |
+| `shopfloor_comparison`            | Shopfloor Data → Shopfloor Comparison     | `shopfloor_id_1`, `shopfloor_id_2`, `energy_category_id` | `/reports/shopfloorcomparison`     |
 
 
-返回所有点位（或指定数据源下）的最新值扁平数组。无 period_type、无时间范围。
-
-#### 主数据查询（31 个）
-
-对应 myems-admin 的各列表页。这些工具让 AI 能查到实体 ID，再调分析类工具。
-
-
-| 工具模式                                                                                              | myems-admin 对应页面                |
-| ------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `list_spaces` / `get_space_by_id` / `get_space_tree` / `get_space_meters` / `get_space_equipment` | 空间管理（含层级树、关联表/设备）              |
-| `list_meters` / `get_meter_by_id`                                                                 | 表管理                            |
-| `list_virtual_meters` / `get_virtual_meter_by_id`                                                 | 虚拟表管理                          |
-| `list_offline_meters`                                                                             | 离线表管理                          |
-| `list_equipment` / `get_equipment_by_id`                                                          | 设备管理                            |
-| `list_combined_equipment`                                                                         | 组合设备管理                          |
-| `list_tenants` / `get_tenant_by_id`                                                               | 租户管理                            |
-| `list_shopfloors` / `list_stores`                                                                 | 车间 / 门店管理                       |
-| `list_energy_categories` / `get_energy_category_by_id` / `list_energy_items`                      | 能耗分类与分项管理                       |
-| `list_cost_centers` / `get_cost_center_by_id`                                                     | 成本中心管理                          |
-| `list_tariffs` / `get_tariff_by_id`                                                               | 费率管理                            |
-| `list_emission_factors`                                                                           | 排放因子管理                          |
-| `list_sensors`                                                                                    | 传感器管理                           |
-| `list_working_calendars` / `list_timezones` / `list_contacts`                                     | 工作日历 / 时区 / 联系人管理              |
-| `list_tenant_types` / `list_store_types`                                                          | 租户类型 / 门店类型枚举                   |
-
-
-> `get_space_tree` 由 `/spaces` 列表数据在 MCP 侧按嵌套的 `parent_space.id` 组装成树，不再依赖需要登录的 `/spaces/tree` 端点。点位（point）ID 请从 myems-admin 的 **数据源 → 点位** 页面获取，用于 `query_point_values` 等历史点位工具。
+---
 
 
 
-#### 历史数据（直连 DB，3 个）
+### Combined Equipment (19 tools)
 
-myems-web 和 myems-admin 都没有"按点位 ID 查历史值"的页面，myems-api 也没有公开端点。这 3 个工具直连 `myems_historical_db`，填补了这个空白。
-
-
-| 工具                         | 用途        |
-| -------------------------- | --------- |
-| `query_point_values`       | 查询单个点位历史值 |
-| `query_point_latest_value` | 查询点位最新值   |
-| `query_point_values_batch` | 批量查询多个点位  |
+Combined equipment is an aggregated view of multiple pieces of equipment (for example a production line). Compared with equipment, it also has output / income / efficiency (production-related). Corresponds to the myems-web "Combined Equipment Data" menu.
 
 
-## 设计要点
+| Tool                                       | myems-web equivalent                          | Extra parameters (beyond the common set)                                   | Endpoint                                   |
+| ------------------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------ |
+| `combined_equipment_dashboard`             | Combined Equipment Data → Dashboard           | Time range only (useruuid comes from MYEMS_USER_UUID)                      | `/reports/combinedequipmentdashboard`      |
+| `combined_equipment_energy_category`       | Combined Equipment Data → Energy Category Data| —                                                                          | `/reports/combinedequipmentenergycategory` |
+| `combined_equipment_energy_category_by_id` | Same (filter by a specified category)         | `energy_category_id`                                                       | `/reports/combinedequipmentenergycategory` |
+| `combined_equipment_energy_item`           | Combined Equipment Data → Energy Item Data    | —                                                                          | `/reports/combinedequipmentenergyitem`     |
+| `combined_equipment_energy_item_by_id`     | Same (filter by a specified item)             | `energy_category_id`                                                       | `/reports/combinedequipmentenergyitem`     |
+| `combined_equipment_carbon`                | Combined Equipment Data → Carbon              | —                                                                          | `/reports/combinedequipmentcarbon`         |
+| `combined_equipment_carbon_by_id`          | Same (filter by a specified category)         | `energy_category_id`                                                       | `/reports/combinedequipmentcarbon`         |
+| `combined_equipment_cost`                  | Combined Equipment Data → Cost                | —                                                                          | `/reports/combinedequipmentcost`           |
+| `combined_equipment_cost_by_id`            | Same (filter by a specified category)         | `energy_category_id`                                                       | `/reports/combinedequipmentcost`           |
+| `combined_equipment_output`                | Combined Equipment Data → Output              | —                                                                          | `/reports/combinedequipmentoutput`         |
+| `combined_equipment_income`                | Combined Equipment Data → Income              | —                                                                          | `/reports/combinedequipmentincome`         |
+| `combined_equipment_efficiency`            | Combined Equipment Data → Efficiency          | —                                                                          | `/reports/combinedequipmentefficiency`     |
+| `combined_equipment_load`                  | Combined Equipment Data → Load                | —                                                                          | `/reports/combinedequipmentload`           |
+| `combined_equipment_statistics`            | Combined Equipment Data → Statistics          | —                                                                          | `/reports/combinedequipmentstatistics`     |
+| `combined_equipment_saving`                | Combined Equipment Data → Saving              | —                                                                          | `/reports/combinedequipmentsaving`         |
+| `combined_equipment_plan`                  | Combined Equipment Data → Plan                | —                                                                          | `/reports/combinedequipmentplan`           |
+| `combined_equipment_prediction`            | Combined Equipment Data → Prediction          | —                                                                          | `/reports/combinedequipmentprediction`     |
+| `combined_equipment_batch`                 | Combined Equipment Data → Batch Analysis      | `space_id`, no period_type                                                 | `/reports/combinedequipmentbatch`          |
+| `combined_equipment_comparison`            | Combined Equipment Data → Combined Equipment Comparison | `combined_equipment_id_1`, `combined_equipment_id_2`, `energy_category_id` | `/reports/combinedequipmentcomparison`     |
 
 
-
-### 鉴权策略
-
-- **统一鉴权**：全部工具都用 API-KEY 头部（来自 `MYEMS_API_KEY`），不涉及登录/session，MCP 不执行任何写操作
-- **useruuid 注入**：5 个 dashboard 端点（equipment/tenant/store/shopfloor/combined_equipment）需要 `useruuid` 查询参数（不是头部），MCP 从 `MYEMS_USER_UUID` 读取并注入；未配置时只有这 5 个工具报错提示
-- **不再支持的端点**：`/spaces/tree`、`/datasources`、`/points`、`/gateways` 在 myems-api 中只接受登录会话（`admin_control`），纯 API-KEY 无法访问，因此对应的 `list_data_sources`、`list_points`、`list_gateways` 工具已移除
-
-
-
-### 时间格式处理
-
-myems-api 严格要求 `%Y-%m-%dT%H:%M:%S` 格式（拒绝 date-only 字符串如 `2026-07-01`）。`api_client._normalize_params` 对所有字符串参数调用 `_format_dt_local`，自动将 ISO 字符串（含 date-only）解析并重新格式化。非日期字符串原样透传。
-
-### 6 种响应形状
-
-`_analysis_helpers.py` 内的 6 类 helper 对应 myems-api 的 6 种响应形状：
-
-1. **单分类时序**（meter/virtual_meter/offline_meter × energy/carbon/cost）— `{reporting_period: {total_in_category, timestamps[], values[]}}`
-2. **多分类时序**（space/equipment 等 × energycategory/energyitem/carbon/cost）— `{reporting_period: {names[], energy_category_ids[], units[], subtotals[], timestamps[2D], values[2D]}}`
-3. **并行数组**（metertrend, powerquality）— `{reporting_period: {names[], timestamps[2D], values[2D]}}`，无 totals
-4. **实时**（meterrealtime）— `{energy_value: {name, timestamps[], values[]}, parameters: {...}}`
-5. **扁平列表**（metertracking, equipmenttracking, meterbatch, equipmentbatch, pointrealtime）— `meters[]` / `equipments[]` / 纯数组，无 reporting_period 包装
-6. **子表平衡**（metersubmetersbalance）— `{reporting_period: {master_meter_consumption_in_category, submeters_consumption_in_category, difference_in_category, percentage_difference, timestamps[], difference_values[]}}`
+---
 
 
 
-## 常见问题
+### Cross-entity tools
 
-**Q: 启动时提示 myems-api unreachable？**
-A: 先确认 `myems-api` 已在 `MYEMS_API_BASE_URL` 上运行（`curl http://127.0.0.1:8000/version`）。然后检查 `.env` 中的 URL 是否正确、防火墙是否放行 8000 端口。如果是远程部署，需要保证本机到 myems-api 的网络可达。
+The following tools are not tied to a specific entity; they cut across entities:
 
-**Q: 启动时报** `httpx` **版本冲突？**
-A: `requirements.txt` 要求 `httpx>=0.27`。旧版 0.13.x 因 `Client.request()` 不支持 `content=` 参数会报错。运行 `pip install "httpx>=0.27"` 升级即可。`googletrans 4.0.0rc1` 强依赖 `httpx==0.13.3`，若同环境装了 googletrans 会冲突，建议给 MCP 单独建 venv：
+#### Realtime point monitor (1)
+
+myems-web has no dedicated page for this — realtime monitoring in myems-web queries by meter/sensor, not by point. This tool fills the gap of "query the latest value of all points".
+
+
+| Tool             | Parameters                         | Endpoint                 |
+| ---------------- | ---------------------------------- | ------------------------ |
+| `point_realtime` | Optional `data_source_ids` (list)  | `/reports/pointrealtime` |
+
+
+Returns a flat array of the latest values for all points (or for specified data sources). No period_type and no time range.
+
+#### Master data queries (31)
+
+Correspond to the list pages in myems-admin. These tools let the AI look up entity IDs, then call analysis tools.
+
+
+| Tool pattern                                                                                      | myems-admin equivalent page                         |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `list_spaces` / `get_space_by_id` / `get_space_tree` / `get_space_meters` / `get_space_equipment` | Space management (including hierarchy tree, related meters/equipment) |
+| `list_meters` / `get_meter_by_id`                                                                 | Meter management                                    |
+| `list_virtual_meters` / `get_virtual_meter_by_id`                                                 | Virtual meter management                            |
+| `list_offline_meters`                                                                             | Offline meter management                            |
+| `list_equipment` / `get_equipment_by_id`                                                          | Equipment management                                |
+| `list_combined_equipment`                                                                         | Combined equipment management                       |
+| `list_tenants` / `get_tenant_by_id`                                                               | Tenant management                                   |
+| `list_shopfloors` / `list_stores`                                                                 | Shopfloor / store management                        |
+| `list_energy_categories` / `get_energy_category_by_id` / `list_energy_items`                      | Energy category and item management                 |
+| `list_cost_centers` / `get_cost_center_by_id`                                                     | Cost center management                              |
+| `list_tariffs` / `get_tariff_by_id`                                                               | Tariff management                                   |
+| `list_emission_factors`                                                                           | Emission factor management                          |
+| `list_sensors`                                                                                    | Sensor management                                   |
+| `list_working_calendars` / `list_timezones` / `list_contacts`                                     | Working calendar / timezone / contact management    |
+| `list_tenant_types` / `list_store_types`                                                          | Tenant type / store type enumerations               |
+
+
+> `get_space_tree` is assembled on the MCP side from the `/spaces` list by nested `parent_space.id`, and no longer depends on the login-only `/spaces/tree` endpoint. Obtain point IDs from the myems-admin **Data Sources → Points** page, for use with historical point tools such as `query_point_values`.
+
+
+
+#### Historical data (direct DB, 3)
+
+Neither myems-web nor myems-admin has a page that queries historical values by point ID, and myems-api has no public endpoint. These 3 tools connect directly to `myems_historical_db` to fill that gap.
+
+
+| Tool                       | Purpose                              |
+| -------------------------- | ------------------------------------ |
+| `query_point_values`       | Query historical values of one point |
+| `query_point_latest_value` | Query the latest value of a point    |
+| `query_point_values_batch` | Batch-query multiple points          |
+
+
+## Design Notes
+
+
+
+### Authentication strategy
+
+- **Unified authentication**: every tool uses the API-KEY header (from `MYEMS_API_KEY`). There is no login/session, and MCP performs no write operations
+- **useruuid injection**: 5 dashboard endpoints (equipment/tenant/store/shopfloor/combined_equipment) need a `useruuid` query parameter (not a header). MCP reads `MYEMS_USER_UUID` and injects it; if it is not configured, only these 5 tools report a missing-config error
+- **Endpoints no longer supported**: `/spaces/tree`, `/datasources`, `/points`, and `/gateways` in myems-api accept only a login session (`admin_control`). A pure API-KEY cannot access them, so the corresponding `list_data_sources`, `list_points`, and `list_gateways` tools have been removed
+
+
+
+### Time format handling
+
+myems-api strictly requires the `%Y-%m-%dT%H:%M:%S` format (it rejects date-only strings such as `2026-07-01`). `api_client._normalize_params` calls `_format_dt_local` on every string parameter, automatically parsing ISO strings (including date-only) and reformatting them. Non-date strings are passed through unchanged.
+
+### 6 response shapes
+
+The 6 helper categories in `_analysis_helpers.py` correspond to the 6 response shapes of myems-api:
+
+1. **Single-category time series** (meter/virtual_meter/offline_meter × energy/carbon/cost) — `{reporting_period: {total_in_category, timestamps[], values[]}}`
+2. **Multi-category time series** (space/equipment and similar × energycategory/energyitem/carbon/cost) — `{reporting_period: {names[], energy_category_ids[], units[], subtotals[], timestamps[2D], values[2D]}}`
+3. **Parallel arrays** (metertrend, powerquality) — `{reporting_period: {names[], timestamps[2D], values[2D]}}`, with no totals
+4. **Realtime** (meterrealtime) — `{energy_value: {name, timestamps[], values[]}, parameters: {...}}`
+5. **Flat list** (metertracking, equipmenttracking, meterbatch, equipmentbatch, pointrealtime) — `meters[]` / `equipments[]` / a plain array, with no reporting_period wrapper
+6. **Submeters balance** (metersubmetersbalance) — `{reporting_period: {master_meter_consumption_in_category, submeters_consumption_in_category, difference_in_category, percentage_difference, timestamps[], difference_values[]}}`
+
+
+
+## FAQ
+
+**Q: Startup reports that myems-api is unreachable?**
+A: First confirm that `myems-api` is running at `MYEMS_API_BASE_URL` (`curl http://127.0.0.1:8000/version`). Then check that the URL in `.env` is correct and that the firewall allows port 8000. For a remote deployment, this machine must be able to reach myems-api over the network.
+
+**Q: Startup reports an** `httpx` **version conflict?**
+A: `requirements.txt` requires `httpx>=0.27`. Older 0.13.x fails because `Client.request()` does not support the `content=` argument. Run `pip install "httpx>=0.27"` to upgrade. `googletrans 4.0.0rc1` strictly depends on `httpx==0.13.3`; if googletrans is installed in the same environment they will conflict. Give MCP its own venv:
 
 ```bash
 python -m venv .venv --system-site-packages
 .venv\Scripts\pip install "httpx>=0.27" "mcp>=1.6.0,<2.0.0"
 ```
 
-**Q: 历史工具为何要直连数据库？**
-A: myems-api 没有点位 ID + 时间范围查询历史时序的公开 HTTP 端点。`core/utilities.py::query_point_values_batch` 是内部函数，只被实体键报告（如 `/reports/metertrend`）调用。myems-web 的历史趋势面板也全部按 meterid/sensorid 查询。所以这 3 个工具只能直连 `historical_db`，其他 170 个工具全部走 API。
+**Q: Why do the historical tools connect to the database directly?**
+A: myems-api has no public HTTP endpoint that queries historical time series by point ID + time range. `core/utilities.py::query_point_values_batch` is an internal function, called only by entity-key reports (such as `/reports/metertrend`). Historical trend panels in myems-web also query by meterid/sensorid. So these 3 tools must connect directly to `historical_db`; the other 170 tools all go through the API.
 
-**Q: 修改代码后需要重启吗？**
-A: 需要重启 MCP 服务器（或重启客户端以使 MCP 服务器重新加载）。
+**Q: Do I need to restart after changing code?**
+A: Yes. Restart the MCP server (or restart the client so it reloads the MCP server).
 
-**Q: 工具调用报 404 NOT_FOUND？**
-A: 表示 myems-api 数据库中没有该实体 ID。先用对应的 `list_*` 工具查实际存在的 ID，再用真实 ID 调用分析工具。
+**Q: A tool call returns 404 NOT_FOUND?**
+A: The entity ID does not exist in the myems-api database. First use the matching `list_*` tool to look up IDs that actually exist, then call the analysis tool with a real ID.
 
-## 已知限制
+## Known Limitations
 
-- **meter_comparison 需两个不同 ID**：DB 只有 1 个 meter 时传 `(1, 1)` 可工作（计算与自身的差值）
-- **space_comparison 500**：当两个 space ID 任一不存在时，myems-api 返回 500（不是 404）。这是上游 API bug，MCP 透传错误信息
-- **MCP SDK 版本固定**：必须用 mcp 1.x（`<2.0.0`），SDK 2.0 移除了 `FastMCP` 编程接口
-- **useruuid 类 dashboard**：需配置 `MYEMS_USER_UUID`，否则这 5 个工具会提示缺少配置
-- **历史点位工具不受 API 权限约束**：这 3 个工具直连 `myems_system_db` / `myems_historical_db`，API-KEY 的用户权限不会生效。建议给 MCP 配只读数据库账号，并通过网络策略限制访问来源
+- **meter_comparison needs two different IDs**: if the DB has only 1 meter, passing `(1, 1)` still works (it computes the difference against itself)
+- **space_comparison 500**: when either of the two space IDs does not exist, myems-api returns 500 (not 404). This is an upstream API bug; MCP passes the error through
+- **MCP SDK version is pinned**: you must use mcp 1.x (`<2.0.0`); SDK 2.0 removed the `FastMCP` programming interface
+- **useruuid dashboards**: `MYEMS_USER_UUID` must be configured, otherwise these 5 tools report missing configuration
+- **Historical point tools are not bound by API permissions**: these 3 tools connect directly to `myems_system_db` / `myems_historical_db`, so the user permissions of the API-KEY do not apply. Give MCP a read-only database account, and restrict the access source with network policy
