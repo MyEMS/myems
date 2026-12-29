@@ -892,19 +892,13 @@ export default {
         Refresh: '刷新',
         'Remember me': '记住我',
         'Logged in as ': '已登录 ',
-        'Forgot Password?': '忘记密码?',
-        'Forgot your password?': '忘记你的密码?',
-        "Enter your email and we'll send you a reset link": '输入电子邮件地址，我们会把重置链接发送给您',
         "Enter your email and we'll send you a registration link": '输入电子邮件地址，我们会把注册链接发送给您',
-        'Reset Password': '重置密码',
         'Thanks for using MyEMS!': '感谢您使用MyEMS!',
         'You are now successfully signed out': '您已成功退出',
         'Return to Login': '返回登录',
         'Please check your email!': '请查收您的电子邮件!',
         'An email has been sent to ': '一封电子邮件已经发送至 ',
-        'Please click on the included link to reset your password': '请点击里面的链接重置您的密码',
         'Please click on the included link to register your account': '请点击里面的链接注册您的账户',
-        'An email with password reset link is sent to ': '一封包含密码重置链接的电子邮件已经发送至 ',
         'Change Password': '修改密码',
         'Old Password': '原密码',
         'New Password': '新密码',
@@ -924,7 +918,6 @@ export default {
         'Your code is': '您的代码是',
         'Send verification code': '发送验证码',
         'Please wait for NUMBER seconds': '请等待{{NUMBER}}秒',
-        'Password reset': '密码重置',
         'Please wait for approval': '请等待审核',
         //notification
         Notifications: '通知',
@@ -1126,8 +1119,6 @@ export default {
         'If this problem persists,': '如果问题依然存在,',
         'Captcha Error': '验证码错误',
         'Confirm Password Error': '两次密码不一致',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            '看起来你点击了一个无效的重置密码链接。请再试一次。',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             '看起来你点击了一个无效的注册账号链接。请再试一次。',
         //Tenant Bill

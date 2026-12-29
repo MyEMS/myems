@@ -827,19 +827,13 @@ export default {
         Refresh: 'بازخوانی',
         'Remember me': 'مرا به خاطر بسپار',
         'Logged in as ': 'ورود به عنوان ',
-        'Forgot Password?': 'رمز عبور را فراموش کرده‌اید؟',
-        'Forgot your password?': 'رمز عبور خود را فراموش کرده‌اید؟',
-        "Enter your email and we'll send you a reset link": 'ایمیل خود را وارد کنید، ما یک لینک بازنشانی برای شما ارسال می‌کنیم',
         "Enter your email and we'll send you a registration link": 'ایمیل خود را وارد کنید، ما یک لینک ثبت‌نام برای شما ارسال می‌کنیم',
-        'Reset Password': 'بازنشانی رمز عبور',
         'Thanks for using MyEMS!': 'از استفاده شما از MyEMS متشکریم!',
         'You are now successfully signed out': 'شما با موفقیت خارج شدید',
         'Return to Login': 'بازگشت به صفحه ورود',
         'Please check your email!': 'لطفاً ایمیل خود را بررسی کنید!',
         'An email has been sent to ': 'یک ایمیل به آدرس ',
-        'Please click on the included link to reset your password': 'لطفاً برای بازنشانی رمز عبور خود روی لینک موجود کلیک کنید',
         'Please click on the included link to register your account': 'لطفاً برای ثبت‌نام حساب کاربری خود روی لینک موجود کلیک کنید',
-        'An email with password reset link is sent to ': 'ایمیلی حاوی لینک بازنشانی رمز عبور به آدرس ',
         'Change Password': 'تغییر رمز عبور',
         'Old Password': 'رمز عبور قدیمی',
         'New Password': 'رمز عبور جدید',
@@ -859,7 +853,6 @@ export default {
         'Your code is': 'کد شما',
         'Send verification code': 'ارسال کد تأیید',
         'Please wait for NUMBER seconds': 'لطفاً {{NUMBER}} ثانیه صبر کنید',
-        'Password reset': 'بازنشانی رمز عبور',
         'Please wait for approval': 'لطفاً منتظر تأیید باشید',
         //notification
         Notifications: 'اعلان‌ها',
@@ -1061,8 +1054,6 @@ export default {
         'If this problem persists,': 'اگر این مشکل ادامه یافت،',
         'Captcha Error': 'خطای کد امنیتی',
         'Confirm Password Error': 'تکرار رمز عبور مطابقت ندارد',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'به نظر می‌رسد روی یک لینک بازنشانی رمز عبور نامعتبر کلیک کرده‌اید. لطفاً دوباره تلاش کنید.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'به نظر می‌رسد روی یک لینک ثبت‌نام حساب کاربری نامعتبر کلیک کرده‌اید. لطفاً دوباره تلاش کنید.',
         //Tenant Bill

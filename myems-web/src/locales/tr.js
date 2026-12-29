@@ -844,23 +844,15 @@ export default {
         Refresh: 'Yenilemek',
         'Remember me': 'Beni hatırla',
         'Logged in as ': 'Şu şekilde oturum açtım: ',
-        'Forgot Password?': 'Şifremi Unuttum?',
-        'Forgot your password?': 'Şifrenizi mi unuttunuz?',
-        "Enter your email and we'll send you a reset link": 'E-postanızı girin, size bir sıfırlama bağlantısı gönderelim',
         "Enter your email and we'll send you a registration link":
             'E-posta adresinizi girin, size bir kayıt bağlantısı gönderelim',
-        'Reset Password': 'Şifreyi Sıfırla',
         'Thanks for using MyEMS!': "MyEMS'yi kullandığınız için teşekkür ederiz!",
         'You are now successfully signed out': 'Artık oturumunuz başarıyla kapatıldı',
         'Return to Login': 'Girişe Dön',
         'Please check your email!': 'Lütfen e-postanızı kontrol edin!',
         'An email has been sent to ': 'Şu adrese bir e-posta gönderildi: ',
-        'Please click on the included link to reset your password':
-            'Şifrenizi sıfırlamak için lütfen birlikte verilen bağlantıya tıklayın',
         'Please click on the included link to register your account':
             'Hesabınızı kaydetmek için lütfen dahil edilen bağlantıya tıklayın',
-        'An email with password reset link is sent to ':
-            'Parola sıfırlama bağlantısı içeren bir e-posta şu adrese gönderilir: ',
         'Change Password': 'Şifre Değiştir',
         'Old Password': 'Eski Şifre',
         'New Password': 'Yeni Şifre',
@@ -881,7 +873,6 @@ export default {
         'Your code is': 'Kodunuz',
         'Send verification code': 'Doğrulama kodu gönder',
         'Please wait for NUMBER seconds': 'Lütfen bekleyin {{NUMBER}} Saniye',
-        'Password reset': 'Parola sıfırlama',
         'Please wait for approval': 'Lütfen onay için bekleyin',
         //notification
         Notifications: 'Bildirim',
@@ -1080,9 +1071,6 @@ export default {
         'If this problem persists,': 'Bu sorun devam ederse,',
         'Captcha Error': 'Captcha Hatası',
         'Confirm Password Error': 'Onay parolası eşleşmiyor',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Geçersiz bir parola sıfırlama \
-bağlantısına tıklamış gibi görünüyorsunuz. Lütfen tekrar deneyin.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Geçersiz bir kayıt hesabı \
 bağlantısına tıklamış gibi görünüyorsunuz. Lütfen tekrar deneyin.',

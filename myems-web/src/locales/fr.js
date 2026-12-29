@@ -846,24 +846,15 @@ export default {
         Refresh: 'Rafraîchir',
         'Remember me': 'Se souvenir me',
         'Logged in as ': 'Connecté dans comme ',
-        'Forgot Password?': 'Oublié Mot de passe?',
-        'Forgot your password?': 'Oublié votre Mot de passe?',
-        "Enter your email and we'll send you a reset link":
-            'Entrez votre adresse e-mail et nous vous enverrons un lien de réinitialisation',
         "Enter your email and we'll send you a registration link":
             'Entrez votre adresse e-mail et nous vous enverrons un lien d’inscription',
-        'Reset Password': 'Réinitialisation Mot de passe',
         'Thanks for using MyEMS!': 'Merci d’utiliser MyEMS!',
         'You are now successfully signed out': 'Vous êtes maintenant déconnecté avec succès',
         'Return to Login': 'Rendre À Connectez-vous',
         'Please check your email!': 'S’il vous plaît vérifier votre e-mail!',
         'An email has been sent to ': 'Un e-mail a été envoyé à',
-        'Please click on the included link to reset your password':
-            'Veuillez cliquer sur le lien inclus pour réinitialiser votre mot de passe',
         'Please click on the included link to register your account':
             'Veuillez cliquer sur le lien inclus pour enregistrer votre compte',
-        'An email with password reset link is sent to ':
-            'Un e-mail avec un lien de réinitialisation du mot de passe est envoyé à ',
         'Change Password': 'Changement Mot de passe',
         'Old Password': 'Vieux Mot de passe',
         'New Password': 'Nouveau Mot de passe',
@@ -884,7 +875,6 @@ export default {
         'Your code is': 'Votre code est',
         'Send verification code': 'Envoyer le code de vérification',
         'Please wait for NUMBER seconds': 'Veuillez patienter {{NUMBER}} Secondes',
-        'Password reset': 'Mot de passe réinitialisation',
         'Please wait for approval': 'Veuillez attendre l’approbation',
         //notification
         Notifications: 'Notifications',
@@ -1083,9 +1073,6 @@ export default {
         'If this problem persists,': 'Si ce problème persiste,',
         'Captcha Error': 'Captcha Erreur',
         'Confirm Password Error': 'Le mot de passe de confirmation ne correspond pas',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Il semble que vous ayez cliqué \
-  sur un lien de réinitialisation de mot de passe non valide. Veuillez réessayer.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Il semble que vous ayez \
   cliqué sur un lien de compte d’inscription non valide. Veuillez réessayer..',

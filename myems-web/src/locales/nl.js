@@ -827,19 +827,13 @@ export default {
         Refresh: 'Vernieuwen',
         'Remember me': 'Onthoud mij',
         'Logged in as ': 'Ingelogd als ',
-        'Forgot Password?': 'Wachtwoord vergeten?',
-        'Forgot your password?': 'Wachtwoord vergeten?',
-        "Enter your email and we'll send you a reset link": 'Voer uw e-mailadres in en we sturen u een resetlink',
         "Enter your email and we'll send you a registration link": 'Voer uw e-mailadres in en we sturen u een registratielink',
-        'Reset Password': 'Wachtwoord resetten',
         'Thanks for using MyEMS!': 'Bedankt voor het gebruiken van MyEMS!',
         'You are now successfully signed out': 'U bent succesvol uitgelogd',
         'Return to Login': 'Terug naar inloggen',
         'Please check your email!': 'Controleer uw e-mail!',
         'An email has been sent to ': 'Een e-mail is verzonden naar ',
-        'Please click on the included link to reset your password': 'Klik op de bijgevoegde link om uw wachtwoord te resetten',
         'Please click on the included link to register your account': 'Klik op de bijgevoegde link om uw account te registreren',
-        'An email with password reset link is sent to ': 'Een e-mail met wachtwoord resetlink is verzonden naar ',
         'Change Password': 'Wachtwoord wijzigen',
         'Old Password': 'Oud wachtwoord',
         'New Password': 'Nieuw wachtwoord',
@@ -859,7 +853,6 @@ export default {
         'Your code is': 'Uw code is',
         'Send verification code': 'Verificatiecode verzenden',
         'Please wait for NUMBER seconds': 'Wacht {{NUMBER}} seconden',
-        'Password reset': 'Wachtwoord reset',
         'Please wait for approval': 'Wacht op goedkeuring',
         //notification
         Notifications: 'Notificaties',
@@ -1061,8 +1054,6 @@ export default {
         'If this problem persists,': 'Als dit probleem aanhoudt,',
         'Captcha Error': 'Captcha fout',
         'Confirm Password Error': 'Wachtwoorden komen niet overeen',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Het lijkt erop dat u op een ongeldige wachtwoord resetlink heeft geklikt. Probeer het opnieuw.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Het lijkt erop dat u op een ongeldige accountregistratielink heeft geklikt. Probeer het opnieuw.',
         //Tenant Bill

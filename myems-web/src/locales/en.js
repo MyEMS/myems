@@ -915,22 +915,15 @@ export default {
         Refresh: 'Refresh',
         'Remember me': 'Remember me',
         'Logged in as ': 'Logged in as ',
-        'Forgot Password?': 'Forgot Password?',
-        'Forgot your password?': 'Forgot your password?',
-        "Enter your email and we'll send you a reset link": "Enter your email and we'll send you a reset link",
         "Enter your email and we'll send you a registration link":
             "Enter your email and we'll send you a registration link",
-        'Reset Password': 'Reset Password',
         'Thanks for using MyEMS!': 'Thanks for using MyEMS!',
         'You are now successfully signed out': 'You are now successfully signed out',
         'Return to Login': 'Return to Login',
         'Please check your email!': 'Please check your email!',
         'An email has been sent to ': 'An email has been sent to ',
-        'Please click on the included link to reset your password':
-            'Please click on the included link to reset your password',
         'Please click on the included link to register your account':
             'Please click on the included link to register your account',
-        'An email with password reset link is sent to ': 'An email with password reset link is sent to ',
         'Change Password': 'Change Password',
         'Old Password': 'Old Password',
         'New Password': 'New Password',
@@ -951,7 +944,6 @@ export default {
         'Your code is': 'Your code is',
         'Send verification code': 'Send verification code',
         'Please wait for NUMBER seconds': 'Please wait for {{NUMBER}} seconds',
-        'Password reset': 'Password reset',
         'Please wait for approval': 'Please wait for approval',
         //notification
         Notifications: 'Notifications',
@@ -1142,9 +1134,6 @@ export default {
         'If this problem persists,': 'If this problem persists,',
         'Captcha Error': 'Captcha Error',
         'Confirm Password Error': 'The confirm password does not match',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'It looks like you clicked \
-  on an invalid password reset link. Please tryagain.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'It looks like you clicked \
   on an invalid registration account link. Please tryagain.',

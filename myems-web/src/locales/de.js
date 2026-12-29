@@ -849,24 +849,15 @@ export default {
         Refresh: 'Auffrischen',
         'Remember me': 'Behalte mich in Erinnerung',
         'Logged in as ': 'Angemeldet als ',
-        'Forgot Password?': 'Passwort vergessen?',
-        'Forgot your password?': 'Passwort vergessen?',
-        "Enter your email and we'll send you a reset link":
-            'Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen',
         "Enter your email and we'll send you a registration link":
             'Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen den Registrierungslink zu',
-        'Reset Password': 'Passwort zurücksetzen',
         'Thanks for using MyEMS!': 'Vielen Dank, dass Sie MyEMS verwenden!',
         'You are now successfully signed out': 'Sie sind jetzt erfolgreich abgemeldet',
         'Return to Login': 'Zurück zum Login',
         'Please check your email!': 'Bitte überprüfen Sie Ihre E-Mails!',
         'An email has been sent to ': 'Eine email wurde gesendet an ',
-        'Please click on the included link to reset your password':
-            'Bitte klicken Sie auf den enthaltenen Link, um Ihr Passwort zurückzusetzen',
         'Please click on the included link to register your account':
             'Bitte klicken Sie auf den beigefügten Link, um Ihr Konto zu registrieren.',
-        'An email with password reset link is sent to ':
-            'Eine E-Mail mit einem Link zum Zurücksetzen des Passworts wird an gesendet ',
         'Change Password': 'Ändere das Passwort',
         'Old Password': 'Altes Passwort',
         'New Password': 'Neues Kennwort',
@@ -887,7 +878,6 @@ export default {
         'Your code is': 'Ihr Code lautet',
         'Send verification code': 'Verifizierungscode gesendet',
         'Please wait for NUMBER seconds': 'Bitte warten Sie {{NUMBER}} Sekunden',
-        'Password reset': 'Passwort zurücksetzen',
         'Please wait for approval': 'Bitte warten Sie auf Genehmigung',
         //notification
         Notifications: 'Benachrichtigungen',
@@ -1089,9 +1079,6 @@ export default {
         'If this problem persists,': 'Wenn dieses Problem weiterhin besteht,',
         'Captcha Error': 'Captcha-Fehler',
         'Confirm Password Error': 'Das Bestätigungspasswort stimmt nicht überein',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Es scheint, als hättest \
-  du auf einen ungültigen Link zur Passwortrücksetzung geklickt. Bitte versuche es erneut.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Es sieht so aus, als hätten \
   Sie auf einen ungültigen Registrierungslink geklickt. Bitte versuchen Sie es erneut.',

@@ -842,23 +842,15 @@ export default {
         Refresh: 'Làm tươi',
         'Remember me': 'Ghi nhớ tôi',
         'Logged in as ': 'Đăng nhập với tư cách ',
-        'Forgot Password?': 'Quên mật khẩu?',
-        'Forgot your password?': 'Quên Mật khẩu?',
-        "Enter your email and we'll send you a reset link":
-            'Nhập email của bạn và chúng tôi sẽ gửi cho bạn liên kết đặt lại',
         "Enter your email and we'll send you a registration link":
             'Nhập email của bạn và chúng tôi sẽ gửi cho bạn liên kết đăng ký',
-        'Reset Password': 'Đặt lại mật khẩu',
         'Thanks for using MyEMS!': 'Cảm ơn bạn đã sử dụng MyEMS!',
         'You are now successfully signed out': 'Bây giờ bạn đã đăng xuất thành công',
         'Return to Login': 'Quay lại Đăng nhập',
         'Please check your email!': 'Vui lòng kiểm tra email của bạn!',
         'An email has been sent to ': 'Một email đã được gửi đến ',
-        'Please click on the included link to reset your password':
-            'Vui lòng nhấp vào liên kết đi kèm để đặt lại mật khẩu của bạn',
         'Please click on the included link to register your account':
             'Vui lòng nhấp vào liên kết đi kèm để đăng ký tài khoản của bạn',
-        'An email with password reset link is sent to ': 'Một email có liên kết đặt lại mật khẩu được gửi đến ',
         'Change Password': 'Thay đổi mật khẩu',
         'Old Password': 'Mật khẩu cũ',
         'New Password': 'Mật khẩu mới',
@@ -879,7 +871,6 @@ export default {
         'Your code is': 'Mã của bạn là',
         'Send verification code': 'Gửi mã xác minh',
         'Please wait for NUMBER seconds': 'Vui lòng chờ đợi {{NUMBER}} Giây',
-        'Password reset': 'Đặt lại mật khẩu',
         'Please wait for approval': 'Vui lòng chờ phê duyệt',
         //notification
         Notifications: 'Thông báo',
@@ -1078,9 +1069,6 @@ export default {
         'If this problem persists,': 'Nếu vấn đề này vẫn tiếp diễn,',
         'Captcha Error': 'Lỗi Captcha',
         'Confirm Password Error': 'Mật khẩu xác nhận không khớp',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Có vẻ như bạn đã nhấp vào \
-liên kết đặt lại mật khẩu không hợp lệ. Vui lòng thử lại.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Có vẻ như bạn đã nhấp vào \
 liên kết tài khoản đăng ký không hợp lệ. Vui lòng thử lại.',
