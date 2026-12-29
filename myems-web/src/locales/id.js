@@ -849,24 +849,15 @@ export default {
         Refresh: 'Segar',
         'Remember me': 'Ingat Aku',
         'Logged in as ': 'Daftar Masuk ',
-        'Forgot Password?': 'Lupakan Kata Sandi?',
-        'Forgot your password?': 'Lupakan Kata Sandimu?',
-        "Enter your email and we'll send you a reset link":
-            'Masukkan Alamat Email Dan Kami Akan Mengirimkan Anda Link Reset',
         "Enter your email and we'll send you a registration link":
             'Masukkan Alamat Email Dan Kami Akan Mengirimkan Link Pendaftaran',
-        'Reset Password': 'Reset Kata Sandi',
         'Thanks for using MyEMS!': 'Terima Kasih Telah Menggunakan MyEMS!',
         'You are now successfully signed out': 'Anda Berhasil Keluar',
         'Return to Login': 'Kembali Ke Daftar Masuk',
         'Please check your email!': 'Silakan Periksa Email Anda!',
         'An email has been sent to ': 'Email Telah Dikirim Ke ',
-        'Please click on the included link to reset your password':
-            'Silakan Klik Pada Link Di Dalam untuk Reset Kata Sandi Anda',
         'Please click on the included link to register your account':
             'Silakan Klik Pada Link Di Dalam Untuk Mendaftar Rekening Anda',
-        'An email with password reset link is sent to ':
-            'Sebuah Email Yang Mengandung Sambungan Reset Kata Sandi Telah Dikirim Ke ',
         'Change Password': 'Ubah Kata Sandi',
         'Old Password': 'Kata Sandi Asal',
         'New Password': 'Kata Sandi Baru',
@@ -886,7 +877,6 @@ export default {
         'Your code is': 'Kode Anda Adalah',
         'Send verification code': 'Kirim Kode Verifikasi',
         'Please wait for NUMBER seconds': 'Silakan Berdiri{{NUMBER}}Detik',
-        'Password reset': 'Reset Kata Sandi',
         'Please wait for approval': 'Silakan Tunggu Ulang',
         //notification
         Notifications: 'Notis',
@@ -1087,8 +1077,6 @@ export default {
         'If this problem persists,': 'Jika Masalah Terus Berlangsung,',
         'Captcha Error': 'Galat Kode Verifikasi',
         'Confirm Password Error': 'Dua Kata Sandi Tidak Cocok',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Sepertinya Anda Mengklik Pada Sambungan Sandi Reset Tidak Valid. Silakan Coba Lagi。',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Sepertinya Kau Mengklik Pada Link Pendaftaran Rekening Yang Tidak Valid. Silakan Coba Lagi。',
         //Tenant Bill

@@ -27318,45 +27318,6 @@
               "response": []
             },
             {
-              "name": "PUT Forgot Password",
-              "request": {
-                "method": "PUT",
-                "header": [
-                  {
-                    "key": "User-UUID",
-                    "value": "dcdb67d1-6116-4987-916f-6fc6cf2bc0e4",
-                    "description": "Any admin users' UUID"
-                  },
-                  {
-                    "key": "Token",
-                    "value": "c5f872b51ed40ccf55f1c1d6dbd8cb86eefba5d1010e23b2386bd82be431f3eafc0e3360dee18a5327d9e9852e3cf7caad3b81e252f9f311790c22f7a62a90e1",
-                    "description": "Login first to get a valid token"
-                  },
-                  {
-                    "key": "API-Key",
-                    "value": "c5ee62be2792ed4a59de1096511934288f4c192363529dafc00b3b35f81f224a5cc44c9aae46ac8966dc52f1ea0039395551bdf3f86aff6bb2b6b032834fc139",
-                    "description": "Create API Key at myems-admin",
-                    "disabled": true
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\"data\":{\"password\":\"!MyEMS2\", \"email\":\"demo@myems.io\", \"token\":\"100d4d9f1a262b3169bf5ca49d66121823856bec4d6b18b09ddeb0afbc14207246de906705e8788ae42633095eb1cad2eb991cd96f73b885cfa0b93569c1f34e\"}}"
-                },
-                "url": {
-                  "raw": "{{base_url}}/users/forgotpassword",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "users",
-                    "forgotpassword"
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
               "name": "Create New Forgot Password Email Message",
               "request": {
                 "method": "POST",

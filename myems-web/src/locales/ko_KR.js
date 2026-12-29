@@ -822,19 +822,13 @@ export default {
         Refresh: '새로 고침',
         'Remember me': '로그인 상태 유지',
         'Logged in as ': '다음으로 로그인됨 ',
-        'Forgot Password?': '비밀번호를 잊으셨나요?',
-        'Forgot your password?': '비밀번호를 잊으셨나요?',
-        "Enter your email and we'll send you a reset link": '이메일을 입력하면 재설정 링크를 보내드립니다',
         "Enter your email and we'll send you a registration link": '이메일을 입력하면 등록 링크를 보내드립니다',
-        'Reset Password': '비밀번호 재설정',
         'Thanks for using MyEMS!': 'MyEMS를 사용해 주셔서 감사합니다!',
         'You are now successfully signed out': '성공적으로 로그아웃되었습니다',
         'Return to Login': '로그인으로 돌아가기',
         'Please check your email!': '이메일을 확인하세요!',
         'An email has been sent to ': '이메일이 다음으로 발송되었습니다 ',
-        'Please click on the included link to reset your password': '비밀번호를 재설정하려면 포함된 링크를 클릭하세요',
         'Please click on the included link to register your account': '계정을 등록하려면 포함된 링크를 클릭하세요',
-        'An email with password reset link is sent to ': '비밀번호 재설정 링크가 포함된 이메일이 다음으로 발송되었습니다 ',
         'Change Password': '비밀번호 변경',
         'Old Password': '기존 비밀번호',
         'New Password': '새 비밀번호',
@@ -854,7 +848,6 @@ Please copy it to the input box below.':
         'Your code is': '귀하의 코드는',
         'Send verification code': '인증 코드 전송',
         'Please wait for NUMBER seconds': '{{NUMBER}}초 동안 기다려주세요',
-        'Password reset': '비밀번호 재설정',
         'Please wait for approval': '승인을 기다려주세요',
         //notification
         Notifications: '알림',
@@ -1056,8 +1049,6 @@ Please copy it to the input box below.':
         'If this problem persists,': '문제가 계속되면,',
         'Captcha Error': '인증 코드 오류',
         'Confirm Password Error': '비밀번호 불일치',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            '유효하지 않은 비밀번호 재설정 링크를 클릭한 것 같습니다. 다시 시도해 주세요.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             '유효하지 않은 계정 등록 링크를 클릭한 것 같습니다. 다시 시도해 주세요.',
         //Tenant Bill

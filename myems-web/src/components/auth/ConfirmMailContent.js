@@ -10,7 +10,7 @@ const ConfirmMailContent = ({ email, layout, titleTag: TitleTag }) => (
     <img className="d-block mx-auto mb-4" src={envelope} alt="sent" width={70} />
     <TitleTag>Please check your email!</TitleTag>
     <p>
-      An email has been sent to <strong>{email}</strong>. Please click on the included link to reset your password.
+      An email has been sent to <strong>{email}</strong>.
     </p>
     <Button tag={Link} color="primary" size="sm" className="mt-3" to={`/authentication/${layout}/login`}>
       <FontAwesomeIcon icon="chevron-left" transform="shrink-4 down-1" className="mr-1" />

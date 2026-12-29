@@ -6,9 +6,6 @@ import Login from '../../MyEMS/auth/basic/Login';
 // import Logout from './Logout';
 import Logout from '../../MyEMS/auth/basic/Logout';
 import Registration from './Registration';
-// import ForgotPassword from './ForgotPassword';
-import PasswordReset from './PasswordReset';
-import SentForgotPasswordEmailMessage from '../../MyEMS/auth/basic/SentForgotPasswordEmailMessage';
 // import ConfirmMail from './ConfirmMail';
 import ConfirmMail from '../../MyEMS/auth/basic/ConfirmMail';
 import LockScreen from './LockScreen';
@@ -21,11 +18,9 @@ const AuthBasicRoutes = ({ match: { url } }) => (
     <Route path={`${url}/logout`} exact component={Logout} />
     <Route path={`${url}/register`} exact component={Registration} />
     <Route path={`${url}/confirm-mail`} exact component={ConfirmMail} />
-    <Route path={`${url}/password-reset`} exact component={PasswordReset} />
     <Route path={`${url}/lock-screen`} exact component={LockScreen} />
     <Route path={`${url}/change-password`} exact component={ChangePassword} />
     <Route path={`${url}/sent-register-email`} exact component={SentRegisterEmailMessage} />
-    <Route path={`${url}/sent-forgot-email`} exact component={SentForgotPasswordEmailMessage} />
 
     {/*Redirect*/}
     <Redirect to="/errors/404" />

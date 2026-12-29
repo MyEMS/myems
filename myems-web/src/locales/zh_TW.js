@@ -831,19 +831,13 @@ export default {
         Refresh: '刷新',
         'Remember me': '記住我',
         'Logged in as ': '已登錄 ',
-        'Forgot Password?': '忘記密碼?',
-        'Forgot your password?': '忘記你的密碼?',
-        "Enter your email and we'll send you a reset link": '輸入電⼦郵件地址，我們會把重置鏈接發送給您',
         "Enter your email and we'll send you a registration link": '輸入電⼦郵件地址，我們會把注冊鏈接發送給您',
-        'Reset Password': '重置密碼',
         'Thanks for using MyEMS!': '感謝您使⽤ MyEMS!',
         'You are now successfully signed out': '您已成功退出',
         'Return to Login': '返回登錄',
         'Please check your email!': '請查收您的電⼦郵件!',
         'An email has been sent to ': '⼀封電⼦郵件已經發送⾄ ',
-        'Please click on the included link to reset your password': '請點擊⾥⾯的鏈接重置您的密碼',
         'Please click on the included link to register your account': '請點擊⾥⾯的鏈接注冊您的賬⼾',
-        'An email with password reset link is sent to ': '⼀封包含密碼重置鏈接的電⼦郵件已經發送⾄ ',
         'Change Password': '修改密碼',
         'Old Password': '原密碼',
         'New Password': '新密碼',
@@ -863,7 +857,6 @@ Please copy it to the input box below.':
         'Your code is': '您的代碼是',
         'Send verification code': '發送驗證碼',
         'Please wait for NUMBER seconds': '請等待 {{NUMBER}} 秒',
-        'Password reset': '密碼重置',
         'Please wait for approval': '請等待審核',
         //notification
         Notifications: '通知',
@@ -1065,8 +1058,6 @@ Please copy it to the input box below.':
         'If this problem persists,': '如果問題依然存在,',
         'Captcha Error': '驗證碼錯誤',
         'Confirm Password Error': '兩次密碼不⼀致',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            '看起來你點擊了⼀個無效的重置密碼鏈接。請再試⼀次。',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             '看起來你點擊了⼀個無效的注冊賬號鏈接。請再試⼀次。',
         //Tenant Bill
