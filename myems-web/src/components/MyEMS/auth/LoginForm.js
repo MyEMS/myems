@@ -167,9 +167,6 @@ const LoginForm = ({ setRedirect, hasLabel, layout, t }) => {
           onChange={({ target }) => setRemember(target.checked)}
           type="checkbox"
         />
-        <Link className="fs--1 text-nowrap" to={`/authentication/${layout}/sent-forgot-email`}>
-          {t('Forgot Password?')}
-        </Link>
       </div>
       <FormGroup>
         <Button color="primary" block className="py-2 font-weight-semi-bold" disabled={isDisabled}>

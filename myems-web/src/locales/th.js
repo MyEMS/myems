@@ -847,19 +847,13 @@ export default {
             Refresh: 'ฟื้นฟู',
             'Remember me': 'จําฉันไว้',
             'Logged in as ': 'เข้าสู่ระบบเป็น ',
-            'Forgot Password?': 'ลืมรหัสผ่าน?',
-            'Forgot your password?': 'ลืมรหัสผ่าน?',
-            "Enter your email and we'll send you a reset link": 'ป้อนอีเมลของคุณแล้วเราจะส่งลิงก์รีเซ็ตให้คุณ',
             "Enter your email and we'll send you a registration link": 'ป้อนอีเมลของคุณแล้วเราจะส่งลิงก์ลงทะเบียนให้คุณ',
-            'Reset Password': 'รีเซ็ตรหัสผ่าน',
             'Thanks for using MyEMS!': 'ขอบคุณที่ใช้ MyEMS!',
             'You are now successfully signed out': 'ตอนนี้คุณออกจากระบบเรียบร้อยแล้ว',
             'Return to Login': 'กลับไปที่เข้าสู่ระบบ',
             'Please check your email!': 'โปรดตรวจสอบอีเมลของคุณ!',
             'An email has been sent to ': 'อีเมลถูกส่งไปยัง ',
-            'Please click on the included link to reset your password': 'โปรดคลิกที่ลิงค์ที่ให้มาเพื่อรีเซ็ตรหัสผ่านของคุณ',
             'Please click on the included link to register your account': 'โปรดคลิกที่ลิงค์ที่ให้มาเพื่อลงทะเบียนบัญชีของคุณ',
-            'An email with password reset link is sent to ': 'อีเมลที่มีลิงก์รีเซ็ตรหัสผ่านจะถูกส่งไปยัง ',
             'Change Password': 'เปลี่ยนรหัสผ่าน',
             'Old Password': 'รหัสผ่านเก่า',
             'New Password': 'รหัสผ่านใหม่',
@@ -880,7 +874,6 @@ export default {
             'Your code is': 'รหัสของคุณคือ',
             'Send verification code': 'ส่งรหัสยืนยัน',
             'Please wait for NUMBER seconds': 'กรุณารอสักครู่ {{NUMBER}} วินาที',
-            'Password reset': 'รีเซ็ตรหัสผ่าน',
             'Please wait for approval': 'กรุณารอการอนุมัติ',
             //notification
             Notifications: 'แจ้ง เตือน',
@@ -1079,8 +1072,6 @@ export default {
             'If this problem persists,': 'หากปัญหานี้ยังคงมีอยู่,',
             'Captcha Error': 'ข้อผิดพลาด Captcha',
             'Confirm Password Error': 'รหัสผ่านยืนยันไม่ตรงกัน',
-            'It looks like you clicked on an invalid password reset link. Please tryagain.':
-                'ดูเหมือนว่าคุณคลิกที่ลิงก์รีเซ็ตรหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง',
             'It looks like you clicked on an invalid registration account link. Please tryagain.':
                 'ดูเหมือนว่าคุณคลิกที่ลิงค์บัญชีการลงทะเบียนที่ไม่ถูกต้อง กรุณาลองอีกครั้ง',
             //Tenant Bill

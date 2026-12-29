@@ -847,22 +847,15 @@ export default {
         Refresh: 'Refreshar',
         'Remember me': 'Lembre-se de mim',
         'Logged in as ': 'Login como ',
-        'Forgot Password?': 'Esqueci a senha?',
-        'Forgot your password?': 'Esqueceu a senha?',
-        "Enter your email and we'll send you a reset link": "Digite seu e-mail e nós lhe enviaremos um link de reset",
         "Enter your email and we'll send you a registration link":
             "Digite seu e-mail e enviaremos um link de registro",
-        'Reset Password': 'Restaurar senha',
         'Thanks for using MyEMS!': 'Obrigado por usar o MyEMS!',
         'You are now successfully signed out': 'Você saiu com sucesso',
         'Return to Login': 'Voltar para Login',
         'Please check your email!': 'Por favor, verifique seu e-mail!',
         'An email has been sent to ': 'Um e-mail foi enviado para ',
-        'Please click on the included link to reset your password':
-            'Clique no link incluído para redefinir sua senha',
         'Please click on the included link to register your account':
             'Clique no link incluído para registrar sua conta',
-        'An email with password reset link is sent to ': 'Um e-mail com link de redefinição de senha é enviado para ',
         'Change Password': 'Alterar senha',
         'Old Password': 'Senha antiga',
         'New Password': 'Nova senha',
@@ -883,7 +876,6 @@ Por favor, copie-o para a caixa de entrada abaixo.',
         'Your code is': 'Seu código é',
         'Send verification code': 'Enviar código de verificação',
         'Please wait for NUMBER seconds': 'Por favor aguarde {{NUMBER}} segundos',
-        'Password reset': 'Reinicializar senha',
         'Please wait for approval': 'Aguarde a aprovação',
         //notification
         Notifications: 'Notificações',
@@ -1075,9 +1067,6 @@ Por favor, copie-o para a caixa de entrada abaixo.',
         'If this problem persists,': 'Se esse problema persistir,',
         'Captcha Error': 'Erro Captcha',
         'Confirm Password Error': 'A senha de confirmação não corresponde',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Parece que você clicou \
-em um link de redefinição de senha inválido. Por favor tente novamente.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Parece que você clicou \
 em um link de conta de registro inválido. Por favor tente novamente.',

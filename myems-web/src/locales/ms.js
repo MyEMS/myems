@@ -848,23 +848,15 @@ export default {
         Refresh: 'Refresh',
         'Remember me': 'Ingat saya',
         'Logged in as ': 'Log masuk sebagai ',
-        'Forgot Password?': 'Lupa Kata Laluan?',
-        'Forgot your password?': 'Lupa kata laluan anda?',
-        "Enter your email and we'll send you a reset link":
-            'Masukkan e-mel anda dan kami akan menghantar pautan set semula kepada anda',
         "Enter your email and we'll send you a registration link":
             'Masukkan e-mel anda dan kami akan menghantar pautan pendaftaran kepada anda',
-        'Reset Password': 'Set Semula Kata Laluan',
         'Thanks for using MyEMS!': 'Terima kasih kerana menggunakan MyEMS!',
         'You are now successfully signed out': 'Anda kini berjaya mendaftar keluar',
         'Return to Login': 'Kembali ke Log Masuk',
         'Please check your email!': 'Sila semak e-mel anda!',
         'An email has been sent to ': 'E-mel telah dihantar kepada ',
-        'Please click on the included link to reset your password':
-            'Sila klik pada pautan yang disertakan untuk menetapkan semula kata laluan anda',
         'Please click on the included link to register your account':
             'Sila klik pada pautan yang disertakan untuk mendaftarkan akaun anda',
-        'An email with password reset link is sent to ': 'Pautan e-mel dengan set semula kata laluan dihantar kepada ',
         'Change Password': 'Tukar Kata Laluan',
         'Old Password': 'Kata Laluan Lama',
         'New Password': 'Kata Laluan Baru',
@@ -885,7 +877,6 @@ export default {
         'Your code is': 'Kod anda ialah',
         'Send verification code': 'Hantar kod pengesahan',
         'Please wait for NUMBER seconds': 'Sila tunggu {{NUMBER}} Saat',
-        'Password reset': 'Penetapan semula kata laluan',
         'Please wait for approval': 'Sila tunggu kelulusan',
         //notification
         Notifications: 'Pemberitahuan',
@@ -1084,9 +1075,6 @@ export default {
         'If this problem persists,': 'Sekiranya masalah ini berterusan,',
         'Captcha Error': 'Ralat Captcha',
         'Confirm Password Error': 'Kata laluan sahkan tidak sepadan',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Nampaknya anda mengklik pautan \
-penetapan semula kata laluan yang tidak sah. Sila cubalah.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Nampaknya anda mengklik pautan \
 akaun pendaftaran tidak sah. Sila cubalah.',

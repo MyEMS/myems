@@ -828,19 +828,13 @@ export default {
         Refresh: 'Aggiorna',
         'Remember me': 'Ricordami',
         'Logged in as ': 'Accesso effettuato come ',
-        'Forgot Password?': 'Password Dimenticata?',
-        'Forgot your password?': 'Hai Dimenticato la Password?',
-        "Enter your email and we'll send you a reset link": 'Inserisci la tua email e ti invieremo un link di reset',
         "Enter your email and we'll send you a registration link": 'Inserisci la tua email e ti invieremo un link di registrazione',
-        'Reset Password': 'Reimposta Password',
         'Thanks for using MyEMS!': 'Grazie per usare MyEMS!',
         'You are now successfully signed out': 'Sei uscito con successo',
         'Return to Login': 'Torna al Login',
         'Please check your email!': 'Controlla la tua email!',
         'An email has been sent to ': 'Un\'email è stata inviata a ',
-        'Please click on the included link to reset your password': 'Clicca sul link incluso per reimpostare la tua password',
         'Please click on the included link to register your account': 'Clicca sul link incluso per registrare il tuo account',
-        'An email with password reset link is sent to ': 'Un\'email con link di reset password è stata inviata a ',
         'Change Password': 'Cambia Password',
         'Old Password': 'Vecchia Password',
         'New Password': 'Nuova Password',
@@ -860,7 +854,6 @@ export default {
         'Your code is': 'Il tuo codice è',
         'Send verification code': 'Invia codice di verifica',
         'Please wait for NUMBER seconds': 'Attendi {{NUMBER}} secondi',
-        'Password reset': 'Reset Password',
         'Please wait for approval': 'Attendi approvazione',
         //notification
         Notifications: 'Notifiche',
@@ -1062,8 +1055,6 @@ export default {
         'If this problem persists,': 'Se il problema persiste,',
         'Captcha Error': 'Errore Codice di Verifica',
         'Confirm Password Error': 'Le password non corrispondono',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Sembra che tu abbia cliccato su un link di reset password non valido. Riprova.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Sembra che tu abbia cliccato su un link di registrazione account non valido. Riprova.',
         //Tenant Bill

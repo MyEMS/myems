@@ -853,24 +853,15 @@ export default {
         Refresh: 'Actualizar',
         'Remember me': 'Recuérdame',
         'Logged in as ': 'Conectado como ',
-        'Forgot Password?': 'Olvidé mi contraseña?',
-        'Forgot your password?': 'Olvidó su contraseña?',
-        "Enter your email and we'll send you a reset link":
-            'Introduce tu correo electrónico y te enviaremos un enlace de restablecimiento',
         "Enter your email and we'll send you a registration link":
             'Introduce tu email y te enviaremos un enlace de registro',
-        'Reset Password': 'Restablecer contraseña',
         'Thanks for using MyEMS!': 'Gracias por usar MyEMS!',
         'You are now successfully signed out': 'Ahora ha cerrado sesión correctamente',
         'Return to Login': 'Volver al inicio de sesión',
         'Please check your email!': 'Por favor, revise su correo electrónico!',
         'An email has been sent to ': 'Se ha enviado un correo electrónico a ',
-        'Please click on the included link to reset your password':
-            'Haga clic en el enlace incluido para restablecer su contraseña',
         'Please click on the included link to register your account':
             'Haga clic en el enlace incluido para registrar su cuenta',
-        'An email with password reset link is sent to ':
-            'Se envía un correo electrónico con el enlace de restablecimiento de contraseña a ',
         'Change Password': 'Cambiar contraseña',
         'Old Password': 'Contraseña antigua',
         'New Password': 'Nueva contraseña',
@@ -891,7 +882,6 @@ export default {
         'Your code is': 'Su código es',
         'Send verification code': 'Enviar código de verificación',
         'Please wait for NUMBER seconds': 'Por favor, espere {{NUMBER}} segundos',
-        'Password reset': 'Restablecimiento de contraseña',
         'Please wait for approval': 'Por favor, espere la aprobación',
         //notification
         Notifications: 'Notificaciones',
@@ -1090,9 +1080,6 @@ export default {
         'If this problem persists,': 'Si este problema persiste,',
         'Captcha Error': 'Error de captcha',
         'Confirm Password Error': 'La contraseña de confirmación no coincide',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Parece que hiciste clic \
-  en un vínculo de restablecimiento de contraseña no válido. Inténtalo de nuevo.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Parece que hiciste clic \
   en un vínculo de cuenta de registro no válido. Inténtalo de nuevo.',

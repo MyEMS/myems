@@ -827,19 +827,13 @@ export default {
         Refresh: '更新',
         'Remember me': 'ログイン状態を保持',
         'Logged in as ': 'ログイン済み ',
-        'Forgot Password?': 'パスワードをお忘れですか？',
-        'Forgot your password?': 'パスワードをお忘れですか？',
-        "Enter your email and we'll send you a reset link": '電子メールアドレスを入力すると、リセットリンクを送信します',
         "Enter your email and we'll send you a registration link": '電子メールアドレスを入力すると、登録リンクを送信します',
-        'Reset Password': 'パスワードリセット',
         'Thanks for using MyEMS!': 'MyEMSをご利用いただきありがとうございます！',
         'You are now successfully signed out': '正常にログアウトしました',
         'Return to Login': 'ログイン画面に戻る',
         'Please check your email!': '電子メールを確認してください！',
         'An email has been sent to ': '電子メールが送信されました ',
-        'Please click on the included link to reset your password': '含まれるリンクをクリックしてパスワードをリセットしてください',
         'Please click on the included link to register your account': '含まれるリンクをクリックしてアカウントを登録してください',
-        'An email with password reset link is sent to ': 'パスワードリセットリンク付きの電子メールが送信されました ',
         'Change Password': 'パスワード変更',
         'Old Password': '旧パスワード',
         'New Password': '新パスワード',
@@ -859,7 +853,6 @@ export default {
         'Your code is': 'コードは次のとおりです',
         'Send verification code': '認証コードを送信',
         'Please wait for NUMBER seconds': '{{NUMBER}}秒お待ちください',
-        'Password reset': 'パスワードリセット',
         'Please wait for approval': '承認をお待ちください',
         //notification
         Notifications: '通知',
@@ -1061,8 +1054,6 @@ export default {
         'If this problem persists,': 'この問題が続く場合は、',
         'Captcha Error': '認証コードエラー',
         'Confirm Password Error': 'パスワードが一致しません',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            '無効なパスワードリセットリンクをクリックしたようです。もう一度お試しください。',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             '無効なアカウント登録リンクをクリックしたようです。もう一度お試しください。',
         //Tenant Bill

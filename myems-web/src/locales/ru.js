@@ -853,24 +853,15 @@ export default {
         Refresh: 'Освежать',
         'Remember me': 'Помни обо мне',
         'Logged in as ': 'Авторизовался как ',
-        'Forgot Password?': 'Забыли пароль?',
-        'Forgot your password?': 'Забыли пароль?',
-        "Enter your email and we'll send you a reset link":
-            'Введите свой адрес электронной почты, и мы вышлем вам ссылку для сброса',
         "Enter your email and we'll send you a registration link":
             'Введите свой адрес электронной почты, и мы вышлем вам ссылку для регистрации',
-        'Reset Password': 'Сброс пароля',
         'Thanks for using MyEMS!': 'Спасибо за использование MyEMS!',
         'You are now successfully signed out': 'Теперь вы успешно вышли из системы',
         'Return to Login': 'Вернуться к входу в систему',
         'Please check your email!': 'Пожалуйста, проверьте свою электронную почту!',
         'An email has been sent to ': 'Электронное письмо было отправлено по адресу ',
-        'Please click on the included link to reset your password':
-            'Пожалуйста, нажмите на прилагаемую ссылку, чтобы сбросить пароль',
         'Please click on the included link to register your account':
             'Пожалуйста, нажмите на прилагаемую ссылку, чтобы зарегистрировать свою учетную запись',
-        'An email with password reset link is sent to ':
-            'Электронное письмо со ссылкой для сброса пароля отправляется на адрес ',
         'Change Password': 'Смена пароля',
         'Old Password': 'Старый пароль',
         'New Password': 'Новый пароль',
@@ -891,7 +882,6 @@ export default {
         'Your code is': 'Ваш код:',
         'Send verification code': 'Отправить проверочный код',
         'Please wait for NUMBER seconds': 'Пожалуйста, подождите {{NUMBER}} товары второго сорта',
-        'Password reset': 'Сброс пароля',
         'Please wait for approval': 'Пожалуйста, дождитесь одобрения',
         //notification
         Notifications: 'Уведомления',
@@ -1090,9 +1080,6 @@ export default {
         'If this problem persists,': 'Если проблема не устранена,',
         'Captcha Error': 'Ошибка капчи',
         'Confirm Password Error': 'Пароль подтверждения не совпадает',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Похоже, вы нажали \
-по неверной ссылке для сброса пароля. Пожалуйста, попробуйте еще раз.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Похоже, вы нажали \
 по неверной ссылке на регистрационный аккаунт. Пожалуйста, попробуйте еще раз.',
