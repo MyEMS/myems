@@ -1,6 +1,6 @@
 # MyEMS 数据库设计文档
 
-> 本文档面向程序员，详细说明 MyEMS 能源管理系统的数据库架构、表结构和设计理念。
+> 本文档面向程序员，详细说明 MyEMS 能源管理系统的数据库架构、表结构和设计理念。当前数据库版本为 **6.12.0**，以 `myems_system_db.tbl_versions` 为准。
 
 ## 目录
 
@@ -24,8 +24,14 @@ MyEMS 采用微服务架构，主要包含以下模块：
 
 - **myems-api**: RESTful API 服务 (Python + Falcon)
 - **myems-admin**: 管理后台 UI (AngularJS)
+- **myems-admin-next**: 新一代管理后台 UI (Vue 3 + Vite)
 - **myems-web**: 用户 Web 界面 (ReactJS)
+- **myems-mcp**: 只读 MCP 服务，供 AI 客户端查询主数据和报表
 - **myems-modbus-tcp**: Modbus TCP 数据采集服务
+- **myems-modbus-rtu**: Modbus RTU 数据采集服务
+- **myems-bacnet**: BACnet/IP 数据采集服务
+- **myems-opc-ua**: OPC UA 数据采集服务
+- **myems-s7**: Siemens S7 数据采集服务
 - **myems-normalization**: 数据规范化服务
 - **myems-cleaning**: 数据清洗服务
 - **myems-aggregation**: 数据汇总服务（能耗、计费、碳排放计算）
@@ -36,10 +42,10 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 | 数据库名称 | 用途 | 主要功能 | 数据量级 |
 |-----------|------|----------|---------|
-| `myems_system_db` | 系统配置数据库 | 存储系统配置、设备信息、用户权限等基础数据 | 中小型 |
+| `myems_system_db` | 系统配置数据库 | 存储系统配置、设备信息、菜单、工单等基础数据 | 中小型 |
 | `myems_historical_db` | 历史数据数据库 | 存储实时监测数据、历史数据、成本文件等 | **大型** |
-| `myems_energy_db` | 能耗数据库 | 存储各种设备的能耗统计数据（按小时、日、月、年） | **大型** |
-| `myems_billing_db` | 计费数据库 | 存储计费相关的能耗数据 | **大型** |
+| `myems_energy_db` | 能耗数据库 | 存储各种对象的小时能耗统计数据 | **大型** |
+| `myems_billing_db` | 计费数据库 | 存储计费相关的能耗费用数据 | **大型** |
 | `myems_carbon_db` | 碳排放数据库 | 存储碳排放相关的能耗数据 | **大型** |
 | `myems_energy_baseline_db` | 能耗基线数据库 | 存储能耗基线数据，用于节能分析 | 中型 |
 | `myems_energy_model_db` | 能耗模型数据库 | 存储8760小时年度能耗模型数据 | 中型 |
@@ -47,8 +53,8 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `myems_energy_prediction_db` | 能耗预测数据库 | 存储能耗预测数据 | 中型 |
 | `myems_fdd_db` | 故障诊断数据库 | 存储故障检测和诊断相关数据 | 中型 |
 | `myems_user_db` | 用户数据库 | 存储用户认证、API密钥、邮件消息等 | 小型 |
-| `myems_reporting_db` | 报告数据库 | 存储报告相关的邮件消息和附件 | 小型 |
-| `myems_production_db` | 生产数据库 | 存储生产相关的产品数据 | 小型 |
+| `myems_reporting_db` | 报告数据库 | 存储高级报表配置、模板、文件和邮件 | 小型 |
+| `myems_production_db` | 生产数据库 | 存储生产相关的产品、班组和产量数据 | 小型 |
 
 ---
 
@@ -67,7 +73,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 - **字符集**: `utf8mb4` (支持完整的 UTF-8 字符，包括 emoji)
 - **排序规则**: `utf8mb4_unicode_ci` (Unicode 排序规则)
-- **存储引擎**: InnoDB (默认，支持事务和外键)
+- **存储引擎**: InnoDB (默认，支持事务)
 
 ### 命名规范
 
@@ -85,7 +91,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 **用途**: 存储系统的基础配置和元数据，是整个系统的核心配置库。
 
 **特点**:
-- 包含最多的表（约 150+ 张表）
+- 包含最多的表（166 张表）
 - 数据量相对较小，但结构复杂
 - 包含大量的关联关系表
 
@@ -95,31 +101,53 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_energy_categories` | 能源分类（电、水、气、冷、热等） | `id`, `name`, `unit_of_measure`, `kgce`, `kgco2e` |
-| `tbl_energy_items` | 能耗分项（照明、空调、动力等） | `id`, `name`, `energy_category_id` |
-| `tbl_cost_centers` | 成本中心 | `id`, `name`, `external_id` |
-| `tbl_data_sources` | 数据源配置 | `id`, `name`, `gateway_id`, `protocol`, `connection` |
-| `tbl_protocols` | 协议配置 | `id`, `name`, `protocol_type` |
+| `tbl_energy_categories` | 能源分类（电、水、气、冷、热等） | `id`, `name`, `uuid`, `unit_of_measure`, `kgce`, `kgco2e` |
+| `tbl_energy_items` | 能耗分项（照明、空调、动力等） | `id`, `name`, `uuid`, `energy_category_id` |
+| `tbl_cost_centers` | 成本中心 | `id`, `name`, `uuid`, `external_id` |
+| `tbl_cost_centers_tariffs` | 成本中心与费率关联 | `id`, `cost_center_id`, `tariff_id` |
+| `tbl_cost_centers_emission_factors` | 成本中心与排放因子关联 | `id`, `cost_center_id`, `emission_factor_id` |
+| `tbl_data_sources` | 数据源配置 | `id`, `name`, `uuid`, `gateway_id`, `protocol`, `connection` |
+| `tbl_gateways` | 采集网关 | `id`, `name`, `uuid`, `token`, `last_seen_datetime_utc` |
+| `tbl_protocols` | 协议配置 | `id`, `name`, `code` |
+| `tbl_tariffs` | 费率配置 | `id`, `name`, `uuid`, `energy_category_id`, `tariff_type`, `valid_from_datetime_utc`, `valid_through_datetime_utc` |
+| `tbl_tariffs_timeofuses` | 分时费率时段 | `id`, `tariff_id`, `start_time_of_day`, `end_time_of_day`, `peak_type`, `price` |
+| `tbl_emission_factors` | 碳排放因子 | `id`, `name`, `uuid`, `energy_category_id`, `unit_of_factor`, `valid_from_datetime_utc`, `valid_through_datetime_utc` |
+| `tbl_emission_factors_timeofuses` | 分时排放因子 | `id`, `emission_factor_id`, `start_time_of_day`, `end_time_of_day`, `factor` |
+| `tbl_timezones` | 时区 | `id`, `name`, `description`, `utc_offset` |
+| `tbl_menus` | Web 菜单 | `id`, `name`, `route`, `parent_menu_id`, `is_hidden` |
+| `tbl_versions` | 数据库版本 | `id`, `version`, `release_date` |
 
 #### 1.2 设备管理表
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_equipments` | 设备信息 | `id`, `name`, `uuid`, `equipment_type_id`, `cost_center_id` |
-| `tbl_combined_equipments` | 组合设备（多个设备的组合） | `id`, `name`, `is_input_counted`, `is_output_counted` |
-| `tbl_meters` | 计量表信息 | `id`, `name`, `uuid`, `energy_category_id`, `is_counted` |
-| `tbl_offline_meters` | 离线计量表（手动录入） | `id`, `name`, `energy_category_id` |
-| `tbl_virtual_meters` | 虚拟计量表（计算得出） | `id`, `name`, `expression` (JSON格式) |
-| `tbl_points` | 数据点信息 | `id`, `name`, `data_source_id`, `object_type`, `object_id` |
+| `tbl_equipments` | 设备信息 | `id`, `name`, `uuid`, `is_input_counted`, `is_output_counted`, `is_enabled`, `cost_center_id` |
+| `tbl_combined_equipments` | 组合设备（多个设备的组合） | `id`, `name`, `uuid`, `is_input_counted`, `is_output_counted`, `is_enabled`, `cost_center_id` |
+| `tbl_meters` | 计量表信息 | `id`, `name`, `uuid`, `energy_category_id`, `is_counted`, `is_enabled`, `cost_center_id` |
+| `tbl_offline_meters` | 离线计量表（手动录入） | `id`, `name`, `uuid`, `energy_category_id`, `is_counted`, `is_enabled`, `cost_center_id` |
+| `tbl_virtual_meters` | 虚拟计量表（计算得出） | `id`, `name`, `uuid`, `equation`, `energy_category_id`, `is_counted`, `is_enabled` |
+| `tbl_variables` | 虚拟计量表变量 | `id`, `name`, `virtual_meter_id`, `meter_type`, `meter_id` |
+| `tbl_points` | 数据点信息 | `id`, `name`, `data_source_id`, `object_type`, `units`, `ratio`, `offset_constant`, `address` (JSON) |
+| `tbl_points_set_values` | 数据点设定值 | `id`, `point_id`, `utc_date_time`, `set_value`, `is_set` |
+| `tbl_sensors` | 传感器 | `id`, `name`, `uuid` |
+| `tbl_power_integrators` | 功率积分器 | `id`, `name`, `uuid`, `power_point_id`, `result_point_id`, `is_enabled` |
+| `tbl_fuel_integrators` | 燃料积分器 | `id`, `name`, `uuid`, `power_point_id`, `result_point_id`, `is_enabled` |
+| `tbl_heat_integrators` | 热量积分器 | `id`, `name`, `uuid`, `result_point_id`, `is_enabled` |
+
+采集服务会为全部数据点写入趋势历史数据。`tbl_points` 已不再包含 `is_trend` 字段。
 
 #### 1.3 空间组织表
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_spaces` | 空间信息（房间、楼层等） | `id`, `name`, `uuid`, `parent_space_id`, `area` |
-| `tbl_stores` | 门店信息 | `id`, `name`, `uuid`, `space_id` |
-| `tbl_tenants` | 租户信息 | `id`, `name`, `uuid`, `space_id` |
-| `tbl_shopfloors` | 车间信息 | `id`, `name`, `uuid`, `space_id` |
+| `tbl_spaces` | 空间信息（房间、楼层等） | `id`, `name`, `uuid`, `parent_space_id`, `area`, `timezone_id` |
+| `tbl_stores` | 门店信息 | `id`, `name`, `uuid`, `store_type_id`, `area`, `cost_center_id` |
+| `tbl_store_types` | 门店类型 | `id`, `name`, `uuid`, `simplified_code` |
+| `tbl_tenants` | 租户信息 | `id`, `name`, `uuid`, `tenant_type_id`, `area`, `cost_center_id` |
+| `tbl_tenant_types` | 租户类型 | `id`, `name`, `uuid`, `simplified_code` |
+| `tbl_shopfloors` | 车间信息 | `id`, `name`, `uuid`, `area`, `cost_center_id` |
+
+门店、租户、车间通过关联表挂接到空间，例如 `tbl_spaces_stores`、`tbl_spaces_tenants`、`tbl_spaces_shopfloors`。
 
 #### 1.4 关联关系表
 
@@ -128,8 +156,11 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 - `tbl_equipments_meters`: 设备与计量表的关联
 - `tbl_equipments_offline_meters`: 设备与离线计量表的关联
 - `tbl_equipments_virtual_meters`: 设备与虚拟计量表的关联
+- `tbl_meters_points`: 计量表与数据点的关联
+- `tbl_sensors_points`: 传感器与数据点的关联
 - `tbl_spaces_equipments`: 空间与设备的关联
 - `tbl_spaces_meters`: 空间与计量表的关联
+- `tbl_spaces_wind_farms`: 空间与风电场的关联
 - `tbl_combined_equipments_equipments`: 组合设备与设备的关联
 - 等等...
 
@@ -137,35 +168,55 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_photovoltaic_power_stations` | 光伏电站 | `id`, `name`, `capacity`, `contact_id` |
-| `tbl_energy_storage_containers` | 储能集装箱 | `id`, `name`, `rated_capacity`, `rated_power` |
-| `tbl_energy_storage_power_stations` | 储能电站 | `id`, `name`, `rated_capacity` |
-| `tbl_microgrids` | 微电网 | `id`, `name`, `address` |
-| `tbl_charging_stations` | 充电站 | `id`, `name`, `rated_capacity`, `rated_power` |
+| `tbl_photovoltaic_power_stations` | 光伏电站 | `id`, `name`, `uuid`, `rated_capacity`, `rated_power`, `contact_id`, `cost_center_id` |
+| `tbl_energy_storage_containers` | 储能集装箱 | `id`, `name`, `uuid`, `rated_capacity`, `rated_power` |
+| `tbl_energy_storage_power_stations` | 储能电站 | `id`, `name`, `uuid`, `rated_capacity`, `rated_power` |
+| `tbl_microgrids` | 微电网 | `id`, `name`, `uuid`, `address`, `rated_capacity`, `rated_power` |
+| `tbl_charging_stations` | 充电站 | `id`, `name`, `uuid`, `rated_capacity`, `rated_power` |
+| `tbl_wind_farms` | 风电场 | `id`, `name`, `uuid`, `address`, `rated_power`, `contact_id`, `cost_center_id` |
+| `tbl_virtual_power_plants` | 虚拟电厂 | `id`, `name`, `uuid`, `cost_center_id`, `balancing_price_point_id` |
+| `tbl_virtual_power_plants_microgrids` | 虚拟电厂与微电网关联 | `id`, `virtual_power_plant_id`, `microgrid_id` |
+
+光伏、储能、微电网还包含逆变器、PCS、BMS、并网点、负荷等子设备表及其数据点关联表。
 
 #### 1.6 控制与调度表
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_commands` | 控制命令 | `id`, `name`, `topic`, `payload` (JSON格式) |
-| `tbl_control_modes` | 控制模式 | `id`, `name`, `is_active` |
-| `tbl_control_modes_times` | 控制模式时间段 | `id`, `control_mode_id`, `start_time_of_day`, `end_time_of_day` |
+| `tbl_commands` | 控制命令 | `id`, `name`, `uuid`, `topic`, `payload` (JSON格式), `set_value` |
+| `tbl_control_modes` | 控制模式 | `id`, `name`, `uuid`, `is_active` |
+| `tbl_control_modes_times` | 控制模式时间段 | `id`, `control_mode_id`, `start_time_of_day`, `end_time_of_day`, `power_value` |
 
-#### 1.7 其他配置表
+#### 1.7 工单表
+
+| 表名 | 说明 | 关键字段 |
+|------|------|----------|
+| `tbl_work_orders` | 工单 | `id`, `number`, `category`, `title`, `priority`, `status`, `creator_user_id`, `assignee_user_id` |
+| `tbl_work_order_logs` | 工单流转日志 | `id`, `work_order_id`, `user_id`, `action`, `from_status`, `to_status` |
+| `tbl_work_order_files` | 工单附件元数据 | `id`, `work_order_id`, `file_name`, `file_path`, `file_size`, `uploaded_by_user_id` |
+
+工单分类 `category`: `repair`、`inspection`、`installation`。
+
+工单状态 `status`: `new` → `assigned` → `in_progress` → `pending_acceptance` → `done` / `cancelled`。
+
+#### 1.8 其他配置表
 
 - `tbl_contacts`: 联系人信息
 - `tbl_distribution_systems`: 配电系统
 - `tbl_distribution_circuits`: 配电回路
 - `tbl_energy_flow_diagrams`: 能流图
-- `tbl_tariffs`: 费率配置
+- `tbl_svgs`: SVG 组态图
 - `tbl_working_calendars`: 工作日历
-- `tbl_web_messages`: Web 消息
+- `tbl_working_calendars_non_working_days`: 非工作日
+- `tbl_knowledge_files`: 知识库文件
+- `tbl_iot_sim_cards`: 物联网 SIM 卡
 
 **开发注意事项**:
 - 所有表都有 `id` (BIGINT AUTO_INCREMENT) 作为主键
-- 大部分表都有 `uuid` (CHAR(36)) 字段，用于外部系统集成
+- 大部分业务主表都有 `uuid` (CHAR(36)) 字段，用于外部系统集成
 - 关联表通常只有 `id` 和两个外键字段
 - JSON 字段使用 `LONGTEXT` 类型，存储格式化的 JSON 字符串
+- 用户 ID（如工单创建人、指派人）引用 `myems_user_db.tbl_users.id`
 
 ---
 
@@ -184,11 +235,11 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 |------|------|----------|----------|
 | `tbl_analog_value` | 模拟量历史数据 | `point_id`, `utc_date_time`, `actual_value`, `is_bad`, `is_published` | `(point_id, utc_date_time)`, `(utc_date_time)` |
 | `tbl_analog_value_latest` | 模拟量最新值（缓存） | `point_id`, `utc_date_time`, `actual_value` | `(point_id, utc_date_time)` |
-| `tbl_digital_value` | 数字量历史数据 | `point_id`, `utc_date_time`, `actual_value` (INT) | `(point_id, utc_date_time)`, `(utc_date_time)` |
+| `tbl_digital_value` | 数字量历史数据 | `point_id`, `utc_date_time`, `actual_value` (INT), `is_bad`, `is_published` | `(point_id, utc_date_time)`, `(utc_date_time)` |
 | `tbl_digital_value_latest` | 数字量最新值（缓存） | `point_id`, `utc_date_time`, `actual_value` | `(point_id, utc_date_time)` |
 | `tbl_energy_value` | 能量数据 | `point_id`, `utc_date_time`, `actual_value`, `is_bad`, `is_published` | `(point_id, utc_date_time)`, `(utc_date_time)` |
 | `tbl_energy_value_latest` | 能量最新值（缓存） | `point_id`, `utc_date_time`, `actual_value` | `(point_id, utc_date_time)` |
-| `tbl_text_value` | 文本量历史数据 | `point_id`, `utc_date_time`, `actual_value` (LONGTEXT) | `(point_id, utc_date_time)`, `(utc_date_time)` |
+| `tbl_text_value` | 文本量历史数据 | `point_id`, `utc_date_time`, `actual_value` (LONGTEXT), `is_bad`, `is_published` | `(point_id, utc_date_time)`, `(utc_date_time)` |
 | `tbl_text_value_latest` | 文本量最新值（缓存） | `point_id`, `utc_date_time`, `actual_value` | `(point_id, utc_date_time)` |
 
 **文件存储表**:
@@ -201,7 +252,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_energy_plan_files` | 能耗计划文件 | `file_name`, `uuid`, `upload_datetime_utc`, `status`, `file_object` |
 
 **数据类型说明**:
-- `actual_value`: DECIMAL(21, 6) - 支持高精度数值，6位小数
+- `actual_value`: DECIMAL(21, 6) - 支持高精度数值，6位小数（数字量为 INT，文本量为 LONGTEXT）
 - `utc_date_time`: DATETIME - UTC 时间，所有时间统一使用 UTC
 - `is_bad`: BOOL - 数据质量标记，True 表示坏数据
 - `is_published`: BOOL - 发布标记，True 表示已发布
@@ -216,16 +267,17 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 ### 3. myems_energy_db (能耗数据库)
 
-**用途**: 存储各种设备的能耗统计数据，按小时、日、月、年进行聚合。
+**用途**: 存储各种对象的小时能耗统计数据。日、月、年粒度可由小时表汇总得到。
 
 **特点**:
 - 数据由`myems-normalization` 和 `myems-aggregation` 服务计算生成
-- 按时间粒度分为 hourly表，其它粒度 daily, monthly, yearly 可由 hourly表计算
+- 按时间粒度以 hourly 表为主
 - 支持按能源分类（category）和能耗分项（item）统计
+- 当前共 39 张表
 
 **表命名规则**:
 - `tbl_{对象类型}_{方向}_{分类}_{时间粒度}`
-- 对象类型: `meter`, `equipment`, `combined_equipment`, `space`, `store`, `tenant`, `shopfloor`
+- 对象类型: `meter`, `offline_meter`, `virtual_meter`, `equipment`, `combined_equipment`, `space`, `store`, `tenant`, `shopfloor`
 - 方向: `input` (输入), `output` (输出)
 - 分类: `category` (能源分类), `item` (能耗分项)
 - 时间粒度: `hourly`
@@ -248,6 +300,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_equipment_input_item_hourly` | 设备输入能耗（按分项） | `equipment_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_equipment_output_category_hourly` | 设备输出能耗（按分类） | `equipment_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_combined_equipment_input_category_hourly` | 组合设备输入能耗（按分类） | `combined_equipment_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_combined_equipment_input_item_hourly` | 组合设备输入能耗（按分项） | `combined_equipment_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_combined_equipment_output_category_hourly` | 组合设备输出能耗（按分类） | `combined_equipment_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 
 #### 3.3 空间能耗表
@@ -257,21 +310,38 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_space_input_category_hourly` | 空间输入能耗（按分类） | `space_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_space_input_item_hourly` | 空间输入能耗（按分项） | `space_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_space_output_category_hourly` | 空间输出能耗（按分类） | `space_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
-| `tbl_store_input_category_hourly` | 门店输入能耗 | `store_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
-| `tbl_tenant_input_category_hourly` | 租户输入能耗 | `tenant_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
-| `tbl_shopfloor_input_category_hourly` | 车间输入能耗 | `shopfloor_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_store_input_category_hourly` | 门店输入能耗（按分类） | `store_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_store_input_item_hourly` | 门店输入能耗（按分项） | `store_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_tenant_input_category_hourly` | 租户输入能耗（按分类） | `tenant_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_tenant_input_item_hourly` | 租户输入能耗（按分项） | `tenant_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_shopfloor_input_category_hourly` | 车间输入能耗（按分类） | `shopfloor_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_shopfloor_input_item_hourly` | 车间输入能耗（按分项） | `shopfloor_id`, `energy_item_id`, `start_datetime_utc`, `actual_value` |
 
 #### 3.4 新能源设备能耗表
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_photovoltaic_power_station_hourly` | 光伏电站小时发电量 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_photovoltaic_power_station_generation_hourly` | 光伏电站小时发电量 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_photovoltaic_power_station_grid_buy_hourly` | 光伏电站小时购电量 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_photovoltaic_power_station_grid_sell_hourly` | 光伏电站小时售电量 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_photovoltaic_power_station_load_hourly` | 光伏电站小时负荷电量 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_energy_storage_container_charge_hourly` | 储能集装箱充电量 | `energy_storage_container_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_energy_storage_container_discharge_hourly` | 储能集装箱放电量 | `energy_storage_container_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_energy_storage_container_grid_buy_hourly` | 储能集装箱购电量 | `energy_storage_container_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_energy_storage_container_grid_sell_hourly` | 储能集装箱售电量 | `energy_storage_container_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_container_load_hourly` | 储能集装箱负荷电量 | `energy_storage_container_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_power_station_charge_hourly` | 储能电站充电量 | `energy_storage_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_power_station_discharge_hourly` | 储能电站放电量 | `energy_storage_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_power_station_grid_buy_hourly` | 储能电站购电量 | `energy_storage_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_power_station_grid_sell_hourly` | 储能电站售电量 | `energy_storage_power_station_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_energy_storage_power_station_load_hourly` | 储能电站负荷电量 | `energy_storage_power_station_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_microgrid_charge_hourly` | 微电网充电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_microgrid_discharge_hourly` | 微电网放电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_microgrid_evcharger_hourly` | 微电网充电桩电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_microgrid_grid_buy_hourly` | 微电网购电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_microgrid_grid_sell_hourly` | 微电网售电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_microgrid_load_hourly` | 微电网负荷电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_microgrid_photovoltaic_hourly` | 微电网光伏发电量 | `microgrid_id`, `start_datetime_utc`, `actual_value` |
 
 **索引设计**:
 - 所有表都有复合索引: `(对象_id, 分类_id, start_datetime_utc)` 或 `(对象_id, start_datetime_utc)`
@@ -279,7 +349,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 **开发注意事项**:
 - `start_datetime_utc` 表示时间段的开始时间（如 2024-01-01 00:00:00 表示 1 月 1 日 0 点到 1 点）
-- `actual_value` 是聚合后的值，不是原始值
+- `actual_value` 是聚合后的值，类型为 `DECIMAL(21, 6)`
 - 数据由 normalization 和 aggregation 服务定期计算，不是实时写入
 - 查询时注意时区转换
 
@@ -287,41 +357,44 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 ### 4. myems_billing_db (计费数据库)
 
-**用途**: 存储计费相关的能耗数据，结构与 `myems_energy_db` 类似，但数据经过费率计算。
+**用途**: 存储计费相关的费用数据，表名与 `myems_energy_db` 一致，数值按费率计算。
 
 **特点**:
-- 表结构与 `myems_energy_db` 完全一致
+- 表名与 `myems_energy_db` 相同，共 39 张表
+- `actual_value` 使用 `DECIMAL(23, 8)`，以匹配分时电价精度
 - 数据由 `myems-aggregation` 服务根据费率配置计算
-- 支持分时费率、阶梯费率等复杂计费规则
+- 支持分时费率
 
 **主要表**:
-- 与 `myems_energy_db` 相同的表结构
+- 与 `myems_energy_db` 相同的表名
 - 数据值已乘以对应费率，单位通常是货币单位（如元、美元）
 
 **开发注意事项**:
-- 计费数据依赖于 `myems_system_db.tbl_tariffs` 费率配置
+- 计费数据依赖于 `myems_system_db.tbl_tariffs`、`tbl_tariffs_timeofuses` 和 `tbl_cost_centers_tariffs`
 - 需要与成本中心（`cost_center`）关联
-- 支持多费率策略（分时、阶梯、容量等）
+- 费率类型当前为 `timeofuse`（分时费率；单一费率按平时段设置）
 
 ---
 
 ### 5. myems_carbon_db (碳排放数据库)
 
-**用途**: 存储碳排放相关的能耗数据，用于碳足迹计算。
+**用途**: 存储碳排放相关数据，用于碳足迹计算。
 
 **特点**:
-- 表结构与 `myems_energy_db` 完全一致
+- 表名与 `myems_energy_db` 一致，共 39 张表
+- `actual_value` 使用 `DECIMAL(21, 6)`
 - 数据由 `myems-aggregation` 服务根据碳排放因子计算
-- 碳排放因子存储在 `myems_system_db.tbl_energy_categories.kgco2e`
+- 排放因子存储在 `myems_system_db.tbl_emission_factors` 和 `tbl_emission_factors_timeofuses`
+- `tbl_energy_categories.kgco2e` 仍作为能源分类上的默认排放因子
 
 **主要表**:
-- 与 `myems_energy_db` 相同的表结构
+- 与 `myems_energy_db` 相同的表名
 - 数据值已乘以碳排放因子，单位通常是 kgCO2e（千克二氧化碳当量）
 
 **开发注意事项**:
-- 碳排放因子可能随时间变化，需要支持历史因子
+- 排放因子通过 `valid_from_datetime_utc` / `valid_through_datetime_utc` 支持有效期
+- 成本中心通过 `tbl_cost_centers_emission_factors` 绑定排放因子
 - 不同能源类型的碳排放因子不同（电、气、油等）
-- 支持范围 1、范围 2、范围 3 的碳排放计算
 
 ---
 
@@ -330,12 +403,12 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 **用途**: 存储能耗基线数据，用于节能分析和能效评估。
 
 **特点**:
-- 表结构与 `myems_energy_db` 类似
+- 表名与 `myems_energy_db` 相同，共 39 张表
 - 基线数据通常基于历史数据或标准值计算
 - 用于对比实际能耗与基线能耗，计算节能效果
 
 **主要表**:
-- 与 `myems_energy_db` 相同的表结构
+- 与 `myems_energy_db` 相同的表名
 - 存储基线值而非实际值
 
 **开发注意事项**:
@@ -352,18 +425,24 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 - 每个对象存储 8760 条记录（一年的小时数据）
 - 用于能耗预测和规划
 - 表名包含 `_8760` 后缀
+- 表集合与 `myems_energy_db` 对应，共 39 张表
 
 **主要表**:
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
 | `tbl_meter_8760` | 计量表 8760 小时模型 | `meter_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_offline_meter_8760` | 离线计量表 8760 小时模型 | `offline_meter_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_virtual_meter_8760` | 虚拟计量表 8760 小时模型 | `virtual_meter_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_equipment_input_category_8760` | 设备输入能耗模型 | `equipment_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_combined_equipment_input_category_8760` | 组合设备输入能耗模型 | `combined_equipment_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_space_input_category_8760` | 空间输入能耗模型 | `space_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_shopfloor_input_category_8760` | 车间输入能耗模型 | `shopfloor_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_store_input_category_8760` | 门店输入能耗模型 | `store_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
 | `tbl_tenant_input_category_8760` | 租户输入能耗模型 | `tenant_id`, `energy_category_id`, `start_datetime_utc`, `actual_value` |
+| `tbl_photovoltaic_power_station_generation_8760` | 光伏电站发电模型 | `photovoltaic_power_station_id`, `start_datetime_utc`, `actual_value` |
+
+其余表将 `myems_energy_db` 中的 `_hourly` 替换为 `_8760` 即可。
 
 **开发注意事项**:
 - 8760 小时模型通常基于历史数据或标准模型生成
@@ -377,12 +456,12 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 **用途**: 存储能耗计划和目标数据。
 
 **特点**:
-- 表结构与 `myems_energy_db` 类似
+- 表名与 `myems_energy_db` 相同，共 39 张表
 - 存储计划值而非实际值
 - 用于能耗预算和目标管理
 
 **主要表**:
-- 与 `myems_energy_db` 相同的表结构
+- 与 `myems_energy_db` 相同的表名
 - 数据来自计划文件或手动录入
 
 **开发注意事项**:
@@ -396,12 +475,12 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 **用途**: 存储能耗预测数据。
 
 **特点**:
-- 表结构与 `myems_energy_db` 类似
+- 表名与 `myems_energy_db` 相同，共 39 张表
 - 存储预测值而非实际值
 - 用于能耗预测和预警
 
 **主要表**:
-- 与 `myems_energy_db` 相同的表结构
+- 与 `myems_energy_db` 相同的表名
 - 数据由预测算法生成
 
 **开发注意事项**:
@@ -424,7 +503,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_rules` | 诊断规则 | `id`, `name`, `category`, `fdd_code`, `priority`, `channel`, `expression` (JSON), `message_template`, `is_enabled` |
+| `tbl_rules` | 诊断规则 | `id`, `name`, `uuid`, `category`, `fdd_code`, `priority`, `channel`, `expression` (JSON), `message_template`, `is_enabled` |
 | `tbl_web_messages` | Web 消息 | `id`, `rule_id`, `user_id`, `subject`, `category`, `priority`, `message`, `status`, `belong_to_object_type`, `belong_to_object_id` |
 | `tbl_email_messages` | 邮件消息 | `id`, `rule_id`, `recipient_name`, `recipient_email`, `subject`, `message`, `attachment_file_name`, `status` |
 | `tbl_text_messages_outbox` | 短信发件箱 | `id`, `rule_id`, `recipient_mobile`, `message`, `status`, `acknowledge_code` |
@@ -455,7 +534,9 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 - `expression` 字段存储 JSON 格式的规则表达式
 - `message_template` 支持变量替换（如 `$name`, `$value`）
 - 规则支持定时执行和立即执行
-- 消息状态: `new` → `sent` → `acknowledged` / `timeout`
+- Web 消息状态: `new`、`acknowledged`、`read`
+- 邮件消息状态: `new`、`sent`、`timeout`
+- 短信/微信发件箱状态: `new`、`sent`、`acknowledged`、`timeout`
 
 ---
 
@@ -472,7 +553,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
-| `tbl_users` | 用户信息 | `id`, `name`, `uuid`, `display_name`, `email`, `salt`, `password`, `is_admin`, `is_read_only`, `privilege_id`, `account_expiration_datetime_utc`, `password_expiration_datetime_utc`, `failed_login_count` |
+| `tbl_users` | 用户信息 | `id`, `name`, `uuid`, `display_name`, `email`, `phone`, `salt`, `password`, `is_admin`, `is_read_only`, `privilege_id`, `account_expiration_datetime_utc`, `password_expiration_datetime_utc`, `failed_login_count` |
 | `tbl_privileges` | 权限配置 | `id`, `name`, `data` (JSON格式) |
 | `tbl_sessions` | 用户会话 | `id`, `user_uuid`, `token`, `utc_expires` |
 | `tbl_api_keys` | API 密钥 | `id`, `name`, `token`, `created_datetime_utc`, `expires_datetime_utc` |
@@ -481,7 +562,6 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_logs` | 操作日志 | `id`, `user_uuid`, `request_datetime_utc`, `request_method`, `resource_type`, `resource_id`, `request_body` (JSON) |
 | `tbl_notifications` | 通知消息 | `id`, `user_id`, `created_datetime_utc`, `status`, `subject`, `message`, `url` |
 | `tbl_new_users` | 新用户（待激活） | `id`, `name`, `uuid`, `display_name`, `email`, `salt`, `password` |
-| `tbl_verification_codes` | 验证码 | `id`, `recipient_email`, `verification_code`, `created_datetime_utc`, `expires_datetime_utc` |
 
 **安全设计**:
 - 密码使用 salt + hash 存储，不存储明文
@@ -537,6 +617,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_products` | 产品信息 | `id`, `name`, `uuid`, `unit_of_measure`, `tag`, `standard_product_coefficient` |
 | `tbl_teams` | 班组信息 | `id`, `name`, `uuid`, `description` |
 | `tbl_shifts` | 班次信息 | `id`, `shopfloor_id`, `team_id`, `product_id`, `product_count`, `start_datetime_utc`, `end_datetime_utc`, `reference_timestamp` |
+| `tbl_equipment_hourly` | 设备小时产量 | `id`, `equipment_id`, `start_datetime_utc`, `product_id`, `product_count` |
 | `tbl_shopfloor_hourly` | 车间小时产量 | `id`, `shopfloor_id`, `start_datetime_utc`, `product_id`, `product_count` |
 | `tbl_space_hourly` | 空间小时产量 | `id`, `space_id`, `start_datetime_utc`, `product_id`, `product_count` |
 | `tbl_shopfloors_products` | 车间与产品关联 | `id`, `shopfloor_id`, `product_id` |
@@ -544,7 +625,7 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 **开发注意事项**:
 - 生产数据用于计算单位产品能耗
-- 支持按产品、班组、车间等维度统计
+- 支持按产品、班组、车间、设备等维度统计
 - 与能耗数据关联，计算能效指标
 
 ---
@@ -555,10 +636,10 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 
 ```
 设备/传感器
-    ↓ (Modbus TCP/MQTT/HTTP)
-myems-modbus-tcp (数据采集服务)
+    ↓ (Modbus TCP/RTU, BACnet/IP, OPC UA, S7, MQTT, HTTP)
+myems-modbus-tcp / myems-modbus-rtu / myems-bacnet / myems-opc-ua / myems-s7
     ↓ (写入)
-myems_historical_db.tbl_analog_value / tbl_digital_value / tbl_energy_value
+myems_historical_db.tbl_analog_value / tbl_digital_value / tbl_energy_value / tbl_text_value
     ↓ (数据清洗)
 myems-cleaning (数据清洗服务)
     ↓ (数据规范化)
@@ -582,7 +663,7 @@ myems_system_db (配置数据)
 myems_historical_db (历史数据)
 myems_energy_db (能耗数据)
     ↓ (返回)
-myems-web / myems-admin (前端展示)
+myems-web / myems-admin / myems-admin-next / myems-mcp (前端或 AI 客户端)
 ```
 
 ### 数据关联关系
@@ -607,7 +688,7 @@ myems_system_db.tbl_spaces
 
 ### 通用字段
 
-所有表都包含以下通用字段：
+配置类主表通常包含以下字段：
 
 | 字段名 | 类型 | 说明 |
 |--------|------|------|
@@ -615,6 +696,8 @@ myems_system_db.tbl_spaces
 | `name` | VARCHAR(255) | 名称 |
 | `uuid` | CHAR(36) | UUID，用于外部系统集成 |
 | `description` | VARCHAR(255) | 描述（可选） |
+
+聚合类小时表通常只有 `id`、对象 ID、分类 ID、`start_datetime_utc` 和 `actual_value`。
 
 ### 时间字段
 
@@ -633,16 +716,19 @@ myems_system_db.tbl_spaces
 
 | 字段名 | 类型 | 说明 |
 |--------|------|------|
-| `actual_value` | DECIMAL(21, 6) | 实际值，支持高精度（6位小数） |
+| `actual_value` | DECIMAL(21, 6) | 实际值；计费库使用 DECIMAL(23, 8) |
 | `set_value` | DECIMAL(21, 6) | 设定值 |
 | `rated_capacity` | DECIMAL(21, 6) | 额定容量 |
 | `rated_power` | DECIMAL(21, 6) | 额定功率 |
+| `price` | DECIMAL(23, 8) | 分时费率单价 |
 
 ### JSON 字段
 
 | 字段名 | 类型 | 说明 |
 |--------|------|------|
 | `connection` | LONGTEXT | 连接配置（JSON 格式） |
+| `address` | LONGTEXT | 数据点地址（JSON 格式） |
+| `equation` | LONGTEXT | 虚拟计量表公式 |
 | `expression` | LONGTEXT | 表达式（JSON 格式） |
 | `payload` | LONGTEXT | 负载（JSON 格式） |
 | `data` | LONGTEXT | 数据（JSON 格式） |
@@ -665,8 +751,9 @@ myems_system_db.tbl_spaces
 **主键索引**:
 - 所有表都有 `PRIMARY KEY (id)`
 
-**唯一索引**:
-- 关键字段（如 `name`, `uuid`）通常有唯一索引
+**普通索引**:
+- 关键字段（如 `name`）通常建立普通索引，便于按名称查询
+- 少数业务字段使用唯一索引，例如 `tbl_work_orders.number`
 
 **复合索引**:
 - 查询频繁的字段组合建立复合索引
@@ -688,7 +775,7 @@ myems_system_db.tbl_spaces
 
 ### 2. 数据类型选择
 
-- **数值**: 使用 `DECIMAL(21, 6)` 保证精度，避免浮点数误差
+- **数值**: 能耗、碳排等使用 `DECIMAL(21, 6)`；计费使用 `DECIMAL(23, 8)`
 - **文本**: 短文本用 `VARCHAR`，长文本用 `TEXT` 或 `LONGTEXT`
 - **JSON**: 使用 `LONGTEXT` 存储 JSON 字符串
 - **二进制**: 使用 `LONGBLOB` 存储文件
@@ -708,7 +795,7 @@ myems_system_db.tbl_spaces
 
 ### 5. 数据一致性
 
-- **外键约束**: 系统配置表使用外键保证数据一致性
+- **逻辑外键**: 表之间通过 ID 字段关联，安装脚本不声明 `FOREIGN KEY` 约束，由应用层保证一致性
 - **关联查询**: 使用 JOIN 查询关联数据，避免多次查询
 - **数据校验**: 写入前校验数据格式和范围
 
@@ -779,7 +866,7 @@ mysql -u root -p < myems_production_db.sql
 
 ### 数据库升级
 
-数据库升级脚本位于 `database/upgrade/` 目录，按版本号命名（如 `upgrade5.10.0.sql`）。
+数据库升级脚本位于 `database/upgrade/` 目录，按版本号命名（如 `upgrade6.12.0.sql`）。当前版本可在 `myems_system_db.tbl_versions` 中查看。
 
 升级前请：
 1. **备份数据库**: 升级前必须备份所有数据库
@@ -799,6 +886,6 @@ mysql -u root -p < myems_production_db.sql
 ## 相关文档
 
 - [MyEMS 官方文档](https://myems.cn/docs/installation/database)
-- [MyEMS API 文档](./../myems-api/README.md)
-- [MyEMS 数据采集文档](./../myems-modbus-tcp/README.md)
-- [MyEMS 数据汇总文档](./../myems-aggregation/README.md)
+- [MyEMS API 文档](./../myems-api/README_CN.md)
+- [MyEMS 数据采集文档](./../myems-modbus-tcp/README_CN.md)
+- [MyEMS 数据汇总文档](./../myems-aggregation/README_CN.md)
