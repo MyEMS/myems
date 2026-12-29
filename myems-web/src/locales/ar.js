@@ -846,21 +846,13 @@ export default {
         Refresh: 'تحديث',
         'Remember me': 'تذكرني',
         'Logged in as ': 'تم تسجيل الدخول باسم ',
-        'Forgot Password?': 'نسيت كلمة المرور?',
-        'Forgot your password?': 'نسيت كلمة المرور?',
-        "Enter your email and we'll send you a reset link": 'أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين',
         "Enter your email and we'll send you a registration link": 'أدخل بريدك الإلكتروني وسنرسل لك رابط التسجيل',
-        'Reset Password': 'إعادة تعيين كلمة المرور',
         'Thanks for using MyEMS!': 'شكرا لاستخدام MyEMS!',
         'You are now successfully signed out': 'لقد قمت الآن بتسجيل الخروج بنجاح',
         'Return to Login': 'العودة إلى تسجيل الدخول',
         'Please check your email!': 'يرجى التحقق من بريدك الإلكتروني!',
         'An email has been sent to ': 'تم إرسال بريد إلكتروني إلى ',
-        'Please click on the included link to reset your password':
-            'يرجى النقر على الرابط المرفق لإعادة تعيين كلمة المرور الخاصة بك',
         'Please click on the included link to register your account': 'يرجى النقر على الرابط المرفق لتسجيل حسابك',
-        'An email with password reset link is sent to ':
-            'يتم إرسال بريد إلكتروني يحتوي على رابط إعادة تعيين كلمة المرور إلى ',
         'Change Password': 'تغيير كلمة المرور',
         'Old Password': 'كلمة المرور القديمة',
         'New Password': 'كلمة مرور جديدة',
@@ -881,7 +873,6 @@ export default {
         'Your code is': 'الرمز الخاص بك هو',
         'Send verification code': 'إرسال رمز التحقق',
         'Please wait for NUMBER seconds': 'يرجى الانتظار {{NUMBER}} الثواني',
-        'Password reset': 'إعادة تعيين كلمة المرور',
         'Please wait for approval': 'يرجى انتظار الموافقة',
         //notification
         Notifications: 'الاخطارات',
@@ -1079,9 +1070,6 @@ export default {
         'If this problem persists,': 'إذا استمرت هذه المشكلة,',
         'Captcha Error': 'خطأ كلمة التحقق',
         'Confirm Password Error': 'تأكيد كلمة المرور غير متطابق',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'يبدو أنك نقرت \
-على رابط إعادة تعيين كلمة المرور غير صالح. يرجى المحاولة مرة أخرى.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'يبدو أنك نقرت \
 على رابط حساب تسجيل غير صالح. يرجى المحاولة مرة أخرى.',

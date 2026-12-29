@@ -827,19 +827,13 @@ export default {
         Refresh: 'Odśwież',
         'Remember me': 'Zapamiętaj mnie',
         'Logged in as ': 'Zalogowany jako ',
-        'Forgot Password?': 'Zapomniałeś hasła?',
-        'Forgot your password?': 'Zapomniałeś hasła?',
-        "Enter your email and we'll send you a reset link": 'Wprowadź swój adres e-mail, a wyślemy Ci link resetujący',
         "Enter your email and we'll send you a registration link": 'Wprowadź swój adres e-mail, a wyślemy Ci link rejestracyjny',
-        'Reset Password': 'Zresetuj hasło',
         'Thanks for using MyEMS!': 'Dziękujemy za korzystanie z MyEMS!',
         'You are now successfully signed out': 'Pomyślnie wylogowano',
         'Return to Login': 'Powrót do logowania',
         'Please check your email!': 'Sprawdź swój e-mail!',
         'An email has been sent to ': 'E-mail został wysłany do ',
-        'Please click on the included link to reset your password': 'Kliknij na załączony link, aby zresetować hasło',
         'Please click on the included link to register your account': 'Kliknij na załączony link, aby zarejestrować konto',
-        'An email with password reset link is sent to ': 'E-mail z linkiem resetującym hasło został wysłany do ',
         'Change Password': 'Zmień hasło',
         'Old Password': 'Stare hasło',
         'New Password': 'Nowe hasło',
@@ -859,7 +853,6 @@ export default {
         'Your code is': 'Twój kod to',
         'Send verification code': 'Wyślij kod weryfikacyjny',
         'Please wait for NUMBER seconds': 'Poczekaj {{NUMBER}} sekund',
-        'Password reset': 'Reset hasła',
         'Please wait for approval': 'Proszę czekać na zatwierdzenie',
         //notification
         Notifications: 'Powiadomienia',
@@ -1061,8 +1054,6 @@ export default {
         'If this problem persists,': 'Jeśli problem się utrzymuje,',
         'Captcha Error': 'Błąd kodu weryfikacyjnego',
         'Confirm Password Error': 'Hasła nie są zgodne',
-        'It looks like you clicked on an invalid password reset link. Please tryagain.':
-            'Wygląda na to, że kliknąłeś w nieprawidłowy link resetowania hasła. Spróbuj ponownie.',
         'It looks like you clicked on an invalid registration account link. Please tryagain.':
             'Wygląda na to, że kliknąłeś w nieprawidłowy link rejestracji konta. Spróbuj ponownie.',
         //Tenant Bill
