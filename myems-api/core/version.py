@@ -27,8 +27,8 @@ class VersionItem:
             req: Falcon request object
             resp: Falcon response object
         """
-        result = {"version": 'MyEMS v6.11.0',
-                  "release-date": '2026-11-23',
+        result = {"version": 'MyEMS v6.12.0',
+                  "release-date": '2026-12-29',
                   "licensed-to": 'COMMUNITY',
                   "website": "https://myems.cn"}
         resp.text = json.dumps(result)

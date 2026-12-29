@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+### Changed
+### Fixed
+### Removed
+
+## [6.12.0] - 2026-12-29
+### Added
 -- added myems-modbus-rtu service to acquire data from Modbus RTU devices over serial ports
 -- added a read-only MCP server for querying MyEMS, let MCP clients (Workbuddy, Doubao, DeepSeek Harness, Cursor, Cline, Cherry Studio, and similar tools) read master data and analysis reports through myems-api. Historical point values are the only direct database queries in natural language
 -- added next generation admin UI myems-admin-next built with Vue 3 and Vite
@@ -19,7 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 -- removed unused modules in myems-web
 -- removed forgot password module in database, myems-api and myems-web
-
 
 ## [6.11.0] - 2026-11-23
 ### Added
