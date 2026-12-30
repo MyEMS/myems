@@ -36,6 +36,8 @@ MyEMSオープンソースエネルギー管理システムは、ISO 50001エネ
 
 ## MyEMS Web UI プレビュー
 
+![MyEMS AIアシスタント](./docs/images/ai-assistant.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_2.png)
@@ -89,9 +91,13 @@ MyEMSオープンソースエネルギー管理システムは、ISO 50001エネ
 
 ## MyEMS Dashboard UI プレビュー
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## MyEMSコミュニティ版機能

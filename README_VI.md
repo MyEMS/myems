@@ -36,6 +36,8 @@ Hệ thống quản lý năng lượng mã nguồn mở MyEMS tham chiếu tiêu
 
 ## Trình diễn giao diện người dùng web MyEMS
 
+![MyEMS Trợ lý AI](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -89,9 +91,13 @@ Hệ thống quản lý năng lượng mã nguồn mở MyEMS tham chiếu tiêu
 
 ## Trình diễn giao diện người dùng Dashboard MyEMS
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Tính năng phiên bản cộng đồng MyEMS

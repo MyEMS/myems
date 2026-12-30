@@ -35,6 +35,8 @@ Sistem manajemen energi open source MyEMS mengacu pada standar ISO 50001 manajem
 
 ## Demonstrasi antarmuka pengguna web MyEMS
 
+![MyEMS Asisten AI](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -89,9 +91,13 @@ Sistem manajemen energi open source MyEMS mengacu pada standar ISO 50001 manajem
 
 ## Demonstrasi antarmuka pengguna Dashboard MyEMS
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Fitur versi komunitas MyEMS

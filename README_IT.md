@@ -36,6 +36,8 @@ Il sistema open source di gestione dell'energia MyEMS fa riferimento allo standa
 
 ## Presentazione dell'interfaccia utente web di MyEMS
 
+![MyEMS Assistente IA](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -89,9 +91,13 @@ Il sistema open source di gestione dell'energia MyEMS fa riferimento allo standa
 
 ## Presentazione dell'interfaccia utente dashboard di MyEMS
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Funzioni dell'edizione Community di MyEMS
