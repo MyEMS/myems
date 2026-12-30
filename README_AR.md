@@ -36,6 +36,8 @@
 
 ## عرض واجهة المستخدم الويب MyEMS
 
+![MyEMS مساعد الذكاء الاصطناعي](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -89,9 +91,13 @@
 
 ## عرض واجهة المستخدم لوحة التحكم MyEMS
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## ميزات إصدار المجتمع MyEMS

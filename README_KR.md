@@ -35,6 +35,8 @@ MyEMS 오픈소스 에너지 관리 시스템은 ISO 50001 에너지 관리 시�
 
 ## MyEMS Web UI 데모
 
+![MyEMS AI 어시스턴트](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -88,9 +90,13 @@ MyEMS 오픈소스 에너지 관리 시스템은 ISO 50001 에너지 관리 시�
 
 ## MyEMS Dashboard UI 데모
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 ## MyEMS 커뮤니티 에디션 기능
 

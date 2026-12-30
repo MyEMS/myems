@@ -36,6 +36,8 @@
 
 ## نمایش رابط کاربری وب MyEMS
 
+![MyEMS دستیار هوش مصنوعی](./docs/images/ai-assistant.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_2.png)
@@ -89,9 +91,13 @@
 
 ## نمایش داشبورد MyEMS
 
-![داشبورد صفحه‌عریض MyEMS](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="داشبورد صفحه‌عریض MyEMS" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![داشبورد GCC MyEMS](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## قابلیت‌های نسخه انجمن MyEMS

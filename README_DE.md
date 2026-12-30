@@ -36,6 +36,8 @@ Das Open Source Energy Management System (EMS) von MyEMS basiert auf der ISO 500
 
 ## MyEMS Web UI Präsentation
 
+![MyEMS KI-Assistent](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -88,9 +90,13 @@ Das Open Source Energy Management System (EMS) von MyEMS basiert auf der ISO 500
 
 ## MyEMS Dashboard UI Präsentation
 
-![MyEMS Großbild-Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Großbild-Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Funktionen der MyEMS Community Edition

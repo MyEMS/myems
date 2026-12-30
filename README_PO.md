@@ -36,6 +36,8 @@ Otwarty system zarządzania energią MyEMS opiera się na standardzie systemu za
 
 ## Prezentacja interfejsu użytkownika MyEMS Web
 
+![MyEMS Asystent AI](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Web 0](./docs/images/myems_web_en_0.png)
 ![MyEMS Web 1](./docs/images/myems_web_en_1.png)
 ![MyEMS Web 2](./docs/images/myems_web_en_2.png)
@@ -88,9 +90,13 @@ Otwarty system zarządzania energią MyEMS opiera się na standardzie systemu za
 
 ## Prezentacja interfejsu pulpitu nawigacyjnego MyEMS
 
-![Duży ekran pulpitu nawigacyjnego MyEMS](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="Duży ekran pulpitu nawigacyjnego MyEMS" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![Pulpit nawigacyjny MyEMS GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Funkcje wersji Community MyEMS

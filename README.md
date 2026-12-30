@@ -34,6 +34,8 @@ The MyEMS open source energy management system refers to the ISO 50001 energy ma
 
 ## MyEMS Web UI Presentation
 
+![MyEMS AI Assistant](./docs/images/ai-assistant-en.png)
+
 ![MyEMS Space EnergyCategory1](./docs/images/myems-space-energycategory1.gif)
 
 ![MyEMS Space EnergyCategory2](./docs/images/myems-space-energycategory2.gif)
@@ -92,9 +94,13 @@ The MyEMS open source energy management system refers to the ISO 50001 energy ma
 
 ## MyEMS Dashboard UI Presentation
 
-![MyEMS Large Screen Dashboard](./docs/images/myems-large-screen-dashboard.gif)
+<img alt="MyEMS Large Screen Dashboard" src="./docs/images/myems-large-screen-dashboard.gif" width="100%">
 
 ![MyEMS Dashboard GCC](./docs/images/myems-dashboard-gcc.png)
+
+![Zero Carbon Factory](./docs/images/zero-carbon-factory.png)
+
+![Green Hub](./docs/images/green-hub.png)
 
 
 ## Features of MyEMS Community Edition
