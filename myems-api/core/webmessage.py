@@ -545,6 +545,10 @@ class WebMessageBatch:
             raise falcon.HTTPError(status=falcon.HTTP_400, title='API.BAD_REQUEST',
                                    description='API.INVALID_WEB_MESSAGE_ID')
 
+        user_id = _get_user_id(req)
+        id_list = [int(id_str) for id_str in ids.split(',')]
+        placeholders = ','.join(['%s'] * len(id_list))
+
         cnx = None
         cursor = None
         try:
@@ -552,8 +556,9 @@ class WebMessageBatch:
             try:
                 cursor = cnx.cursor()
                 update_row = (" UPDATE tbl_web_messages  SET status = %s, update_datetime_utc = %s "
-                              " WHERE status = %s AND  id in (" + ids + ")")
-                cursor.execute(update_row, ('read', datetime.now(timezone.utc).replace(tzinfo=None), 'new',))
+                              " WHERE status = %s AND user_id = %s AND id IN (" + placeholders + ")")
+                cursor.execute(update_row, ['read', datetime.now(timezone.utc).replace(tzinfo=None), 'new', user_id] +
+                               id_list)
                 cnx.commit()
 
             finally:
@@ -588,6 +593,8 @@ class WebMessageBatch:
             raise falcon.HTTPError(status=falcon.HTTP_400, title='API.BAD_REQUEST',
                                    description='API.INVALID_WEB_MESSAGE_ID')
 
+        user_id = _get_user_id(req)
+
         cnx = None
         cursor = None
         try:
@@ -596,7 +603,8 @@ class WebMessageBatch:
                 cursor = cnx.cursor()
                 id_list = [int(id_str) for id_str in ids.split(',')]
                 placeholders = ','.join(['%s'] * len(id_list))
-                cursor.execute(f"DELETE FROM tbl_web_messages WHERE id IN ({placeholders})", id_list)
+                cursor.execute("DELETE FROM tbl_web_messages WHERE user_id = %s AND id IN (" + placeholders + ")",
+                               [user_id] + id_list)
                 cnx.commit()
 
             finally:

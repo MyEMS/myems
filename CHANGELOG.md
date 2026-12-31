@@ -8,23 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 ### Changed
 ### Fixed
+- fix(api): scope batch web-message updates and deletes to the current user
 ### Removed
 
 ## [6.12.0] - 2026-12-29
 ### Added
--- added myems-modbus-rtu service to acquire data from Modbus RTU devices over serial ports
--- added a read-only MCP server for querying MyEMS, let MCP clients (Workbuddy, Doubao, DeepSeek Harness, Cursor, Cline, Cherry Studio, and similar tools) read master data and analysis reports through myems-api. Historical point values are the only direct database queries in natural language
--- added next generation admin UI myems-admin-next built with Vue 3 and Vite
--- added optimize table process in myems-cleaning to free disk space
+- added myems-modbus-rtu service to acquire data from Modbus RTU devices over serial ports
+- added a read-only MCP server for querying MyEMS, let MCP clients (Workbuddy, Doubao, DeepSeek Harness, Cursor, Cline, Cherry Studio, and similar tools) read master data and analysis reports through myems-api. Historical point values are the only direct database queries in natural language
+- added next generation admin UI myems-admin-next built with Vue 3 and Vite
+- added optimize table process in myems-cleaning to free disk space
 ### Changed
--- updated ai chat agent in myems-web and myems-api
--- updated meter realtime report in myems-web
--- updated space environment monitor in myems-web
+- updated ai chat agent in myems-web and myems-api
+- updated meter realtime report in myems-web
+- updated space environment monitor in myems-web
 ### Fixed
--- fixed dashboard issue, when showOnlineMap is false, the overview page now hides the blank map placeholder and lets sensor cards fill the row, while keeping the original layout when the map is enabled
+- fixed dashboard issue, when showOnlineMap is false, the overview page now hides the blank map placeholder and lets sensor cards fill the row, while keeping the original layout when the map is enabled
 ### Removed
--- removed unused modules in myems-web
--- removed forgot password module in database, myems-api and myems-web
+- removed unused modules in myems-web
+- removed forgot password module in database, myems-api and myems-web
 
 ## [6.11.0] - 2026-11-23
 ### Added
