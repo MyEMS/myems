@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - fix(api): scope batch web-message updates and deletes to the current user
 ### Removed
+- removed user registration module
 
 ## [6.12.0] - 2026-12-29
 ### Added
