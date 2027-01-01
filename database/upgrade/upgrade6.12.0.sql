@@ -9,7 +9,7 @@
 
 START TRANSACTION;
 
-DROP TABLE `myems_user_db`.`tbl_verification_codes`;
+DROP TABLE IF EXISTS `myems_user_db`.`tbl_verification_codes`;
 
 UPDATE `myems_system_db`.`tbl_versions` SET version='6.12.0', release_date='2026-12-29' WHERE id=1;
 
