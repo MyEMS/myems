@@ -1,0 +1,33 @@
+# Local secrets. Pass API and database settings at runtime.
+.env
+.env.*
+
+# Version control and editor metadata
+.git
+.gitattributes
+.gitignore
+.github
+.idea
+.vscode
+*.swp
+.DS_Store
+
+# Python environments and caches
+.venv
+venv
+env
+__pycache__
+*.py[cod]
+*.egg-info
+.pytest_cache
+.mypy_cache
+.coverage
+htmlcov
+
+# Runtime artifacts and files the image does not need
+*.log
+README.md
+README_CN.md
+Dockerfile
+docker-compose*.yml
+.dockerignore

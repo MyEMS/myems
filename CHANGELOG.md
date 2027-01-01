@@ -6,9 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- added Dockerfile to myems-mcp
 ### Changed
 ### Fixed
-- fix(api): scope batch web-message updates and deletes to the current user
+- fixed scope batch web-message updates and deletes to the current user in myems-api
 ### Removed
 
 ## [6.12.0] - 2026-12-29

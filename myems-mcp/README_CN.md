@@ -30,6 +30,30 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
                                              └──────────────────┘
 ```
 
+## stdio 通信
+
+**stdio** 是 standard input / standard output 的缩写，即标准输入和标准输出。每个进程启动后都有这三条默认通道：
+
+| 名称 | 缩写 | 在本服务中的作用 |
+| --- | --- | --- |
+| 标准输入 | stdin | MCP 客户端把 JSON-RPC 请求写到这里 |
+| 标准输出 | stdout | MCP 服务器把 JSON-RPC 响应写到这里 |
+| 标准错误 | stderr | 启动日志和报错写到这里，避免和协议数据混在一起 |
+
+MCP 客户端（Trae、Cursor 等）把 `python main.py` 或 `docker run -i ...` 当成本机子进程启动，然后通过该进程的 stdin / stdout 交换消息。启动成功时会看到：
+
+```
+Server ready. Use stdio transport to communicate.
+```
+
+本服务不侦听任何端口，因此不需要 `-p` 映射端口，也不能用 `-d` 把容器放到后台常驻。容器运行必须加 `-i`，以便接通 stdin。
+
+## 部署位置
+
+MCP 客户端和 myems-mcp 必须运行在同一台电脑上。stdio 通过本机进程的标准输入/输出通信，客户端要在本机拉起服务器进程。
+
+myems-api 和 MySQL 可以部署在其他机器上，只要 myems-mcp 能通过网络访问它们。例如笔记本上的 Cursor 启动本机 myems-mcp，`.env` 中把 `MYEMS_API_BASE_URL` 写成服务器上的 myems-api 地址。
+
 
 
 ## 功能特性
@@ -57,7 +81,7 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
 
 ## 环境要求
 
-- Python 3.11+
+- Python 3.11+（使用 Docker 时，宿主机只需安装 Docker，不必单独安装 Python）
 - 运行中的 myems-api（默认监听 127.0.0.1:8000，源码在同仓库的 `myems-api` 目录）
 - MySQL 8.0+（仅 `myems_system_db` 和 `myems_historical_db` 直连，其他由 myems-api 访问）
 - myems-admin 中创建的 API 密钥（所有工具统一用它鉴权，默认 1 年有效期）
@@ -70,6 +94,8 @@ MyEMS 能源管理系统的 MCP (Model Context Protocol) 服务器。让 AI 助�
 myems-mcp/
 ├── .env                       # API + DB 连接配置（自行配置）
 ├── .env.example               # 配置模板
+├── .dockerignore              # Docker 构建忽略规则
+├── Dockerfile                 # Docker 镜像构建文件
 ├── pyproject.toml             # 项目元数据
 ├── requirements.txt           # Python 依赖
 ├── README.md                  # 英文说明文档
@@ -222,6 +248,149 @@ Server ready. Use stdio transport to communicate.
 
 
 
+## 使用 Docker 安装
+
+本服务通过 stdio 与 MCP 客户端通信，容器由客户端按需拉起。不要使用 `-d` 把容器放到后台常驻。
+
+### 1. 准备 .env
+
+```bash
+cd myems-mcp
+cp .env.example .env
+```
+
+把 `MYEMS_API_KEY` 和数据库密码填进去。容器内的 `127.0.0.1` 指向容器自身。若 myems-api 和 MySQL 运行在宿主机，请改成宿主机可达地址：
+
+- Docker Desktop（macOS / Windows）：`host.docker.internal`
+- Linux：宿主机局域网 IP，或 `host.docker.internal`（运行时加上 `--add-host=host.docker.internal:host-gateway`）
+
+```ini
+MYEMS_API_BASE_URL=http://host.docker.internal:8000
+MYEMS_SYSTEM_DB_HOST=host.docker.internal
+MYEMS_HISTORICAL_DB_HOST=host.docker.internal
+```
+
+若 myems-api 也运行在 Docker 中，可把两个容器加入同一网络，并把 `MYEMS_API_BASE_URL` 设为 `http://myems-api:8000`。MySQL 若也在 Docker 中，把数据库主机改成对应的容器名或服务名。
+
+### 2. 构建镜像
+
+```bash
+cd myems-mcp
+docker build -t myems/myems-mcp .
+```
+
+若要为其他 Linux 架构构建，可使用 buildx，并将 `--platform` 设为 `linux/amd64` 或 `linux/arm64`。加上 `--load`，镜像才能在本机用于 `docker save` 和 `docker run`。`--load` 一次只能指定一个平台。
+
+```bash
+docker buildx build --platform=linux/amd64 --load -t myems/myems-mcp .
+```
+
+也可从 Docker Hub 拉取已发布镜像：
+
+```bash
+docker pull myems/myems-mcp:latest
+```
+
+### 3. 导出和导入镜像（可选）
+
+若要将镜像迁移到另一台计算机：
+
+```bash
+docker save --output myems-mcp.tar myems/myems-mcp
+```
+
+Linux：
+
+```bash
+docker load --input ./myems-mcp.tar
+```
+
+Windows：
+
+```bash
+docker load --input .\myems-mcp.tar
+```
+
+### 4. 运行容器
+
+Linux / macOS：
+
+```bash
+docker run -i --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v /path/to/myems/myems-mcp/.env:/app/.env:ro \
+  myems/myems-mcp
+```
+
+Windows：
+
+```bash
+docker run -i --rm ^
+  -v c:\myems\myems-mcp\.env:/app/.env:ro ^
+  myems/myems-mcp
+```
+
+- `-i` 保持 stdin 打开，供 MCP JSON-RPC 使用
+- `--rm` 在客户端断开后删除容器
+- `-v` 把宿主机 `.env` 只读挂载到 `/app/.env`。镜像 `WORKDIR` 为 `/app`，该容器路径不能更改
+- 不要加 `-t`，伪终端会干扰 stdio 协议
+- 不要加 `-d`，后台运行后 MCP 客户端无法通过 stdio 通信
+
+也可以不挂载 `.env`，改用环境变量：
+
+```bash
+docker run -i --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -e MYEMS_API_BASE_URL=http://host.docker.internal:8000 \
+  -e MYEMS_API_KEY=your_api_key \
+  -e MYEMS_USER_UUID=your_user_uuid \
+  -e MYEMS_SYSTEM_DB_HOST=host.docker.internal \
+  -e MYEMS_SYSTEM_DB_PASSWORD=your_password \
+  -e MYEMS_HISTORICAL_DB_HOST=host.docker.internal \
+  -e MYEMS_HISTORICAL_DB_PASSWORD=your_password \
+  myems/myems-mcp
+```
+
+启动成功时，日志写到 stderr：
+
+```
+Starting MyEMS MCP Server...
+API base URL: http://host.docker.internal:8000
+API key configured: True
+User UUID configured: True
+Registered 25 tool modules
+Server ready. Use stdio transport to communicate.
+```
+
+修改 `.env` 后，重新连接 MCP 客户端即可加载新配置。
+
+### 5. 在 AI 工具中使用 Docker 镜像
+
+把 MCP 客户端的启动命令改成 `docker run`。Linux 示例：
+
+```json
+{
+  "mcpServers": {
+    "myems": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "/path/to/myems/myems-mcp/.env:/app/.env:ro",
+        "myems/myems-mcp"
+      ]
+    }
+  }
+}
+```
+
+macOS / Windows 上的 Docker Desktop 已提供 `host.docker.internal`，可以省略 `--add-host=host.docker.internal:host-gateway`。Windows 下把挂载路径写成 `c:/myems/myems-mcp/.env:/app/.env:ro`。
+
+
+
 ## 集成到 AI 工具
 
 本项目是标准的 stdio MCP 服务器，任何兼容 MCP 的客户端都可以接入。通用配置格式如下（把路径换成自己的实际路径）：
@@ -237,6 +406,8 @@ Server ready. Use stdio transport to communicate.
   }
 }
 ```
+
+若使用 Docker 镜像，见上文“在 AI 工具中使用 Docker 镜像”。
 
 ### Trae
 
@@ -375,7 +546,7 @@ AI 读 JSON 后用自然语言回复用户：
 
 | 配置项                                 | 说明                                | 默认值                     |
 | ----------------------------------- | --------------------------------- | ----------------------- |
-| `MYEMS_API_BASE_URL`                | myems-api 根 URL                   | `http://127.0.0.1:8000` |
+| `MYEMS_API_BASE_URL`                | myems-api 根 URL。Docker 中访问宿主机服务时不要使用 `127.0.0.1` | `http://127.0.0.1:8000` |
 | `MYEMS_API_KEY`                     | API 密钥（所有工具鉴权，1 年有效）              | 空                       |
 | `MYEMS_USER_UUID`                   | 用户 UUID，5 个 useruuid 类 dashboard 使用 | 空                       |
 | `MYEMS_API_TIMEOUT`                 | HTTP 调用超时（秒）                      | `30.0`                  |
@@ -760,7 +931,7 @@ myems-api 严格要求 `%Y-%m-%dT%H:%M:%S` 格式（拒绝 date-only 字符串�
 ## 常见问题
 
 **Q: 启动时提示 myems-api unreachable？**
-A: 先确认 `myems-api` 已在 `MYEMS_API_BASE_URL` 上运行（`curl http://127.0.0.1:8000/version`）。然后检查 `.env` 中的 URL 是否正确、防火墙是否放行 8000 端口。如果是远程部署，需要保证本机到 myems-api 的网络可达。
+A: 先确认 `myems-api` 已在 `MYEMS_API_BASE_URL` 上运行（`curl http://127.0.0.1:8000/version`）。然后检查 `.env` 中的 URL 是否正确、防火墙是否放行 8000 端口。如果是远程部署，需要保证本机到 myems-api 的网络可达。若 MCP 运行在 Docker 中，容器内的 `127.0.0.1` 不是宿主机，请改用 `host.docker.internal` 或宿主机实际 IP。
 
 **Q: 启动时报** `httpx` **版本冲突？**
 A: `requirements.txt` 要求 `httpx>=0.27`。旧版 0.13.x 因 `Client.request()` 不支持 `content=` 参数会报错。运行 `pip install "httpx>=0.27"` 升级即可。`googletrans 4.0.0rc1` 强依赖 `httpx==0.13.3`，若同环境装了 googletrans 会冲突，建议给 MCP 单独建 venv：
@@ -781,6 +952,7 @@ A: 表示 myems-api 数据库中没有该实体 ID。先用对应的 `list_*` �
 
 ## 已知限制
 
+- **stdio 同机运行**：MCP 客户端和 myems-mcp 必须在同一台电脑上。本服务不侦听端口，客户端通过本机进程的标准输入/输出与之通信。myems-api 和 MySQL 可以在其他机器上
 - **meter_comparison 需两个不同 ID**：DB 只有 1 个 meter 时传 `(1, 1)` 可工作（计算与自身的差值）
 - **space_comparison 500**：当两个 space ID 任一不存在时，myems-api 返回 500（不是 404）。这是上游 API bug，MCP 透传错误信息
 - **MCP SDK 版本固定**：必须用 mcp 1.x（`<2.0.0`），SDK 2.0 移除了 `FastMCP` 编程接口

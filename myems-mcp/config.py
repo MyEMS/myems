@@ -1,10 +1,16 @@
 import os
 
-from decouple import Config, RepositoryEnv
+from decouple import Config, RepositoryEmpty, RepositoryEnv
 
 # Always load .env from this directory, so it works no matter which working
 # directory the MCP client spawns the server from.
-config = Config(RepositoryEnv(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')))
+# If .env is absent (for example in Docker), fall back to process environment
+# variables and the defaults below.
+_ENV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+if os.path.isfile(_ENV_FILE):
+    config = Config(RepositoryEnv(_ENV_FILE))
+else:
+    config = Config(RepositoryEmpty())
 
 # myems-api endpoint (HTTP)
 myems_api_base_url = config('MYEMS_API_BASE_URL', default='http://127.0.0.1:8000')
