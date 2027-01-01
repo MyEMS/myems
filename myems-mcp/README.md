@@ -30,6 +30,30 @@ Compatible with any MCP-capable client: Trae, WorkBuddy, Cursor, Cline, Continue
                                              └──────────────────┘
 ```
 
+## stdio transport
+
+**stdio** stands for standard input / standard output. Every process starts with these three default channels:
+
+| Name | Abbreviation | Role in this service |
+| --- | --- | --- |
+| Standard input | stdin | The MCP client writes JSON-RPC requests here |
+| Standard output | stdout | The MCP server writes JSON-RPC responses here |
+| Standard error | stderr | Startup logs and errors go here, so they stay separate from protocol data |
+
+An MCP client (Trae, Cursor, and similar tools) starts `python main.py` or `docker run -i ...` as a local child process, then exchanges messages over that process stdin / stdout. On success you will see:
+
+```
+Server ready. Use stdio transport to communicate.
+```
+
+This service does not listen on any port, so there is no `-p` port mapping, and the container cannot be left running in the background with `-d`. Container runs must include `-i` so stdin stays connected.
+
+## Where it runs
+
+The MCP client and myems-mcp must run on the same computer. stdio talks over the local process standard input/output, so the client starts the server process on that machine.
+
+myems-api and MySQL can run on other machines, as long as myems-mcp can reach them over the network. For example, Cursor on a laptop can start local myems-mcp, while `.env` sets `MYEMS_API_BASE_URL` to the myems-api address on a server.
+
 
 
 ## Features
@@ -57,7 +81,7 @@ Tools are grouped by 9 entities, each with its own tool set (aligned with myems-
 
 ## Requirements
 
-- Python 3.11+
+- Python 3.11+ (when using Docker, the host only needs Docker; a separate Python install is not required)
 - A running myems-api (listens on 127.0.0.1:8000 by default; source is in the `myems-api` directory of the same repository)
 - MySQL 8.0+ (direct connections only to `myems_system_db` and `myems_historical_db`; myems-api accesses the rest)
 - An API key created in myems-admin (used by every tool for authentication; default validity is 1 year)
@@ -70,6 +94,8 @@ Tools are grouped by 9 entities, each with its own tool set (aligned with myems-
 myems-mcp/
 ├── .env                       # API + DB connection config (create locally)
 ├── .env.example               # Config template
+├── .dockerignore              # Docker build ignore rules
+├── Dockerfile                 # Docker image build file
 ├── pyproject.toml             # Project metadata
 ├── requirements.txt           # Python dependencies
 ├── README.md                  # Documentation
@@ -221,6 +247,149 @@ Server ready. Use stdio transport to communicate.
 
 
 
+## Install with Docker
+
+This service talks to MCP clients over stdio. The client starts the container on demand. Do not run the container in the background with `-d`.
+
+### 1. Prepare .env
+
+```bash
+cd myems-mcp
+cp .env.example .env
+```
+
+Fill in `MYEMS_API_KEY` and the database passwords. Inside the container, `127.0.0.1` refers to the container itself. If myems-api and MySQL run on the host, point these settings at an address the container can reach:
+
+- Docker Desktop (macOS / Windows): `host.docker.internal`
+- Linux: the host LAN IP, or `host.docker.internal` (add `--add-host=host.docker.internal:host-gateway` when you run the container)
+
+```ini
+MYEMS_API_BASE_URL=http://host.docker.internal:8000
+MYEMS_SYSTEM_DB_HOST=host.docker.internal
+MYEMS_HISTORICAL_DB_HOST=host.docker.internal
+```
+
+If myems-api also runs in Docker, attach both containers to the same network and set `MYEMS_API_BASE_URL` to `http://myems-api:8000`. If MySQL also runs in Docker, set the database hosts to the matching container or service name.
+
+### 2. Build the image
+
+```bash
+cd myems-mcp
+docker build -t myems/myems-mcp .
+```
+
+To build for another Linux architecture, use buildx and set `--platform` to `linux/amd64` or `linux/arm64`. Add `--load` so the image is available to `docker save` and `docker run` on this machine. `--load` works with one platform at a time.
+
+```bash
+docker buildx build --platform=linux/amd64 --load -t myems/myems-mcp .
+```
+
+You can also pull a published image from Docker Hub:
+
+```bash
+docker pull myems/myems-mcp:latest
+```
+
+### 3. Export and import the image (optional)
+
+To migrate the image to another computer:
+
+```bash
+docker save --output myems-mcp.tar myems/myems-mcp
+```
+
+On Linux:
+
+```bash
+docker load --input ./myems-mcp.tar
+```
+
+On Windows:
+
+```bash
+docker load --input .\myems-mcp.tar
+```
+
+### 4. Run the container
+
+On Linux / macOS:
+
+```bash
+docker run -i --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v /path/to/myems/myems-mcp/.env:/app/.env:ro \
+  myems/myems-mcp
+```
+
+On Windows:
+
+```bash
+docker run -i --rm ^
+  -v c:\myems\myems-mcp\.env:/app/.env:ro ^
+  myems/myems-mcp
+```
+
+- `-i` keeps stdin open for MCP JSON-RPC
+- `--rm` removes the container after the client disconnects
+- `-v` bind-mounts the host `.env` to `/app/.env` as read-only. The image `WORKDIR` is `/app`, and that container path cannot be changed
+- Do not add `-t`; a pseudo-TTY interferes with the stdio protocol
+- Do not add `-d`; a detached container cannot talk to the MCP client over stdio
+
+You can also skip the `.env` mount and pass environment variables:
+
+```bash
+docker run -i --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -e MYEMS_API_BASE_URL=http://host.docker.internal:8000 \
+  -e MYEMS_API_KEY=your_api_key \
+  -e MYEMS_USER_UUID=your_user_uuid \
+  -e MYEMS_SYSTEM_DB_HOST=host.docker.internal \
+  -e MYEMS_SYSTEM_DB_PASSWORD=your_password \
+  -e MYEMS_HISTORICAL_DB_HOST=host.docker.internal \
+  -e MYEMS_HISTORICAL_DB_PASSWORD=your_password \
+  myems/myems-mcp
+```
+
+On success, logs are written to stderr:
+
+```
+Starting MyEMS MCP Server...
+API base URL: http://host.docker.internal:8000
+API key configured: True
+User UUID configured: True
+Registered 25 tool modules
+Server ready. Use stdio transport to communicate.
+```
+
+After you change `.env`, reconnect the MCP client to load the new settings.
+
+### 5. Use the Docker image from an AI tool
+
+Point the MCP client at `docker run`. Linux example:
+
+```json
+{
+  "mcpServers": {
+    "myems": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--add-host=host.docker.internal:host-gateway",
+        "-v",
+        "/path/to/myems/myems-mcp/.env:/app/.env:ro",
+        "myems/myems-mcp"
+      ]
+    }
+  }
+}
+```
+
+Docker Desktop on macOS / Windows already provides `host.docker.internal`, so `--add-host=host.docker.internal:host-gateway` can be omitted. On Windows, write the mount path as `c:/myems/myems-mcp/.env:/app/.env:ro`.
+
+
+
 ## Integrating with AI Tools
 
 This project is a standard stdio MCP server and works with any MCP-capable client. The generic config format is below (replace the paths with your own):
@@ -236,6 +405,8 @@ This project is a standard stdio MCP server and works with any MCP-capable clien
   }
 }
 ```
+
+To use the Docker image, see "Use the Docker image from an AI tool" above.
 
 ### Trae
 
@@ -375,7 +546,7 @@ Pass `return_raw=true` to get the original myems-api response (including fields 
 
 | Setting                             | Description                                                                                          | Default                 |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------- |
-| `MYEMS_API_BASE_URL`                | myems-api base URL                                                                                   | `http://127.0.0.1:8000` |
+| `MYEMS_API_BASE_URL`                | myems-api base URL. Do not use `127.0.0.1` when the container must reach a service on the host         | `http://127.0.0.1:8000` |
 | `MYEMS_API_KEY`                     | API key (authenticates all tools; valid for 1 year)                                                  | empty                   |
 | `MYEMS_USER_UUID`                   | User UUID, used by the 5 useruuid dashboards                                                         | empty                   |
 | `MYEMS_API_TIMEOUT`                 | HTTP call timeout (seconds)                                                                          | `30.0`                  |
@@ -760,7 +931,7 @@ The 6 helper categories in `_analysis_helpers.py` correspond to the 6 response s
 ## FAQ
 
 **Q: Startup reports that myems-api is unreachable?**
-A: First confirm that `myems-api` is running at `MYEMS_API_BASE_URL` (`curl http://127.0.0.1:8000/version`). Then check that the URL in `.env` is correct and that the firewall allows port 8000. For a remote deployment, this machine must be able to reach myems-api over the network.
+A: First confirm that `myems-api` is running at `MYEMS_API_BASE_URL` (`curl http://127.0.0.1:8000/version`). Then check that the URL in `.env` is correct and that the firewall allows port 8000. For a remote deployment, this machine must be able to reach myems-api over the network. If MCP runs in Docker, `127.0.0.1` inside the container is not the host; use `host.docker.internal` or the host's real IP.
 
 **Q: Startup reports an** `httpx` **version conflict?**
 A: `requirements.txt` requires `httpx>=0.27`. Older 0.13.x fails because `Client.request()` does not support the `content=` argument. Run `pip install "httpx>=0.27"` to upgrade. `googletrans 4.0.0rc1` strictly depends on `httpx==0.13.3`; if googletrans is installed in the same environment they will conflict. Give MCP its own venv:
@@ -781,6 +952,7 @@ A: The entity ID does not exist in the myems-api database. First use the matchin
 
 ## Known Limitations
 
+- **stdio requires the same computer**: the MCP client and myems-mcp must run on the same computer. This service does not listen on a port; the client talks to it over the local process standard input/output. myems-api and MySQL can run on other machines
 - **meter_comparison needs two different IDs**: if the DB has only 1 meter, passing `(1, 1)` still works (it computes the difference against itself)
 - **space_comparison 500**: when either of the two space IDs does not exist, myems-api returns 500 (not 404). This is an upstream API bug; MCP passes the error through
 - **MCP SDK version is pinned**: you must use mcp 1.x (`<2.0.0`); SDK 2.0 removed the `FastMCP` programming interface
