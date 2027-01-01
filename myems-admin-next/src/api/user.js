@@ -1,7 +1,7 @@
 import http from './http';
 
 /**
- * User / New User (approval) APIs, 1:1 against the existing myems-api
+ * User APIs, 1:1 against the existing myems-api
  * endpoints (see myems-admin/app/services/users/user/user.service.js). No new
  * API is introduced.
  *
@@ -11,9 +11,8 @@ import http from './http';
  * POST / PUT wrap the object in a {"data"} envelope (like most settings APIs).
  * resetpassword PUTs {"data": {name, password}}; unlock PUTs {"user": {...}}
  * exactly as the legacy service built it (the endpoint keys off the id).
- * The new user collection lives under /users/newusers, approval under
- * /users/newusers/{id}/approve ({"data": user}). listPrivileges feeds the
- * privilege select (GET /privileges) so this page stays self contained.
+ * listPrivileges feeds the privilege select (GET /privileges) so this page
+ * stays self contained.
  */
 
 // ---- users ----
@@ -51,23 +50,6 @@ export function resetPassword(name, password) {
 /** PUT /users/unlock/{id} {user}, 200 on success (legacy service sends the whole row) */
 export function unlockUser(user) {
   return http.put('users/unlock/' + user.id, { user });
-}
-
-// ---- new users (approval queue) ----
-
-/** GET /users/newusers -> [{id, name, display_name, uuid, email}] (no phone) */
-export function listNewUsers() {
-  return http.get('users/newusers');
-}
-
-/** DELETE /users/newusers/{id}, 204 on success */
-export function deleteNewUser(id) {
-  return http.delete('users/newusers/' + id);
-}
-
-/** PUT /users/newusers/{id}/approve {data:user}, 201 on success */
-export function approveUser(user) {
-  return http.put('users/newusers/' + user.id + '/approve', { data: user });
 }
 
 // ---- privileges (select source) ----

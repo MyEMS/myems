@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
-import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import AppContext from '../../../context/Context';
 import {
@@ -21,7 +20,7 @@ import { APIBaseURL, settings } from '../../../config';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import Captcha from 'react-captcha-code-custom';
 
-const LoginForm = ({ setRedirect, hasLabel, layout, t }) => {
+const LoginForm = ({ setRedirect, hasLabel, t }) => {
   // State
   const [loginAccount, setLoginAccount] = useState(getItemFromStore('loginAccount', ''));
   const [password, setPassword] = useState('');
@@ -202,24 +201,16 @@ const LoginForm = ({ setRedirect, hasLabel, layout, t }) => {
         <option value="jp">{t('language-jp')}</option>
         <option value="fa">{t('language-fa')}</option>
       </CustomInput>
-      <div className="text-center border-top pt-3">
-        <span className="text-600">{t('New to MyEMS')}? </span>
-        <Link className="font-weight-semi-bold" to={`/authentication/${layout}/sent-register-email`}>
-          {t('Create an account')}
-        </Link>
-      </div>
     </Form>
   );
 };
 
 LoginForm.propTypes = {
   setRedirect: PropTypes.func.isRequired,
-  layout: PropTypes.string,
   hasLabel: PropTypes.bool
 };
 
 LoginForm.defaultProps = {
-  layout: 'basic',
   hasLabel: false
 };
 
