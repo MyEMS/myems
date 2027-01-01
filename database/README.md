@@ -561,7 +561,6 @@ For the remaining tables, replace `_hourly` in the corresponding `myems_energy_d
 | `tbl_email_message_sessions` | Email sessions | `id`, `recipient_email`, `token`, `expires_datetime_utc` |
 | `tbl_logs` | Audit logs | `id`, `user_uuid`, `request_datetime_utc`, `request_method`, `resource_type`, `resource_id`, `request_body` (JSON) |
 | `tbl_notifications` | Notifications | `id`, `user_id`, `created_datetime_utc`, `status`, `subject`, `message`, `url` |
-| `tbl_new_users` | New users (pending activation) | `id`, `name`, `uuid`, `display_name`, `email`, `salt`, `password` |
 
 **Security design**:
 - Passwords are stored as salt + hash; plaintext passwords are never stored

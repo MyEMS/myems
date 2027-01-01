@@ -561,7 +561,6 @@ MyEMS 采用**多数据库分离架构**，将不同类型的数据存储在不�
 | `tbl_email_message_sessions` | 邮件会话 | `id`, `recipient_email`, `token`, `expires_datetime_utc` |
 | `tbl_logs` | 操作日志 | `id`, `user_uuid`, `request_datetime_utc`, `request_method`, `resource_type`, `resource_id`, `request_body` (JSON) |
 | `tbl_notifications` | 通知消息 | `id`, `user_id`, `created_datetime_utc`, `status`, `subject`, `message`, `url` |
-| `tbl_new_users` | 新用户（待激活） | `id`, `name`, `uuid`, `display_name`, `email`, `salt`, `password` |
 
 **安全设计**:
 - 密码使用 salt + hash 存储，不存储明文
